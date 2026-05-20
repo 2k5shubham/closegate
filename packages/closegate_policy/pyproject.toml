@@ -1,0 +1,22 @@
+[project]
+name = "closegate-policy"
+version = "0.1.0"
+description = "Policy gate, audit log, identity, money, calendar, clock — the chokepoint for finance AI agents."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "py-moneyed>=3.0",
+    "babel>=2.14",
+    "holidays>=0.50",
+    "pandas-market-calendars>=4.4",
+    "tzdata>=2024.1; sys_platform == 'win32'",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/closegate_policy"]

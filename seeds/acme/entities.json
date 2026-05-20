@@ -1,0 +1,10 @@
+[
+  {
+    "entity_id": "acme-corp",
+    "name": "Acme Corp",
+    "timezone": "America/Chicago",
+    "cutoff_time": "23:59",
+    "calendar": "US_FEDERAL",
+    "base_currency": "USD"
+  }
+]

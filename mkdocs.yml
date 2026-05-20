@@ -1,0 +1,233 @@
+site_name: closegate
+site_description: The policy chokepoint for finance AI agents. Open-source reference architecture for finance teams who want to put AI agents in front of close, reconciliation, and AP cycles without losing the controls auditors depend on.
+site_url: https://docs.closegate.dev
+repo_url: https://github.com/closegate/closegate
+repo_name: closegate/closegate
+edit_uri: edit/main/documentation/
+
+# Two-doc-surface design: `docs/` is engineering ADRs (read by integrators);
+# `documentation/` is the finance-team-facing mkdocs site (read by controllers,
+# CFOs, auditors). This keeps the two audiences cleanly separate.
+docs_dir: documentation
+site_dir: site
+
+theme:
+  name: material
+  custom_dir: documentation/overrides
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    # M5b: navigation.instant disabled because mkdocs-material's language
+    # switcher contextual link isn't compatible with instant-loading.
+    # - navigation.instant
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+plugins:
+  - search
+  # The plugins below are listed but commented to keep `mkdocs build` running
+  # with just the base install. Enable in M1.5 polish:
+  # - glossary
+  # - redirects
+  # - git-revision-date-localized
+  # - mermaid2
+  # - minify
+  # - awesome-pages
+  #
+  # M5b — internationalization (live). Per-locale content lives at
+  # `documentation/<page>.<locale>.md` (e.g. `index.de.md`). The default
+  # locale (en) is the source of truth — translations fall back to en
+  # for any page without a locale-suffixed file. Install via the
+  # `docs` dependency group: `uv sync --group docs`.
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: de
+          name: Deutsch
+          build: true
+        - locale: fr
+          name: Français
+          build: true
+        - locale: ja
+          name: 日本語
+          build: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Glossary: glossary.md
+  - FAQ: faq.md
+  - For finance teams:
+    - What is closegate?: for-finance-teams/what-is-closegate.md
+  - For CFOs:
+    - Pitch: for-cfos/pitch-deck.md
+    - ROI calculator: for-cfos/roi-calculator.md
+    - Risk register impact: for-cfos/risk-register-impact.md
+    - Total cost of ownership: for-cfos/total-cost-of-ownership.md
+  - For auditors:
+    - One-pager: for-auditors/one-pager.md
+    - Control mapping (detailed): for-auditors/control-mapping-detailed.md
+    - Audit evidence package: for-auditors/audit-evidence-package.md
+    - Sample PBC list: for-auditors/sample-pbc-list.md
+    - Walkthrough script (60 min): for-auditors/walkthrough-script.md
+  - Concepts:
+    - The policy gate: concepts/the-policy-gate.md
+    - The approval envelope: concepts/the-approval-envelope.md
+    - What we automate: concepts/what-we-automate.md
+    - State machines: concepts/state-machines.md
+    - Where data comes from: concepts/where-data-comes-from.md
+    - Segregation of duties: concepts/segregation-of-duties.md
+    - Materiality: concepts/materiality.md
+    - Audit trail: concepts/audit-trail.md
+    - HITL approvals: concepts/hitl-approvals.md
+    - Reasoning replay: concepts/reasoning-replay.md
+    - Multi-timezone close overlap: concepts/multi-tz-close-overlap.md
+    - Anomaly signals: concepts/anomaly-signals.md
+    - Exceptions and recovery: concepts/exceptions-and-recovery.md
+  - Workflows:
+    - Reconciliation:
+      - Overview: workflows/reconciliation/overview.md
+      - Before you start: workflows/reconciliation/before-you-start.md
+      - Walkthrough: workflows/reconciliation/walkthrough.md
+      - Handling exceptions: workflows/reconciliation/handling-exceptions.md
+      - Month-end runbook: workflows/reconciliation/month-end-runbook.md
+      - Troubleshooting: workflows/reconciliation/troubleshooting.md
+    - AP 3-way match:
+      - Overview: workflows/ap-3-way-match/overview.md
+      - Walkthrough: workflows/ap-3-way-match/walkthrough.md
+    - Multi-jurisdiction (M5b):
+      - Overview: workflows/multi-jurisdiction/overview.md
+      - Walkthrough: workflows/multi-jurisdiction/walkthrough.md
+  - Adoption:
+    - 30/60/90 pilot plan: adoption/30-60-90-pilot-plan.md
+    - Change management: adoption/change-management.md
+    - Data readiness checklist: adoption/data-readiness-checklist.md
+    - Automation comfort ladder: adoption/automation-comfort-ladder.md
+    - Pilot success criteria: adoption/pilot-success-criteria.md
+    - Stakeholder briefing: adoption/stakeholder-briefing.md
+    - Moving from spreadsheets: adoption/moving-from-spreadsheets.md
+    - Moving from BlackLine: adoption/moving-from-blackline.md
+    - Moving from FloQast: adoption/moving-from-floqast.md
+  - Case studies:
+    - SaaS startup (~50 people): case-studies/saas-startup-50-person.md
+    - Multi-entity international: case-studies/multi-entity-international.md
+    - Fintech payments (~200 people): case-studies/fintech-payments-200-person.md
+    - Pre-IPO controls buildout: case-studies/pre-ipo-controls-buildout.md
+    - Solo controller (spreadsheets): case-studies/controller-solo-replacing-spreadsheets.md
+    - UK SaaS controller — a day in the life: case-studies/uk-controller-day.md
+    - German GmbH controller — a day in the life: case-studies/german-gmbh-controller-day.md
+    - Indian SaaS finance lead — a day in the life: case-studies/indian-saas-finance-lead-day.md
+    - Japanese KK controller — a day in the life: case-studies/japanese-controller-day.md
+  - Operations:
+    - Daily: operations/daily.md
+    - Monthly close runbook: operations/monthly-close.md
+    - Quarterly close: operations/quarterly-close.md
+    - Year-end close: operations/year-end-close.md
+    - Audit season: operations/audit-season.md
+    - Incident playbook: operations/incident-playbook.md
+  - Policy library:
+    - Overview: policy-library/overview.md
+    - Starter — SaaS startup: policy-library/starter-policies/saas-startup.md
+    - Starter — Acme mid-market: policy-library/starter-policies/acme-mid-market.md
+    - Starter — Fintech / payments: policy-library/starter-policies/fintech-payments.md
+    - Starter — Multi-entity holdco: policy-library/starter-policies/multi-entity-holdco.md
+    - Starter — Public company SOX: policy-library/starter-policies/public-company-sox.md
+    - Starter — UK B2B SaaS (M5b alpha): policy-library/starter-policies/uk-saas.md
+    - Starter — EU B2B SaaS (M5b alpha): policy-library/starter-policies/eu-saas.md
+    - Starter — JP B2B SaaS (M5b alpha): policy-library/starter-policies/jp-saas.md
+    - Starter — IN B2B SaaS (M5b alpha): policy-library/starter-policies/in-saas.md
+  - Integrations:
+    - Overview: integrations/overview.md
+    - CSV + batch: integrations/csv-and-batch.md
+    - Bring your own: integrations/bring-your-own.md
+    - Stripe (M3.4 alpha): integrations/stripe.md
+    - Plaid (M3.4 alpha): integrations/plaid.md
+    - Mercury (M3.4 alpha): integrations/mercury.md
+    - QuickBooks Online (M3.4 alpha): integrations/quickbooks.md
+    - NetSuite (M3.4 alpha): integrations/netsuite.md
+    - Slack (M4.1 alpha): integrations/slack.md
+    - Microsoft Teams (M4.2 alpha): integrations/teams.md
+  - Tutorials:
+    - Set up your first reconciliation: tutorials/set-up-your-first-reconciliation.md
+    - Approve your first match: tutorials/approve-your-first-match.md
+    - Write your first policy rule: tutorials/write-your-first-policy-rule.md
+    - Video tutorial library: tutorials/video-library.md
+  - Reference:
+    - policy.yaml: reference/policy-yaml-reference.md
+    - MCP tools: reference/mcp-tools.md
+    - FSM reference: reference/fsm-reference.md
+    - Currency & rounding: reference/currency-and-rounding.md
+    - Timezone & calendar: reference/timezone-and-calendar.md
+    - Performance (v1.0): reference/performance.md
+    - API stability (v1.0): reference/api-stability.md
+  - For engineers:
+    - Architecture at a glance: for-engineers/architecture-at-a-glance.md
+    - Extending closegate: for-engineers/extending-closegate.md
+    - Concurrency model: for-engineers/concurrency-model.md
+    - Adding an ingestion adapter: for-engineers/adding-an-ingestion-adapter.md
+  - About:
+    - Why open source: about/why-open-source.md
+    - Roadmap: about/roadmap.md
+    - SOC 2 readiness: about/soc2-readiness.md
+    - Versioning + deprecation: about/versioning-and-deprecation.md
+    - Internationalization: about/internationalization.md
+    - Community: about/community.md
+    - MCP registry submission: about/mcp-registry-submission.md
+    - 3-minute demo script: about/demo-script.md
+    - Launch announcement: about/launch-announcement.md
+    - Security review (v1.0): about/security-review.md
+    - Eval leaderboard (v1.0): about/eval-leaderboard.md
+    - v1.0 launch checklist: about/v1-launch-checklist.md
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/closegate/closegate

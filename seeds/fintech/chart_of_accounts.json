@@ -1,0 +1,80 @@
+[
+  {
+    "code": "1010",
+    "name": "Operating Cash",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1030",
+    "name": "Customer Funds (Settlement)",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "1040",
+    "name": "FX Settlement Buffer",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1110",
+    "name": "Card Network Receivable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1120",
+    "name": "Bank Sweep Receivable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2030",
+    "name": "Customer Liabilities",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "2050",
+    "name": "Pending Refunds",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2210",
+    "name": "Interchange Payable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "4010",
+    "name": "Interchange Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "4020",
+    "name": "FX Spread Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "4030",
+    "name": "Subscription Fee Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "5010",
+    "name": "Network Cost",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "7010",
+    "name": "EU Settlement (EUR)",
+    "currency": "EUR",
+    "sensitivity": "normal"
+  }
+]

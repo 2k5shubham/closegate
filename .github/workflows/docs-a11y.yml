@@ -1,0 +1,93 @@
+name: Docs accessibility (axe-core)
+
+# Phase E (M1.5 tooling) — accessibility check for the published docs site.
+# Builds the site, serves it locally, runs @axe-core/cli against the Tier 1
+# page list, and uploads the report as a workflow artifact.
+#
+# Soft-fail on first pass — we surface findings without blocking PRs. Once
+# the team has scrubbed the existing pages, flip `continue-on-error: false`
+# and start enforcing.
+
+on:
+  push:
+    paths:
+      - 'documentation/**'
+      - 'mkdocs.yml'
+      - '.github/workflows/docs-a11y.yml'
+  pull_request:
+    paths:
+      - 'documentation/**'
+      - 'mkdocs.yml'
+
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install docs deps
+        run: uv sync --group docs
+
+      - name: Build docs
+        run: uv run mkdocs build --strict
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install axe-core CLI
+        run: npm install -g @axe-core/cli
+
+      - name: Serve site
+        run: |
+          npx -y http-server site -p 8080 &
+          # Give the server a moment to bind.
+          sleep 3
+
+      - name: Run axe on Tier 1 pages
+        id: axe
+        continue-on-error: true
+        run: |
+          mkdir -p axe-reports
+          for url in \
+            http://localhost:8080/ \
+            http://localhost:8080/for-finance-teams/what-is-closegate/ \
+            http://localhost:8080/for-cfos/pitch-deck/ \
+            http://localhost:8080/for-cfos/roi-calculator/ \
+            http://localhost:8080/for-auditors/one-pager/ \
+            http://localhost:8080/concepts/the-policy-gate/ \
+            http://localhost:8080/concepts/the-approval-envelope/ \
+            http://localhost:8080/concepts/anomaly-signals/ \
+            http://localhost:8080/concepts/multi-tz-close-overlap/ \
+            http://localhost:8080/workflows/reconciliation/walkthrough/ \
+            http://localhost:8080/workflows/ap-3-way-match/walkthrough/ \
+            http://localhost:8080/adoption/30-60-90-pilot-plan/ \
+            http://localhost:8080/adoption/data-readiness-checklist/ \
+            ; do
+            slug=$(echo "$url" | sed 's|http://localhost:8080/||; s|/$||; s|/|_|g')
+            slug=${slug:-index}
+            echo "→ $url"
+            axe "$url" --save axe-reports/$slug.json || true
+          done
+
+      - name: Upload axe reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-reports
+          path: axe-reports/
+
+      - name: Summarize
+        run: |
+          echo "Accessibility audit complete. Reports in workflow artifacts."
+          echo "Tier 1 page count: $(ls axe-reports | wc -l)"
+          # Future: parse JSON, fail when count of 'serious' or 'critical' > 0.

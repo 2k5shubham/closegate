@@ -1,0 +1,27 @@
+{
+  "name": "closegate-mastra-recon",
+  "version": "0.1.0",
+  "description": "Mastra template that drives a reconciliation close via the closegate MCP server.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "demo": "tsx index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mastra/core": "^0.4.0",
+    "@mastra/mcp": "^0.4.0",
+    "@ai-sdk/anthropic": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0"
+}

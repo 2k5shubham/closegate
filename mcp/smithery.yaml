@@ -1,0 +1,77 @@
+# smithery.yaml — Smithery.ai listing for closegate-engine MCP server
+# https://smithery.ai/docs
+
+name: closegate-engine
+displayName: closegate
+description: |
+  The policy chokepoint for finance AI agents. A policy gate, audit
+  log, HITL approval envelopes, and reference workflows
+  (reconciliation + AP 3-way match) for finance teams who want to put
+  AI agents in front of close, reconciliation, and AP cycles without
+  losing the controls auditors depend on.
+
+repository: https://github.com/closegate/closegate
+homepage: https://docs.closegate.dev
+license: Apache-2.0
+version: 0.1.0
+
+categories:
+  - finance
+  - compliance
+  - automation
+
+icon: https://docs.closegate.dev/assets/closegate-mark.svg
+
+# Smithery launches the server via stdio with these args
+startCommand:
+  type: stdio
+  command: closegate-engine
+  args:
+    - mcp
+    - serve
+    - --transport
+    - stdio
+
+configSchema:
+  type: object
+  required:
+    - closegateActorId
+  properties:
+    closegateActorId:
+      type: string
+      title: Actor ID
+      description: |
+        Stable per-process actor identity used for SoD + audit-log
+        attribution. Format: 'human:<id>' | 'llm:<id>' | 'engine:<id>'.
+        Smithery exports this as CLOSEGATE_ACTOR_ID.
+      examples:
+        - "human:demo-user"
+        - "llm:claude-sonnet-4-6"
+    closegateDbPath:
+      type: string
+      title: Database path
+      description: Path to the SQLite recon database.
+      default: "./data/recon.db"
+    anthropicApiKey:
+      type: string
+      title: Anthropic API key (optional)
+      description: |
+        Required only if you use the bundled closegate agent. The MCP
+        server itself is LLM-agnostic — your client (Claude Desktop,
+        Cursor, OpenAI Apps SDK) provides its own model.
+      format: password
+
+# Runtime requirements — Smithery uses these to size the sandbox
+runtime:
+  python: ">=3.12"
+  packageRegistry: pypi
+  packageName: closegate-engine
+  packageVersion: 0.1.0
+
+# Featured tools surfaced in the Smithery UI
+featuredTools:
+  - run_recon_pass
+  - confirm_match
+  - ap_match_three_way
+  - ap_submit_payment_run
+  - generate_close_summary

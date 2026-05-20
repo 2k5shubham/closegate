@@ -1,0 +1,120 @@
+# Contributing to closegate
+
+Thank you for the interest. closegate is **pre-1.0** and the design surface
+is still settling — that shapes how contributions get reviewed.
+
+## TL;DR
+
+- **Small fixes (typos, docs, lint, minor bugs):** open a PR directly.
+- **Anything else:** open an issue first describing the use case and the
+  smallest concrete change you'd like to see. We will discuss before you
+  invest time in code.
+- **Large drive-by PRs without a prior issue are declined.** Not because
+  the work isn't valued — because the maintainer can't responsibly merge
+  large architectural changes without a design conversation.
+
+## What we want
+
+| ✅ Great contributions | ❌ Decline without discussion |
+|---|---|
+| Bug reports with a minimal reproduction | Large refactors of the gate / FSM core |
+| Documentation improvements + clarifications | New top-level packages |
+| Test additions that close coverage gaps | Performance optimizations that change semantics |
+| New ingestion adapters (Stripe, Plaid, ERP-specific) following the existing pattern | Switching from SQLite to another DB engine |
+| New `policy.yaml` starter packs for jurisdictions / industries | Renaming public APIs |
+| Translations of documentation | New LLM-provider integrations beyond Claude / MCP |
+
+## Process
+
+1. **Search existing issues** before opening a new one — duplicates are
+   common and we'll just close yours pointing at the original.
+2. **Open an issue** describing your use case and proposed change. Use
+   the issue templates where applicable.
+3. **Wait for maintainer triage.** Pre-1.0 we aim for a 5-business-day
+   response. If you don't hear back in two weeks, ping the issue.
+4. **Once we agree on the change**, open a PR.
+5. **Run the full check locally** before pushing:
+
+   ```sh
+   make test                       # 268+ tests, all green
+   make docs-build                 # mkdocs strict build
+   uv run ruff check .             # lint (we use ruff)
+   ```
+
+6. **PR description should include** the linked issue, what changed, why,
+   and how you verified.
+
+## Code style
+
+closegate is opinionated. The non-negotiables are documented in
+[`SECURITY.md`](SECURITY.md) and the engineering docs; the linting rules in
+`pyproject.toml` enforce them mechanically.
+
+| Rule | Enforced by |
+|---|---|
+| No `float` anywhere money/precision matters | `closegate-lint` + `decimal.FloatOperation` trap in tests |
+| No naive `datetime` in finance modules | `closegate-lint` |
+| No `datetime.now()` outside `closegate_policy.clock` | `closegate-lint` |
+| No `round()` on a `Decimal` (use `quantize`) | `closegate-lint` |
+| No `REAL` SQLite column for any money/price/rate column | `closegate-lint` |
+| Type hints required on public functions | mypy (M2 roadmap; today the test suite catches most) |
+| Docstrings on every public function | ruff D-rule subset |
+| 100-char line length | ruff |
+
+## Tests
+
+- **Add tests for new behavior.** If you can't add a test, explain why.
+- **Don't break existing tests.** If a test seems wrong, fix the test in a
+  separate PR with explanation.
+- **Property-based tests (Hypothesis) preferred** for invariant-bearing
+  code (FSMs, gate decisions, calendar arithmetic).
+
+## Documentation
+
+- **Engineering docs** (`docs/`) — for integrators. Markdown, ADR format.
+- **Finance-team docs** (`documentation/`, mkdocs Material) — for
+  controllers, CFOs, auditors. Plain English; no Python in the non-tech
+  sections.
+- **Tier 1 pages** (listed in `mkdocs.yml` nav) get real content; everything
+  else is a stub. If you add a new page, add a `mkdocs.yml` nav entry too.
+- **Read level:** target Flesch reading score ≥ 50 (10th grade) for
+  non-tech sections.
+
+## Commit messages
+
+We don't enforce conventional commits, but we appreciate:
+
+- A one-line summary in imperative mood ("Add Stripe ingestion adapter")
+- A body explaining *why* (not *what*) if the diff is non-trivial
+- A link to the issue this closes
+
+Co-authorship: **do not add `Co-Authored-By` lines** for tooling that
+generated parts of the diff (AI assistants, codemods). Attribution is for
+human contributors only.
+
+## Security issues
+
+**Do not open public issues for security problems.** See
+[`SECURITY.md`](SECURITY.md#reporting-a-vulnerability) for the disclosure
+process and timeline policy.
+
+## License
+
+By contributing you agree your changes ship under the project's open-source
+license (see [`LICENSE`](LICENSE)). If your employer holds copyright on
+work-time contributions, please verify they're OK with the license before
+opening the PR.
+
+## Code of conduct
+
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) applies to all project spaces.
+Short version: be respectful, be specific about technical disagreements,
+and assume good faith. Report violations via the contact in `SECURITY.md`.
+
+## Maintainership
+
+closegate is currently solo-maintained. A formal maintainer organization
+forms at v1.0. Until then, response times reflect that reality — please
+be patient.
+
+Thank you for helping closegate exist.

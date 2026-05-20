@@ -1,0 +1,70 @@
+# closegate hosted-demo — fly.io deployment
+#
+# This is the deployment config for docs.closegate.dev's "Try the demo"
+# button. It runs the same Dockerfile that lives next to this file.
+#
+# To deploy from your account:
+#   fly launch --copy-config --no-deploy   # first time
+#   fly secrets set ANTHROPIC_API_KEY=...  # if you want live LLM mode
+#   fly deploy
+#
+# IMPORTANT — the maintainer does NOT operate a hosted demo currently. This
+# file ships so adopters can deploy their own with one command. Set the app
+# name to something distinct from `closegate-demo` so we don't collide.
+
+app = "closegate-demo-CHANGEME"
+primary_region = "iad"          # us-east-1 equivalent
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[build]
+  dockerfile = "deploy/Dockerfile"
+
+[env]
+  CLOSEGATE_LIVE_LLM = "0"        # canned-response mode by default
+  CLOSEGATE_AGENT_PORT = "8000"
+  CLOSEGATE_ENGINE_PORT = "8001"
+  CLOSEGATE_WEB_PORT = "5173"
+  CLOSEGATE_ACTOR_ID = "human:demo-user"
+
+# Public-facing: the web UI on :5173.
+[[services]]
+  protocol = "tcp"
+  internal_port = 5173
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 25
+    soft_limit = 20
+
+# Agent service — internal, not publicly routed. Available within the VPC.
+[[services]]
+  protocol = "tcp"
+  internal_port = 8000
+  auto_stop_machines = true
+  auto_start_machines = true
+
+# Engine MCP — internal only. Not exposed.
+[[services]]
+  protocol = "tcp"
+  internal_port = 8001
+  auto_stop_machines = true
+  auto_start_machines = true
+
+# Small VM is enough for the demo (one Anthropic-API-key request at a time).
+[vm]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

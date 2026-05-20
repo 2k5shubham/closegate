@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.uv-cache/
+
+# Data + state
+data/
+evals/results/
+evals/.cache/
+
+# Env
+.env
+.env.local
+
+# Web
+web/node_modules/
+web/dist/
+web/.vite/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+__MACOSX/
+
+# Test
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Defense in depth: prevent re-introducing the takehome PDF + exercise pack
+specs/practical_exercise_*
+
+# mkdocs build output
+site/
+
+# Phase E (M1.5 tooling) outputs
+docs-pdf/
+axe-reports/

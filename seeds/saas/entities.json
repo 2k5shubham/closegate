@@ -1,0 +1,10 @@
+[
+  {
+    "entity_id": "us-parent",
+    "name": "Northwind Software, Inc.",
+    "timezone": "America/New_York",
+    "cutoff_time": "23:59",
+    "calendar": "US_FEDERAL",
+    "base_currency": "USD"
+  }
+]

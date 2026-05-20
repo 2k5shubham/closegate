@@ -1,0 +1,26 @@
+[
+  {
+    "entity_id": "us-parent",
+    "name": "Pinecrest Holdings, Inc. (US Parent)",
+    "timezone": "America/New_York",
+    "cutoff_time": "23:59",
+    "calendar": "US_FEDERAL",
+    "base_currency": "USD"
+  },
+  {
+    "entity_id": "uk-sub",
+    "name": "Pinecrest UK Ltd",
+    "timezone": "Europe/London",
+    "cutoff_time": "23:59",
+    "calendar": "UK_BACS",
+    "base_currency": "GBP"
+  },
+  {
+    "entity_id": "de-sub",
+    "name": "Pinecrest DE GmbH",
+    "timezone": "Europe/Berlin",
+    "cutoff_time": "23:59",
+    "calendar": "EU_TARGET2",
+    "base_currency": "EUR"
+  }
+]

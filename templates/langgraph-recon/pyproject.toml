@@ -1,0 +1,24 @@
+[project]
+name = "closegate-langgraph-recon"
+version = "0.1.0"
+description = "LangGraph template that drives a reconciliation close via the closegate MCP server."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = [
+    # Adapter that exposes MCP tools as LangChain Tools.
+    "langchain-mcp-adapters>=0.0.5",
+    # LangGraph state machine + ReAct prebuilt agent.
+    "langgraph>=0.2.40",
+    # Claude model client (the template uses Claude; swap for any chat model).
+    "langchain-anthropic>=0.3.0",
+    # The MCP server we drive.
+    "closegate-engine>=0.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = false

@@ -1,0 +1,62 @@
+[
+  {
+    "code": "US-1000",
+    "name": "US Cash",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "US-1500",
+    "name": "Intercompany Receivable",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "US-2500",
+    "name": "Intercompany Payable",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "US-4000",
+    "name": "US Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "UK-1000",
+    "name": "UK Cash",
+    "currency": "GBP",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "UK-1500",
+    "name": "Intercompany Receivable",
+    "currency": "GBP",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "UK-4000",
+    "name": "UK Revenue",
+    "currency": "GBP",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "DE-1000",
+    "name": "DE Cash",
+    "currency": "EUR",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "DE-1500",
+    "name": "Intercompany Receivable",
+    "currency": "EUR",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "DE-4000",
+    "name": "DE Revenue",
+    "currency": "EUR",
+    "sensitivity": "normal"
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "amounts": [
+    {
+      "max": 98794.52,
+      "mean": 48130.59674698795,
+      "min": 1287.66,
+      "p10": 8541.44,
+      "p50": 43369.72,
+      "p90": 95069.35,
+      "path": "seed/gl_entries.json",
+      "sample_count": 83
+    },
+    {
+      "max": 98794.52,
+      "mean": 44370.35428571428,
+      "min": 3422.8,
+      "p10": 8957.81,
+      "p50": 39933.7,
+      "p90": 90556.26,
+      "path": "seed/sl_entries.json",
+      "sample_count": 70
+    }
+  ],
+  "cases": [
+    {
+      "by_class": {
+        "exact_match": 4,
+        "exception": 3,
+        "fuzzy_match": 3,
+        "multi_to_one": 1
+      },
+      "path": "seed/test_cases.json",
+      "sample_count": 11
+    },
+    {
+      "by_class": {
+        "exact_match": 47,
+        "exception": 17,
+        "fuzzy_match": 16,
+        "multi_to_one": 3
+      },
+      "path": "eval/fixtures/extended_cases.json",
+      "sample_count": 83
+    }
+  ],
+  "schema": "closegate-eval-baseline-v1"
+}

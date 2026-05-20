@@ -1,0 +1,74 @@
+[
+  {
+    "code": "1000",
+    "name": "Cash \u2014 Bank A",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1010",
+    "name": "Cash \u2014 Bank B",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1100",
+    "name": "Accounts Receivable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1200",
+    "name": "Inventory",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1500",
+    "name": "Intercompany Receivable",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "2000",
+    "name": "Accounts Payable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2100",
+    "name": "Accrued Expenses",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2500",
+    "name": "Intercompany Payable",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "3000",
+    "name": "Common Stock",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "4000",
+    "name": "Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "5000",
+    "name": "Cost of Goods Sold",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "6000",
+    "name": "Operating Expenses",
+    "currency": "USD",
+    "sensitivity": "normal"
+  }
+]

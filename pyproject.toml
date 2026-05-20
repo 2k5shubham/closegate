@@ -1,0 +1,60 @@
+[project]
+name = "closegate"
+version = "0.1.0"
+description = "AI-powered Finance reconciliation — vertical slice (engine + MCP + agent + evals)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "closegate-policy",
+    "closegate-engine",
+    "closegate-agent",
+]
+
+[dependency-groups]
+dev = [
+    "faker>=40.15.0",
+    "hypothesis>=6.152.7",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+]
+docs = [
+    "mkdocs-material>=9.5",
+    # PDF generation for the 4 designated one-pagers (Phase E):
+    # auditor one-pager, CFO pitch deck, 30/60/90 pilot plan, sample PBC list.
+    # mkdocs-with-pdf uses weasyprint under the hood; on macOS install
+    # cairo + pango via `brew install cairo pango gdk-pixbuf libffi` before
+    # running `make docs-pdf`.
+    "mkdocs-with-pdf>=0.9",
+    # M5b — internationalization. Adopters publish translated docs by
+    # adding locale-suffixed page files (e.g. `index.de.md`); the plugin
+    # falls back to English for any page without a translation.
+    "mkdocs-static-i18n>=1.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/closegate_policy", "packages/closegate_engine", "packages/closegate_agent"]
+
+[tool.uv.sources]
+closegate-policy = { workspace = true }
+closegate-engine = { workspace = true }
+closegate-agent  = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+    "packages/closegate_policy/tests",
+    "packages/closegate_engine/tests",
+    "packages/closegate_agent/tests",
+]
+asyncio_mode = "auto"

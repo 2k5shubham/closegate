@@ -1,0 +1,10 @@
+[
+  {
+    "entity_id": "lumen-us",
+    "name": "Lumen Pay, Inc. (US)",
+    "timezone": "America/New_York",
+    "cutoff_time": "23:59",
+    "calendar": "US_FEDERAL",
+    "base_currency": "USD"
+  }
+]

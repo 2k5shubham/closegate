@@ -1,0 +1,619 @@
+[
+  {
+    "gl_entry_id": "GL-2025-04-0001",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0001"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0002",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $0.18 (within tolerance $26.11).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0002"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0003",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $2.99 (within tolerance $38.84).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0003"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0004",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0004"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0005",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $0.48 (within tolerance $87.18).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0005"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0006",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0007",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0008",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0009",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0009"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0010",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $1.68 (within tolerance $74.02).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0010"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0011",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0012",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0012"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0013",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0014",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0014"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0015",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0015"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0016",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0016"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0017",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0017"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0018",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0019",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0019"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0020",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0021",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $1.28 (within tolerance $56.14).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0021"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0022",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0022"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0023",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $1.41 (within tolerance $5.24).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0023"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0024",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0024"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0025",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0025"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0026",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0026"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0027",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0027"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0028",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0029",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0029"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0030",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $3.10 (within tolerance $58.60).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0030"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0031",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0031"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0032",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0032"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0033",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0033"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0034",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0035",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0036",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $4.78 (within tolerance $5.00).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0036"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0037",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $2.46 (within tolerance $8.54).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0037"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0038",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0038"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0039",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0039"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0040",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0040"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0041",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0041"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0042",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0043",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0043"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0044",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0044"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0045",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0045"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0046",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0046"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0047",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0047"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0048",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0048"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0049",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $1.32 (within tolerance $68.58).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0049"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0050",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0051",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0051"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0052",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $2.89 (within tolerance $71.10).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0052"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0053",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0053"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0054",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0054"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0055",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $3.10 (within tolerance $15.67).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0055"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0056",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0056"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0057",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0057"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0058",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $4.43 (within tolerance $27.16).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0058"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0059",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $1.51 (within tolerance $87.04).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0059"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0060",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0061",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0061"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0062",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0063",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0063"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0064",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0064"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0065",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $3.12 (within tolerance $95.79).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0065"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0066",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0066"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0067",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0067"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0068",
+    "expected_match_type": "fuzzy_match",
+    "rationale": "Same key; amount differs by $2.92 (within tolerance $39.39).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0068"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0069",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0069"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0070",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0070"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0071",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0071"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0072",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0073",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0073"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0074",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0075",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0075"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0076",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0076"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0077",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0077"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0078",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0078"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0079",
+    "expected_match_type": "exception",
+    "rationale": "No SL entry matches by account+currency+reference."
+  },
+  {
+    "gl_entry_id": "GL-2025-04-0080",
+    "expected_match_type": "exact_match",
+    "rationale": "Exact account/currency/reference/amount.",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-0080"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-BATCH-001",
+    "expected_match_type": "multi_to_one",
+    "rationale": "3 SL entries with reference prefix 'REF-BATCH-001' sum to $52067.66 (GL $52067.66).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-BATCH-001-1",
+      "SL-2025-04-BATCH-001-2",
+      "SL-2025-04-BATCH-001-3"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-BATCH-002",
+    "expected_match_type": "multi_to_one",
+    "rationale": "2 SL entries with reference prefix 'REF-BATCH-002' sum to $24888.60 (GL $24888.60).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-BATCH-002-1",
+      "SL-2025-04-BATCH-002-2"
+    ]
+  },
+  {
+    "gl_entry_id": "GL-2025-04-BATCH-003",
+    "expected_match_type": "multi_to_one",
+    "rationale": "2 SL entries with reference prefix 'REF-BATCH-003' sum to $26217.44 (GL $26217.44).",
+    "expected_sl_entry_ids": [
+      "SL-2025-04-BATCH-003-1",
+      "SL-2025-04-BATCH-003-2"
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+name: publish-to-pypi
+
+# Publishes closegate-policy, closegate-engine, closegate-agent, and the
+# `closegate` umbrella package to PyPI on every tag matching `v*`.
+#
+# Setup (one-time, requires PyPI account):
+#   1. Create the four PyPI projects via https://pypi.org/manage/account/publishing/
+#      using PyPI's "Trusted Publisher" model (no long-lived tokens).
+#      - publisher: GitHub
+#      - owner:     closegate    (or your fork's owner)
+#      - repository: closegate
+#      - workflow:   pypi-publish.yml
+#      - environment: pypi
+#   2. Add a GitHub Environment named `pypi` with a deployment protection rule
+#      requiring manual approval (so accidental tag pushes don't auto-publish).
+#   3. Tag a release: `git tag v0.2.0 && git push --tags`.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+# Required for PyPI Trusted Publishers (OIDC).
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - { dir: 'packages/closegate_policy', name: 'closegate-policy' }
+          - { dir: 'packages/closegate_engine', name: 'closegate-engine' }
+          - { dir: 'packages/closegate_agent', name: 'closegate-agent' }
+          # The umbrella `closegate` metapackage lives at the repo root.
+          - { dir: '.', name: 'closegate' }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build tooling
+        run: pip install --upgrade build twine
+
+      - name: Build distribution
+        working-directory: ${{ matrix.package.dir }}
+        run: python -m build --sdist --wheel --outdir dist/
+
+      - name: Check distribution integrity
+        working-directory: ${{ matrix.package.dir }}
+        run: twine check dist/*
+
+      - name: Publish to PyPI (trusted publisher / OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: ${{ matrix.package.dir }}/dist
+          # No `password:` — Trusted Publisher uses OIDC instead of long-lived tokens.
+          # Set `repository-url` to https://test.pypi.org/legacy/ for dry runs.

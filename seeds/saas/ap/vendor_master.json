@@ -1,0 +1,90 @@
+[
+  {
+    "vendor_id": "VEN-AWS-001",
+    "name": "AWS",
+    "bank_iban": "GB29NWBK60161331926819",
+    "bank_swift": "NWBKGB2L",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-DDG-001",
+    "name": "Datadog Inc.",
+    "bank_iban": "DE89370400440532013000",
+    "bank_swift": "COBADEFFXXX",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-GH-001",
+    "name": "GitHub, Inc.",
+    "bank_iban": "FR1420041010050500013M02606",
+    "bank_swift": "PSSTFRPP",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-VRC-001",
+    "name": "Vercel Inc.",
+    "bank_iban": "ES9121000418450200051332",
+    "bank_swift": "CAIXESBBXXX",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-PG-001",
+    "name": "PagerDuty",
+    "bank_iban": "IT60X0542811101000000123456",
+    "bank_swift": "BPMOIT22XXX",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-LIN-001",
+    "name": "Linear, Inc.",
+    "bank_iban": "NL91ABNA0417164300",
+    "bank_swift": "ABNANL2A",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-NTN-001",
+    "name": "Notion Labs",
+    "bank_iban": "DK5000400440116243",
+    "bank_swift": "DABADKKK",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-OFC-001",
+    "name": "Office Supplies Co",
+    "bank_iban": "GB10MIDL40051512345678",
+    "bank_swift": "MIDLGB22",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-CON-001",
+    "name": "Contractor \u2014 Alice Chen",
+    "bank_iban": "US12345678901234567890",
+    "bank_swift": "USAAUS44XXX",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-CON-002",
+    "name": "Contractor \u2014 Bob Lopez",
+    "bank_iban": "US98765432109876543210",
+    "bank_swift": "USAAUS44XXX",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  },
+  {
+    "vendor_id": "VEN-PWR-001",
+    "name": "Pacific Power & Light",
+    "bank_iban": "US44455566677788889999",
+    "bank_swift": "BOFAUS3N",
+    "last_changed_by": "human:vp-finance@northwind",
+    "last_changed_at": "2026-01-15T12:00:00Z"
+  }
+]

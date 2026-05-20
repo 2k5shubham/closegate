@@ -1,0 +1,92 @@
+[
+  {
+    "code": "1110",
+    "name": "Stripe Receivable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1120",
+    "name": "Operating Bank \u2014 Mercury",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1130",
+    "name": "Payroll Clearing",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1300",
+    "name": "Prepaid Expenses",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2010",
+    "name": "Accounts Payable",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2310",
+    "name": "Deferred Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2400",
+    "name": "Accrued Expenses",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "3010",
+    "name": "Common Stock",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "4010",
+    "name": "SaaS Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "4020",
+    "name": "Professional Services Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "5010",
+    "name": "AWS Infrastructure",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "5020",
+    "name": "SaaS Tooling",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "5030",
+    "name": "Contractor Fees",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "6010",
+    "name": "Payroll",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "7010",
+    "name": "International Revenue (EUR)",
+    "currency": "EUR",
+    "sensitivity": "normal"
+  }
+]
