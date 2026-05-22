@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="documentation/assets/logo.svg" width="240" alt="closegate" />
+  <img src="https://closegate.neullabs.com/assets/logo.svg" width="240" alt="closegate" />
 </p>
 
 <h3 align="center">The policy chokepoint for finance AI agents.</h3>
@@ -9,7 +9,7 @@
   <a href="pyproject.toml"><img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-blue.svg"></a>
   <a href="mcp/server.json"><img alt="MCP Registry" src="https://img.shields.io/badge/MCP-listed-7c3aed.svg"></a>
   <a href="mcp/smithery.yaml"><img alt="Smithery" src="https://img.shields.io/badge/Smithery-listed-7c3aed.svg"></a>
-  <a href="https://docs.closegate.dev"><img alt="Docs" src="https://img.shields.io/badge/docs-closegate.dev-blue.svg"></a>
+  <a href="https://closegate.neullabs.com"><img alt="Docs" src="https://img.shields.io/badge/docs-closegate.neullabs.com-blue.svg"></a>
   <a href="https://github.com/neul-labs/closegate/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/neul-labs/closegate?style=social"></a>
   <a href="ROADMAP.md"><img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-orange.svg"></a>
 </p>
@@ -20,7 +20,7 @@
        glance illustration of GL + subledger + bank feed flowing into
        the policy gate, branching to audit log + HITL approval, then
        settling to downstream systems (NetSuite, Slack, Teams). -->
-  <img src="documentation/assets/hero-policy-gate.svg" width="720" alt="closegate — GL and subledger data flow through a tier-routed policy gate that branches to an append-only audit log and an HITL approval envelope before settling downstream." />
+  <img src="https://closegate.neullabs.com/assets/hero-policy-gate.svg" width="720" alt="closegate — GL and subledger data flow through a tier-routed policy gate that branches to an append-only audit log and an HITL approval envelope before settling downstream." />
 </p>
 
 > **30-second pitch.** Put AI agents in front of your close, reconciliation,
@@ -30,16 +30,15 @@
 > open-source MCP server you install in one line.
 
 <!-- DEMO VIDEO PLACEHOLDER
-     Target asset: documentation/assets/demos/recon-close.mp4
      A 30-90 second Loom walking through one reconciliation close:
        - Engine ingests GL + SL
        - Recon pass proposes matches
        - Above-threshold matches route to HITL approval inbox
        - Audit log entries replayed in the workspace UI
-     Embed pattern once recorded:
+     Embed once recorded:
        <p align="center">
          <a href="https://www.loom.com/share/REPLACE-ID">
-           <img src="documentation/assets/demos/recon-close-thumbnail.png" alt="60-second demo" width="720" />
+           <img src="https://closegate.neullabs.com/assets/demos/recon-close-thumbnail.png" alt="60-second demo" width="720" />
          </a>
        </p>
 -->
@@ -51,17 +50,17 @@
 <td width="33%" align="center" valign="top">
 <h3>📊 Finance teams</h3>
 <p>Controllers, FP&amp;A leads, AP managers piloting an AI agent against a real close cycle.</p>
-<a href="https://docs.closegate.dev/for-finance-teams/"><strong>For finance teams →</strong></a>
+<a href="https://closegate.neullabs.com/for-finance-teams/"><strong>For finance teams →</strong></a>
 </td>
 <td width="33%" align="center" valign="top">
 <h3>🧠 AI architects</h3>
 <p>LLM engineers wiring closegate as the policy chokepoint for agentic workflows.</p>
-<a href="https://docs.closegate.dev/for-ai-architects/"><strong>For AI architects →</strong></a>
+<a href="https://closegate.neullabs.com/for-ai-architects/"><strong>For AI architects →</strong></a>
 </td>
 <td width="33%" align="center" valign="top">
 <h3>⚙️ CTOs &amp; engineers</h3>
 <p>Architecture, MCP design, audit log internals, eval harness, threat model.</p>
-<a href="https://docs.closegate.dev/for-engineers/"><strong>For engineers →</strong></a>
+<a href="https://closegate.neullabs.com/for-engineers/"><strong>For engineers →</strong></a>
 </td>
 </tr>
 </table>
@@ -80,13 +79,13 @@ policies.
 
 > **Status:** alpha. The reconciliation reference workflow is end-to-end
 > functional with **986 passing tests**; the policy + money + calendar + FSM
-> primitives ship as `pip install closegate-policy`; the docs site
-> (`documentation/`) is live at [docs.closegate.dev](https://docs.closegate.dev).
-> The M7 milestone closed the SOC 2 Type 2 monitoring loop, shipped
-> extensible FX + intercompany-matcher adapters, added 6 jurisdictions
-> (UK / EU / JP / IN / AU / CA) as executable YAML policies, and wired a
-> live ROI calculator into the workspace. See [ROADMAP.md](./ROADMAP.md)
-> for the full M7 → v1.0 path.
+> primitives ship as `pip install closegate-policy`; the docs site is live
+> at [closegate.neullabs.com](https://closegate.neullabs.com). The M7
+> milestone closed the SOC 2 Type 2 monitoring loop, shipped extensible
+> FX + intercompany-matcher adapters, added 6 jurisdictions (UK / EU / JP /
+> IN / AU / CA) as executable YAML policies, and wired a live ROI
+> calculator into the workspace. See [ROADMAP.md](./ROADMAP.md) for the
+> full M7 → v1.0 path.
 
 ---
 
@@ -192,11 +191,11 @@ closegate ships two authentication modes:
 
 Per-IdP wiring guides:
 
-- [Microsoft Entra ID](https://docs.closegate.dev/integrations/sso-entra-id/)
-- [Okta](https://docs.closegate.dev/integrations/sso-okta/)
-- [Google Workspace](https://docs.closegate.dev/integrations/sso-google-workspace/)
-- [Cloudflare Access](https://docs.closegate.dev/integrations/sso-cloudflare-access/)
-- [SAML 2.0 via oauth2-proxy](https://docs.closegate.dev/integrations/sso-saml-via-oauth2-proxy/)
+- [Microsoft Entra ID](https://closegate.neullabs.com/integrations/sso-entra-id/)
+- [Okta](https://closegate.neullabs.com/integrations/sso-okta/)
+- [Google Workspace](https://closegate.neullabs.com/integrations/sso-google-workspace/)
+- [Cloudflare Access](https://closegate.neullabs.com/integrations/sso-cloudflare-access/)
+- [SAML 2.0 via oauth2-proxy](https://closegate.neullabs.com/integrations/sso-saml-via-oauth2-proxy/)
 
 In dev mode (`CLOSEGATE_ENV=dev`, default), unauthenticated requests
 fall through as `human:demo-user` so `make demo` and the test suite
@@ -256,8 +255,9 @@ wrong:
 - **Single clock module.** All time comparisons go through
   `closegate_policy.clock.gate_now_utc()`; `fake_now()` for tests.
 
-See [docs/04-money-and-time.md](docs/04-money-and-time.md) for the full
-contract (TODO — landing in M1).
+See [Currency and rounding](https://closegate.neullabs.com/reference/currency-and-rounding/)
+and [Timezone and calendar](https://closegate.neullabs.com/reference/timezone-and-calendar/)
+on the docs site for the full contract.
 
 ## The automation gradient
 
@@ -306,18 +306,17 @@ Three architectural commitments make this real:
    import path into the engine; every read or write goes through MCP HTTP. Two
    databases split by ownership — `recon.db` is the SOX-relevant book of
    record, `agent.db` is orchestration metadata.
-   ([ADR 0004](docs/adr/0004-two-databases-mcp-boundary.md))
 2. **Identity is bound to the transport.** Tools never accept `actor_id` as a
    parameter. The agent sets `X-Actor-Id` on the MCP client per request — chat
    turns use the LLM session's actor; modal-driven confirms use the human
    actor. The LLM cannot impersonate the human.
-   ([ADR 0003](docs/adr/0003-llm-actor-identity.md))
 3. **One policy chokepoint.** Every state mutation flows through
    `policy.gate(...)`. There is no second mutation API. Every blocked event
    records the **verbatim policy rule text** and a JSON-pointer source — an
    auditor inspecting `audit_events` doesn't see opaque enums.
-   ([ADR 0002](docs/adr/0002-policy-chokepoint.md) ·
-    [ADR 0006](docs/adr/0006-verbatim-spec-text.md))
+
+The full architecture, design rationale, and concept explainers live on the
+docs site: [closegate.neullabs.com/for-engineers/architecture-at-a-glance](https://closegate.neullabs.com/for-engineers/architecture-at-a-glance/).
 
 ## Eval headline numbers
 
@@ -393,36 +392,35 @@ closegate-agent eval report --latest         # print latest report
 
 ## Documentation
 
-| File | Scope |
+The full docs site is at **[closegate.neullabs.com](https://closegate.neullabs.com)**.
+Top-of-funnel entry points:
+
+| Audience | Start here |
 |---|---|
-| [ROADMAP.md](./ROADMAP.md) | Public M0..M5 milestones + versioning policy |
-| [COMPLIANCE.md](./COMPLIANCE.md) | Control mapping (SOC 2, NIST AI RMF, PCAOB, SOX) |
-| [SECURITY.md](./SECURITY.md) | Threat model + disclosure |
-| [docs/01-architecture.md](docs/01-architecture.md) | Topology · request lifecycle · component responsibilities |
-| [docs/02-data-and-persistence.md](docs/02-data-and-persistence.md) | Two-DB ownership · schemas · append-only audit |
-| [docs/03-engine-and-policy.md](docs/03-engine-and-policy.md) | Matchers · state machine · policy gate · transactional contract |
-| [docs/04-mcp-design.md](docs/04-mcp-design.md) | Tool & resource catalog · transport · token efficiency |
-| [docs/05-hitl-and-sod.md](docs/05-hitl-and-sod.md) | Confirmation gate · SoD enforcement · approval round-trip |
-| [docs/06-evaluation.md](docs/06-evaluation.md) | Methodology · pass criteria · synthetic-vs-real data |
-| [docs/07-phases-and-tradeoffs.md](docs/07-phases-and-tradeoffs.md) | What was built · what was cut · what would change for production |
-| [docs/08-outcomes.md](docs/08-outcomes.md) | What this changes for a close cycle |
-| [docs/adr/](docs/adr/) | Architecture decisions |
-| [docs/SOC2_OPERATING_PROCEDURES.md](docs/SOC2_OPERATING_PROCEDURES.md) | M7 — alerting, retention, day-in-the-life runbook |
+| Finance teams | [What is closegate?](https://closegate.neullabs.com/for-finance-teams/what-is-closegate/) · [30/60/90 pilot plan](https://closegate.neullabs.com/adoption/30-60-90-pilot-plan/) |
+| AI architects | [AI architects overview](https://closegate.neullabs.com/for-ai-architects/) · [Reference: MCP tools](https://closegate.neullabs.com/reference/mcp-tools/) |
+| CTOs & engineers | [Architecture at a glance](https://closegate.neullabs.com/for-engineers/architecture-at-a-glance/) · [Extending closegate](https://closegate.neullabs.com/for-engineers/extending-closegate/) |
+| Auditors | [Auditor one-pager](https://closegate.neullabs.com/for-auditors/one-pager/) · [Control mapping](https://closegate.neullabs.com/for-auditors/control-mapping-detailed/) |
+| CFOs | [ROI calculator](https://closegate.neullabs.com/for-cfos/roi-calculator/) · [Risk register impact](https://closegate.neullabs.com/for-cfos/risk-register-impact/) |
 
-A finance-team-facing documentation site (mkdocs Material in
-`documentation/`) is live at [docs.closegate.dev](https://docs.closegate.dev).
-M7 added:
+Repo-root references (these stay in the repo, not the docs site):
 
-- [Concepts — FX rates](https://docs.closegate.dev/concepts/fx-rates/) +
-  [reference](https://docs.closegate.dev/reference/fx-adapters/) — pluggable
+- [ROADMAP.md](./ROADMAP.md) — public M0..M7 milestones + versioning policy
+- [COMPLIANCE.md](./COMPLIANCE.md) — control mapping (SOC 2, NIST AI RMF, PCAOB, SOX)
+- [SECURITY.md](./SECURITY.md) — threat model + disclosure
+
+M7 additions worth surfacing:
+
+- [Concepts — FX rates](https://closegate.neullabs.com/concepts/fx-rates/) +
+  [reference](https://closegate.neullabs.com/reference/fx-adapters/) — pluggable
   Protocol + 3 shipped adapters (`fixed`, `ecb_daily`, `open_exchange_rates`).
-- [Concepts — intercompany matching](https://docs.closegate.dev/concepts/intercompany-matching/) +
-  [reference](https://docs.closegate.dev/reference/intercompany-adapters/) —
+- [Concepts — intercompany matching](https://closegate.neullabs.com/concepts/intercompany-matching/) +
+  [reference](https://closegate.neullabs.com/reference/intercompany-adapters/) —
   same shape (`none`, `account_code_pair`, `json_rules`).
-- [11 starter `policy.yaml` files](https://docs.closegate.dev/policy-library/starter-policies/)
-  covering US / UK / EU / JP / IN / AU / CA / holdco / SOX / fintech / SaaS.
-- [SOC 2 self-attestation template](https://docs.closegate.dev/about/soc2-self-attestation/)
-  + [Type 2 evidence package guide](https://docs.closegate.dev/for-auditors/type-2-evidence-package/).
+- [11 starter `policy.yaml` files](https://closegate.neullabs.com/policy-library/) covering
+  US / UK / EU / JP / IN / AU / CA / holdco / SOX / fintech / SaaS.
+- [SOC 2 self-attestation template](https://closegate.neullabs.com/about/soc2-self-attestation/)
+  + [Type 2 evidence package guide](https://closegate.neullabs.com/for-auditors/type-2-evidence-package/).
 
 ## Layout
 
@@ -476,13 +474,15 @@ closegate/
 ├── seed/                        # legacy reference seed (used by tests)
 ├── data/                        # gitignored — recon.db, agent.db
 ├── evals/results/{ts}/          # gitignored — report.{md,json}
-├── docs/                        # engineering docs (ADRs, schema, integration)
-├── documentation/               # finance-team docs site (M1.5 — TODO)
 ├── ROADMAP.md
 ├── COMPLIANCE.md
 ├── SECURITY.md
 └── README.md
 ```
+
+The user-facing docs site source lives in the repo too but is served at
+[closegate.neullabs.com](https://closegate.neullabs.com) — read it there
+rather than browsing the source.
 
 ## License
 
