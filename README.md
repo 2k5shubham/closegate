@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://closegate.neullabs.com/assets/logo.svg" width="240" alt="closegate" />
+  <img src="https://raw.githubusercontent.com/neul-labs/closegate/main/documentation/assets/logo.svg" width="240" alt="closegate" />
 </p>
 
 <h3 align="center">The policy chokepoint for finance AI agents.</h3>
@@ -20,7 +20,7 @@
        glance illustration of GL + subledger + bank feed flowing into
        the policy gate, branching to audit log + HITL approval, then
        settling to downstream systems (NetSuite, Slack, Teams). -->
-  <img src="https://closegate.neullabs.com/assets/hero-policy-gate.svg" width="720" alt="closegate — GL and subledger data flow through a tier-routed policy gate that branches to an append-only audit log and an HITL approval envelope before settling downstream." />
+  <img src="https://raw.githubusercontent.com/neul-labs/closegate/main/documentation/assets/hero-policy-gate.svg" width="720" alt="closegate — GL and subledger data flow through a tier-routed policy gate that branches to an append-only audit log and an HITL approval envelope before settling downstream." />
 </p>
 
 > **30-second pitch.** Put AI agents in front of your close, reconciliation,
@@ -38,7 +38,7 @@
      Embed once recorded:
        <p align="center">
          <a href="https://www.loom.com/share/REPLACE-ID">
-           <img src="https://closegate.neullabs.com/assets/demos/recon-close-thumbnail.png" alt="60-second demo" width="720" />
+           <img src="https://raw.githubusercontent.com/neul-labs/closegate/main/documentation/assets/demos/recon-close-thumbnail.png" alt="60-second demo" width="720" />
          </a>
        </p>
 -->
