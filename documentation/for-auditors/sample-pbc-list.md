@@ -1,9 +1,18 @@
+---
+title: closegate sample PBC list — provided-by-client audit checklist
+description: Starter provided-by-client (PBC) list for a closegate-mediated close audit. closegate auto-furnishes most items via CLI or SQL; the team supplies the rest.
+---
+
 # Sample provided-by-client (PBC) list
 
-A starter PBC list for an audit that touches a closegate-mediated
-close. **closegate auto-furnishes most of these items** from the audit
-log; the team supplies the rest. The "Source" column tells you which
-side produces each artefact.
+<div class="answer-box" markdown>
+**This is a starter provided-by-client (PBC) list for an audit that touches a
+closegate-mediated close.** closegate auto-furnishes most items from the audit log via
+a single CLI command or SQL query; the team supplies the rest (network diagram, IdP
+provisioning report, audit-committee minutes). The "Source" column tells you which side
+produces each artefact. Auditors: hand to the engagement team as a starting point.
+Adopters: pre-pull closegate items to a read-only shared folder before audit week.
+</div>
 
 Auditors: hand this list to the engagement team as a starting point.
 Adopt or trim per your audit scope.

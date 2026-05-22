@@ -1,10 +1,19 @@
+---
+title: Integrate Stripe with closegate for subledger reconciliation
+description: Connect Stripe to closegate to reconcile SaaS revenue. The StripeAdapter pulls Charges, Refunds, and Payouts into the SL side for bank-deposit matching.
+schema_type: HowTo
+---
+
 # Stripe
 
-Stripe is the default payments processor for US SaaS companies and is
-where most B2B SaaS subscription revenue lives in the subledger before
-it lands in the bank as a payout. closegate ships a
+<div class="answer-box" markdown>
+**Integrate Stripe with closegate** to reconcile the default payments
+processor for US SaaS companies — where most B2B subscription revenue
+lives in the subledger before it lands in the bank as a payout.
+closegate ships a
 [`StripeAdapter` scaffold](../for-engineers/adding-an-ingestion-adapter.md)
-to bring Stripe transactions into the reconciliation workflow.
+to bring Charges, Refunds, and Payouts into the reconciliation workflow.
+</div>
 
 ## What closegate ingests
 

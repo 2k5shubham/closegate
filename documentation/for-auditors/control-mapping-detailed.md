@@ -1,14 +1,18 @@
+---
+title: closegate control mapping — SOC 2, SOX 404, PCAOB, NIST AI RMF
+description: Detailed control-mapping reference for closegate-mediated reconciliation, with framework citations, code references, and a 4-hour audit-walkthrough test plan.
+---
+
 # Control mapping — detailed
 
-> **Companion to the [one-pager](one-pager.md).** This is the long-form
-> reference your IT-audit colleague will work through during the formal
-> walkthrough. The one-pager is for the partner; this page is for the
-> senior who's doing the testing.
-
-Most of the substantive control-mapping content lives in the repo's
-[COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md).
-This page is a navigator: it points you at the right section for each
-framework + control family you're testing against.
+<div class="answer-box" markdown>
+**This is the long-form control-mapping reference your IT-audit colleague will work
+through during the formal walkthrough of a closegate deployment.** It's the companion
+to the [one-pager](one-pager.md) — the one-pager is for the partner, this page is for
+the senior doing the testing. Most substantive content lives in the repo's
+[COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md); this
+page is a navigator: framework-by-framework links, code references, and a sample plan.
+</div>
 
 ## Quick-link table
 

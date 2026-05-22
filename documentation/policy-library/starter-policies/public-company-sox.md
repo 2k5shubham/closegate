@@ -1,8 +1,19 @@
-## Starter policy: public-company SOX-heavy
+---
+title: Starter policy — public-company SOX-heavy
+description: The starter closegate policy.yaml for a US-listed public company under SOX 404 — stricter materiality, sensitivity tagging, audit-committee approval, ICFR.
+---
 
-A defensible starter `policy.yaml` for a public US company under SOX
-404. Stricter materiality, broader sensitivity tagging, mandatory
+# Starter policy: public-company SOX-heavy
+
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the SOX-heavy public-company
+archetype.** It fits a US-listed public company under SOX 404 with
+Big-4 / PCAOB external audit, materiality computed as a fraction of
+pre-tax income, quarterly disclosure-committee review of material
+changes, and a documented ICFR framework that explicitly includes AI
+controls. Stricter materiality, broader sensitivity tagging, mandatory
 audit-committee approval on every policy change.
+</div>
 
 Use this when your reporting is subject to PCAOB inspection + your
 external auditor expects a defensible Internal Controls over Financial

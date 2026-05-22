@@ -1,10 +1,18 @@
+---
+title: Integrate Mercury with closegate for bank reconciliation
+description: Connect Mercury bank accounts to closegate for automated reconciliation. The MercuryAdapter pulls transactions as BANK-side entries for US SaaS startups.
+schema_type: HowTo
+---
+
 # Mercury
 
-Mercury is the default operating bank for US YC and Series-A SaaS
-startups — closegate's ICP. The
+<div class="answer-box" markdown>
+**Integrate Mercury with closegate** to reconcile bank activity for US
+YC and Series-A SaaS startups — closegate's ICP. The
 [`MercuryAdapter` scaffold](../for-engineers/adding-an-ingestion-adapter.md)
 fetches transactions for one or more Mercury accounts and yields them
-as BANK-side entries.
+as BANK-side entries, ready for matching against your GL.
+</div>
 
 ## When to use Mercury vs. Plaid
 

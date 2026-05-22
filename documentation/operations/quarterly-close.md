@@ -1,9 +1,19 @@
+---
+title: closegate quarterly close runbook — extra work at quarter-ends
+description: The closegate quarterly close cadence layered on top of the monthly close. Reviewer involvement, 10-Q disclosure prep, and the extra checks for quarter-ends.
+schema_type: HowTo
+---
+
 # Operations — quarterly close
 
-The cadence layered on top of the monthly close every March / June /
-September / December (or your team's fiscal-quarter equivalent).
-Reuses the [monthly close runbook](monthly-close.md) for the period
-mechanics; this page is the *extra* work that fires on quarter-ends.
+<div class="answer-box" markdown>
+**Run a quarterly close with closegate** by layering this cadence on
+top of the monthly close every March / June / September / December (or
+your team's fiscal-quarter equivalent). Reuses the
+[monthly close runbook](monthly-close.md) for the period mechanics;
+this page is the *extra* work that fires on quarter-ends — reviewer
+involvement, disclosure prep, and tighter analytics.
+</div>
 
 ## What's different about a quarter-end
 

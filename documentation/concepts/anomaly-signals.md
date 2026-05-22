@@ -1,10 +1,13 @@
+---
+title: Anomaly signals in closegate reconciliation
+description: How closegate surfaces duplicate references, sensitive-account postings, and near-threshold fat-finger amounts as first-class anomaly signals during reconciliation.
+---
+
 # Anomaly signals
 
-The reconciliation workflow flags entries that fit one of several
-well-known anomaly patterns and surfaces them on the workspace's
-**Anomaly signals** panel. Each signal carries a **verbatim
-explanation** the operator quotes back when investigating — same
-discipline as a policy-gate `rule_text`.
+<div class="answer-box" markdown>
+**Anomaly signals are first-class operator alerts** that closegate raises alongside the matcher and exception queue. The reconciliation workflow flags entries fitting well-known patterns — duplicate references, sensitive-account postings, fat-finger amounts near threshold — and surfaces them on the workspace's **Anomaly signals** panel. Each signal carries a **verbatim explanation** the operator quotes back when investigating, with the same discipline as a policy-gate `rule_text`.
+</div>
 
 Anomaly detection runs **alongside** the matcher and the exception
 queue. The matcher classifies entries; the anomaly detector adds

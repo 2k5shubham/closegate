@@ -19,7 +19,10 @@ dev = [
     "ruff>=0.7",
 ]
 docs = [
-    "mkdocs-material>=9.5",
+    # `[imaging]` extra enables the built-in `social` plugin (OG cards).
+    # Requires cairo + pango system libs on macOS — same toolchain
+    # mkdocs-with-pdf already needs, so adopters running PDFs are covered.
+    "mkdocs-material[imaging]>=9.5",
     # PDF generation for the 4 designated one-pagers (Phase E):
     # auditor one-pager, CFO pitch deck, 30/60/90 pilot plan, sample PBC list.
     # mkdocs-with-pdf uses weasyprint under the hood; on macOS install
@@ -30,6 +33,18 @@ docs = [
     # adding locale-suffixed page files (e.g. `index.de.md`); the plugin
     # falls back to English for any page without a translation.
     "mkdocs-static-i18n>=1.2",
+    # SEO + AI-search stack. See docs/DEPRECATION.md and the docs section
+    # in mkdocs.yml. These plugins generate:
+    #   - llms.txt + llms-full.txt + raw .md endpoints (AI-search standard)
+    #   - per-page meta descriptions (fallback to first paragraph)
+    #   - RSS feed (freshness signal for Perplexity + Google AI Overviews)
+    #   - 3xx redirects (preserves canonical URLs when restructuring)
+    #   - git-revision lastmod timestamps (sitemap + per-page footer)
+    "mkdocs-llmstxt>=0.2",
+    "mkdocs-meta-descriptions-plugin>=4.0",
+    "mkdocs-rss-plugin>=1.17",
+    "mkdocs-redirects>=1.2",
+    "mkdocs-git-revision-date-localized-plugin>=1.4",
 ]
 
 [tool.uv]

@@ -1,4 +1,13 @@
-## Change management
+---
+title: Change management for a closegate rollout
+description: How to introduce closegate to your finance team without losing them — the people-side companion covering risks, communications cadence, and trust-building moves.
+---
+
+# Change management
+
+<div class="answer-box" markdown>
+**Change management is the people-side of a closegate rollout.** The technology is the easy part; the team's trust in the new process is what makes the pilot succeed or fail. This page covers the four people-side risks (deskilled controllers, over-trusting juniors, audit-committee anxiety, auditor pushback), the communications cadence at four key moments, and the framing moves that keep judgment elevated rather than displaced.
+</div>
 
 How to introduce closegate to your finance team without losing them.
 The technology is the easy part; the team's trust in the new process
@@ -192,6 +201,6 @@ better than a rushed go-live that produces audit findings.
 ## Where to go next
 
 - [30/60/90 pilot plan](30-60-90-pilot-plan.md) — the technical track
-- [Stakeholder briefing](#TODO) — slide deck for the audit committee (M1.5 follow-up)
-- [Pilot success criteria](#TODO) — what passes vs fails (M1.5 follow-up)
+- [Stakeholder briefing](stakeholder-briefing.md) — slide deck for the audit committee
+- [Pilot success criteria](pilot-success-criteria.md) — what passes vs fails
 - [Data readiness checklist](../concepts/where-data-comes-from.md#the-data-readiness-checklist)

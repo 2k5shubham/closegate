@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# closegate container entrypoint.
+#
+# Branches on $SERVICE to start the right process inside a shared image:
+#   engine  → auto-seed (if empty) + start MCP server on :8001
+#   agent   → start FastAPI agent loop on :8000
+#   web     → serve the built Vue UI on :5173
+#   demo    → legacy `make demo` flow (all three in one container) — default
+#             when running the consolidated single-image deploy.
+#
+# Auto-seed (engine + demo modes):
+#   CLOSEGATE_SEED_PACK=saas|acme|holdco|fintech|none   (default: saas)
+#     Loads the named synthetic pack on first start when the DB is empty.
+#     'none' opts out — controllers managing their own bootstrap should set
+#     this in production.
+#
+# Idempotent across restarts. Re-running on an already-seeded DB is a no-op.
+#
+# All paths and ports are env-driven; see .env.example.
+
+set -euo pipefail
+
+CLOSEGATE_SERVICE="${SERVICE:-demo}"
+CLOSEGATE_DB_PATH="${CLOSEGATE_DB_PATH:-/app/data/recon.db}"
+CLOSEGATE_SEED_PACK="${CLOSEGATE_SEED_PACK:-saas}"
+CLOSEGATE_ENV="${CLOSEGATE_ENV:-dev}"
+CLOSEGATE_ENGINE_PORT="${CLOSEGATE_ENGINE_PORT:-8001}"
+CLOSEGATE_AGENT_PORT="${CLOSEGATE_AGENT_PORT:-8000}"
+CLOSEGATE_WEB_PORT="${CLOSEGATE_WEB_PORT:-5173}"
+
+mkdir -p "$(dirname "$CLOSEGATE_DB_PATH")"
+
+maybe_seed() {
+    if [[ "$CLOSEGATE_SEED_PACK" == "none" ]]; then
+        echo "[entrypoint] CLOSEGATE_SEED_PACK=none → skipping auto-seed."
+        return 0
+    fi
+
+    local count=0
+    if [[ -f "$CLOSEGATE_DB_PATH" ]]; then
+        count=$(sqlite3 "$CLOSEGATE_DB_PATH" "SELECT COUNT(*) FROM entries" 2>/dev/null || echo 0)
+    fi
+
+    if [[ "$count" -gt 0 ]]; then
+        echo "[entrypoint] DB already has $count entries — skipping auto-seed."
+        return 0
+    fi
+
+    echo "[entrypoint] empty DB at $CLOSEGATE_DB_PATH — loading '$CLOSEGATE_SEED_PACK' pack."
+    cd /app
+    uv run closegate-engine seed --pack "$CLOSEGATE_SEED_PACK"
+}
+
+start_engine() {
+    maybe_seed
+    echo "[entrypoint] starting engine MCP on :$CLOSEGATE_ENGINE_PORT (env=$CLOSEGATE_ENV)"
+    cd /app
+    exec uv run closegate-engine mcp serve \
+        --transport http \
+        --port "$CLOSEGATE_ENGINE_PORT"
+}
+
+start_agent() {
+    echo "[entrypoint] starting agent service on :$CLOSEGATE_AGENT_PORT (env=$CLOSEGATE_ENV)"
+    cd /app
+    exec uv run closegate-agent serve --port "$CLOSEGATE_AGENT_PORT"
+}
+
+start_web() {
+    echo "[entrypoint] serving built web on :$CLOSEGATE_WEB_PORT (env=$CLOSEGATE_ENV)"
+    cd /app/web
+    # The image-build step runs `npm run build`, so dist/ exists. `vite preview`
+    # serves it; we bind to 0.0.0.0 so container networking works.
+    exec npx vite preview --host 0.0.0.0 --port "$CLOSEGATE_WEB_PORT"
+}
+
+start_demo() {
+    maybe_seed
+    echo "[entrypoint] running consolidated demo (engine + agent + web) via make demo"
+    cd /app
+    exec make demo
+}
+
+case "$CLOSEGATE_SERVICE" in
+    engine) start_engine ;;
+    agent)  start_agent ;;
+    web)    start_web ;;
+    demo)   start_demo ;;
+    *)
+        echo "[entrypoint] unknown SERVICE='$CLOSEGATE_SERVICE'" >&2
+        echo "  expected one of: engine | agent | web | demo" >&2
+        exit 2
+        ;;
+esac

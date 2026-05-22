@@ -1,8 +1,18 @@
+---
+title: A day in the life — UK SaaS controller
+description: Composite day-in-the-life narrative of a UK Ltd SaaS controller using closegate during close week — FRS 102, GBP base, BACS calendar, vendor-bank-change HITL.
+---
+
 # A day in the life — UK SaaS controller
 
-Composite narrative. A controller at a London-based UK Ltd SaaS
-company (~120 people, £15M ARR, FRS 102 reporting) on the third
-business day of close week.
+<div class="answer-box" markdown>
+**Composite narrative.** Sarah is a controller at a London-based UK
+Ltd SaaS company (~120 people, £15M ARR, FRS 102 reporting) on the
+third business day of close week. This walk-through follows her
+through closegate from a District-line commute Slack notification on
+a `VENDOR_BANK_CHANGE` anomaly through HITL approvals, the BACS
+cutoff, and end-of-day handoff.
+</div>
 
 ## 07:40 — train, coffee
 

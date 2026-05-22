@@ -1,9 +1,13 @@
-## HITL approvals
+---
+title: HITL approvals — human-in-the-loop in closegate
+description: How closegate routes T2 and T3 actions to humans via approval envelopes — the second layer of the safety model, distinct from the policy gate that triggers it.
+---
 
-HITL — human-in-the-loop — is the second layer of closegate's safety
-model. The first layer (the [policy gate](the-policy-gate.md)) decides
-*whether* a human is needed; this layer is *how* the human gets the
-ask.
+# HITL approvals
+
+<div class="answer-box" markdown>
+**HITL — human-in-the-loop — is the second layer of closegate's safety model.** The first layer (the [policy gate](the-policy-gate.md)) decides *whether* a human is needed; this layer is *how* the human gets the ask. When the gate routes a tool call to T2 or T3, it creates an approval envelope with verbatim rule text, side-by-side data, and required rationale. The originator's call does not block — envelopes are independent records in the `approvals` table.
+</div>
 
 This page is the controller-facing version. For the FSM-level lifecycle
 see [State machines](state-machines.md); for the auditor's read see

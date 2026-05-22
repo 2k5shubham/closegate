@@ -1,10 +1,13 @@
+---
+title: Adding an ingestion adapter to closegate
+description: Hour-long walkthrough for writing a closegate ingestion adapter — the single Python Protocol that makes CSV files, Stripe APIs, and webhooks look identical to the engine.
+---
+
 # Adding an ingestion adapter
 
-closegate's ingestion is built around a single Protocol so a CSV file,
-a Stripe API call, and a webhook receiver all look the same to the
-engine. This page walks through writing your own adapter — the
-hour-long version of what would otherwise be a multi-day "where do I
-even start" task.
+<div class="answer-box" markdown>
+**closegate's ingestion is built around a single Python Protocol**, so a CSV file, a Stripe API call, and a webhook receiver all look identical to the engine. You implement `IngestionAdapter` — `list_periods`, `fetch_entries`, `health`, and `schema_fingerprint` — and the engine handles the rest. This page is the hour-long walkthrough of what would otherwise be a multi-day "where do I even start" task.
+</div>
 
 ## The contract — one Python Protocol
 

@@ -1,9 +1,18 @@
-## Audit evidence package
+---
+title: closegate audit evidence package — SOC 2, SOX 404, PCAOB sampling
+description: What to pull from a closegate deployment for SOC 2, SOX 404, or PCAOB-style sampling — paste-ready SQL queries, PBC checklist, and walkthrough script.
+---
 
-What to pull from a closegate deployment for SOC 2, SOX 404, or
-PCAOB-style sampling. Hand this page to your IT-audit colleague along
-with the [one-pager](one-pager.md) and the [control-mapping
-detail](control-mapping-detailed.md).
+# Audit evidence package
+
+<div class="answer-box" markdown>
+**This page tells you what to pull from a closegate deployment for SOC 2, SOX 404, or
+PCAOB-style sampling.** Hand it to your IT-audit colleague along with the
+[one-pager](one-pager.md) and the [control-mapping detail](control-mapping-detailed.md).
+closegate produces evidence in three forms — the audit log, eval reports, and the
+policy file — and this page provides paste-ready SQL queries, a sampling pattern, and
+a provided-by-client checklist aligned to Type 2 audit expectations.
+</div>
 
 ## Evidence catalog (what's available)
 

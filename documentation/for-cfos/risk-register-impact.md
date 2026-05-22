@@ -1,11 +1,18 @@
-## Risk register impact
+---
+title: closegate AI risk register impact — board + audit-committee framing
+description: How closegate changes the AI-risk-register conversation a CFO faces from the audit committee, board, and CISO — with controls mapped to standard risk categories.
+---
 
-How adopting closegate changes the AI-risk-register conversation
-your CFO is being asked about by the audit committee, the board,
-and the CISO.
+# Risk register impact
 
-This page is the framing your CFO can use in the next risk-register
-review.
+<div class="answer-box" markdown>
+**Adopting closegate changes the AI-risk-register conversation a CFO faces** from the
+audit committee, board, and CISO. Instead of "we trust manual review", the policy gate
+refuses LLM-generated state changes server-side; the append-only audit log records
+verbatim rule text; the eval harness catches behavioral regressions. This page is the
+framing your CFO can use in the next risk-register review — with closegate's controls
+mapped row-by-row to standard risk taxonomies.
+</div>
 
 ## The conversation that's already happening
 

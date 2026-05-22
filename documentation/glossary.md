@@ -1,10 +1,19 @@
-## Glossary
-
-A bidirectional translation between the technology terms closegate
-uses and the finance-and-audit terms your team already knows.
-Designed so a controller and an engineer can have the same conversation.
-
 ---
+title: closegate glossary — finance vs engineering terms, side by side
+description: Every closegate term defined twice — in technology language and in finance/audit language — so controllers, engineers, and auditors can have the same conversation about the same system.
+---
+
+# Glossary
+
+<div class="answer-box" markdown>
+A **bidirectional translation** between the technology terms closegate uses
+and the finance-and-audit terms your team already knows. Designed so a
+controller and an engineer can talk about the same system without
+translating in their heads. Each term carries a *Tech* definition and a
+*Finance* equivalent.
+</div>
+
+## Terms
 
 ### Actor
 

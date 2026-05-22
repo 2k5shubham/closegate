@@ -1,7 +1,13 @@
+---
+title: The policy gate — closegate's single state-change chokepoint
+description: How closegate's policy gate is the single function every state-changing tool call passes through — returning Allow, RequireHumanApproval, or Deny with verbatim rule text.
+---
+
 # The policy gate
 
-The policy gate is the single chokepoint every state-changing tool call passes
-through. It is the most important part of closegate.
+<div class="answer-box" markdown>
+**The policy gate is the single chokepoint every state-changing tool call passes through.** It is the most important part of closegate. Every confirm, reject, flag-exception, or reopen-period call — whether from the AI agent, a human in the UI, or the engine auto-confirming — runs one function that returns `Allow`, `RequireHumanApproval`, or `Deny`. There is no second mutation API, no back door. Every gate decision writes a verbatim-rule-text row to the audit log.
+</div>
 
 ## What it is
 
@@ -78,5 +84,5 @@ When the gate fires, the UI surfaces:
   the gate's routing decisions
 - [State machines](state-machines.md) — what happens when two people click
   Approve at the same time
-- [Audit trail](#TODO) — what gets recorded and why
-- [Segregation of duties](#TODO) — the SoD story in detail
+- [Audit trail](audit-trail.md) — what gets recorded and why
+- [Segregation of duties](segregation-of-duties.md) — the SoD story in detail

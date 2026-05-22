@@ -6,29 +6,54 @@ for adopters who want to host closegate themselves.
 
 | File | Purpose |
 |---|---|
-| `Dockerfile` | Builds a stateless read-only demo image (saas pack seeded; canned-response LLM by default). Used by adopters running `docker run closegate/demo` or by `fly.toml` below. |
-| `fly.toml` | fly.io deployment config matching `Dockerfile`. Edit `app = "closegate-demo-CHANGEME"` before deploying — the name must be unique to your account. |
-| `docs-pages.yml` *(reserved)* | GitHub Pages deploy spec for the mkdocs site lives at `.github/workflows/documentation-deploy.yml`. This filename is reserved for future symmetry. |
+| `Dockerfile` | Single shared image. Branches by `SERVICE` env var (`engine` / `agent` / `web` / `demo`). Auto-seeds on empty DB (controlled by `CLOSEGATE_SEED_PACK`). |
+| `entrypoint.sh` | Container entrypoint installed at `/usr/local/bin/closegate-entrypoint`. Owns the per-service launch + auto-seed logic. |
+| `fly.toml` | fly.io deployment config for the consolidated `demo` mode (one container, three processes). Edit `app = "closegate-demo-CHANGEME"` before deploying. |
 
-## Quickstart: docker
+The primary deployment path is `docker compose` at the repo root.
+
+## Quickstart: docker compose (recommended)
 
 ```sh
-docker build -t closegate/demo -f deploy/Dockerfile .
-docker run --rm -p 8000:8000 -p 8001:8001 -p 5173:5173 closegate/demo
+cp .env.example .env             # edit if you want a different pack / LLM key
+docker compose up                # build + start; first run takes ~3 min
+open http://localhost:5173       # the workspace
+```
+
+Three containers come up: `closegate-engine`, `closegate-agent`,
+`closegate-web`. The engine auto-seeds the SaaS pack on first start;
+override via `CLOSEGATE_SEED_PACK=acme|holdco|fintech|none`.
+
+To stop:
+
+```sh
+docker compose down              # stop, keep the SQLite volume
+docker compose down -v           # stop + wipe data
+```
+
+To switch to live LLM calls (instead of the canned-response demo):
+
+```sh
+# In .env:
+CLOSEGATE_LIVE_LLM=1
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+## Quickstart: single-image (fly.io / Render / Railway)
+
+For platforms that prefer one-container deploys, the same Dockerfile runs
+all three processes inside one container via `make demo`:
+
+```sh
+docker build -t closegate -f deploy/Dockerfile .
+docker run --rm -p 8000:8000 -p 8001:8001 -p 5173:5173 closegate
 # → http://127.0.0.1:5173
 ```
 
-In canned-response mode (default) the demo runs with no API key, ideal for
-giving stakeholders a quick look. To switch to live LLM mode:
+The `SERVICE=demo` default selects the consolidated entrypoint that
+launches engine + agent + web in one container. Auto-seed still applies.
 
-```sh
-docker run --rm -p 5173:5173 \
-  -e CLOSEGATE_LIVE_LLM=1 \
-  -e ANTHROPIC_API_KEY=sk-ant-... \
-  closegate/demo
-```
-
-## Quickstart: fly.io
+### fly.io
 
 ```sh
 # Once
@@ -42,21 +67,53 @@ fly deploy
 The hosted demo URL ends up at `https://<your-app>.fly.dev`. Wire it to a
 custom domain via `fly certs add`.
 
-## Quickstart: Render / Railway
+### Render / Railway
 
-Both platforms understand `Dockerfile` directly. Point them at this repo and
-set the Dockerfile path to `deploy/Dockerfile`. Environment variables are the
-same as for fly.
+Both platforms understand `Dockerfile` directly. Point them at this repo
+and set the Dockerfile path to `deploy/Dockerfile`. Environment variables
+are the same as `.env.example`.
+
+## SSO / enterprise auth
+
+closegate ships two auth modes via the `CLOSEGATE_AUTH_BACKEND` env var:
+
+- `header-trust` *(default)* — trusts a reverse proxy upstream that
+  authenticates the user and sets the `X-Actor-Id` header. Best fit when
+  you already use Cloudflare Access, oauth2-proxy, Pomerium, or an AWS
+  ALB with IAM auth.
+- `oidc` — validate IdP tokens directly at the closegate edge. Works
+  with Microsoft Entra ID (Azure AD), Okta, Auth0, Google Workspace,
+  Microsoft 365, and any OIDC-compliant provider.
+
+See:
+
+- [`documentation/integrations/sso-entra-id.md`](../documentation/integrations/sso-entra-id.md)
+- [`documentation/integrations/sso-okta.md`](../documentation/integrations/sso-okta.md)
+- [`documentation/integrations/sso-google-workspace.md`](../documentation/integrations/sso-google-workspace.md)
+- [`documentation/integrations/sso-saml-via-oauth2-proxy.md`](../documentation/integrations/sso-saml-via-oauth2-proxy.md)
+- [`documentation/integrations/sso-cloudflare-access.md`](../documentation/integrations/sso-cloudflare-access.md)
+
+## Dev-mode banner
+
+The web UI renders a thin amber bar at the top of every page when
+`CLOSEGATE_ENV != prod`. Set `CLOSEGATE_ENV=prod` in `.env` and rebuild
+the web image (`docker compose build web`) to hide it.
 
 ## Self-host warning
 
-The hosted-demo configuration is **read-only seeded data**. Do **not** point
-this image at real financial data without:
+Do **not** point closegate at real financial data without:
 
-1. Replacing the seed pack with your real data via the M3 ingestion adapters
-2. Provisioning real per-user actors via your IdP (kill `human:demo-user`)
+1. Replacing the SaaS / acme / holdco / fintech seed pack with your real
+   data via the M3 ingestion adapters
+2. Provisioning real per-user actors via your IdP (kill `human:demo-user`
+   by setting `CLOSEGATE_AUTH_BACKEND=oidc` + OIDC env vars, or by
+   running behind a reverse proxy that sets `X-Actor-Id` per user)
 3. Pinning `CLOSEGATE_AGENT_MODEL`
-4. Setting up backups for `data/recon.db` to immutable cold storage
-5. Putting the MCP server behind a VPN / service mesh
+4. Setting up backups for `closegate-data` volume contents to immutable
+   cold storage
+5. Putting the engine MCP server behind a VPN / service mesh (the compose
+   file exposes :8001 to localhost-only for debugging; remove that line
+   in production)
+6. Setting `CLOSEGATE_ENV=prod` to hide the dev banner
 
 See [SECURITY.md](../SECURITY.md) — "Running closegate against real data".

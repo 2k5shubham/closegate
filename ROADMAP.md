@@ -139,6 +139,24 @@ The architecture is jurisdiction-extensible from day one (per-entity calendar,
 currency-aware Money, calendar adapters). M5b adds the **content + locale +
 policy library** layer.
 
+## M6 — Drop-in deployment + enterprise SSO
+
+Make closegate trivially deployable behind any modern IdP so finance teams
+can pilot it without writing infrastructure code. Hybrid SSO approach:
+native OIDC inside the agent service for modern providers; SAML 2.0 via
+reverse-proxy for legacy enterprise / regulated environments.
+
+| Sub | Item | Status |
+|---|---|---|
+| M6.1 | Dev-mode banner driven by `/healthz` `environment` field + Vite DEV (amber bar; hidden in prod) | **Done** — `web/src/components/DevBanner.vue` + `AgentSettings.environment` |
+| M6.2 | Auto-load demo data on container start (idempotent; `CLOSEGATE_SEED_PACK=saas\|acme\|holdco\|fintech\|none`) | **Done** — `deploy/entrypoint.sh` + `closegate-engine seed --pack` |
+| M6.3 | `docker-compose.yml` at repo root: three services (engine + agent + web), shared image switched by `SERVICE` env var, healthchecks + depends_on | **Done** |
+| M6.4 | Native OIDC backend (`OIDCBackend.resolve()` via authlib; `/auth/login`, `/auth/callback`, `/auth/logout`, `/auth/me`; signed-cookie sessions via itsdangerous) | **Done** — covered by 29 new tests in `tests/test_oidc_backend.py` + `tests/test_auth_middleware.py` |
+| M6.5 | FastAPI auth middleware: per-request actor resolution; dev/header-trust fallback for `make demo` + tests; 401 → redirect to `/auth/login` for browser requests | **Done** |
+| M6.6 | Web 401 handler + user widget (`useCurrentUser` composable, header dropdown with sign-out) | **Done** |
+| M6.7 | Per-IdP wiring guides: Entra ID, Okta, Google Workspace, Cloudflare Access, SAML via oauth2-proxy | **Done** — 5 pages under `documentation/integrations/sso-*.md` |
+| M6.8 | `docker-compose.proxy.yml` overlay for oauth2-proxy + SAML translator pattern | **Done** |
+
 | Item | Status |
 |---|---|
 | Documentation i18n (en-GB, de-DE, fr-FR, ja-JP) | **Possible** |

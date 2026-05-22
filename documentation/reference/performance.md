@@ -1,12 +1,15 @@
+---
+title: closegate performance benchmarks — matcher, gate, audit log
+description: Reproducible benchmarks for closegate's three hot paths — the matcher, the policy gate, and the audit log — with p50/p95 numbers and how to run them.
+---
+
 # Performance reference (v1.0)
 
-Reproducible benchmarks for the three hot paths every closegate
-adopter exercises: **the matcher**, **the policy gate**, and **the
-audit log**.
+<div class="answer-box" markdown>
+**closegate publishes reproducible benchmarks for its three hot paths**: the matcher (~2,400 matches/sec p50), the policy gate (~2,000,000 decisions/sec p50), and the audit log (~115,000 rows/sec p50), captured on a 2024 M3 MacBook Pro against the SaaS seed pack. Run them yourself via `make bench` or `uv run python -m bench.run_all`. Each benchmark reports `min / p50 / p95 / max` plus the derived `p50 ops/sec` rate.
+</div>
 
-Run via `make bench` (or `uv run python -m bench.run_all`).
-Each benchmark runs N times and reports `min / p50 / p95 / max`
-plus the derived `p50 ops/sec` rate.
+These are the three hot paths every closegate adopter exercises: **the matcher**, **the policy gate**, and **the audit log**.
 
 ## Headline numbers
 

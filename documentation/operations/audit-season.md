@@ -1,8 +1,18 @@
+---
+title: closegate audit season runbook — fieldwork operations
+description: Run audit season smoothly with closegate. Pre-fieldwork prep, PBC list staging, walkthroughs, and how to respond well when the auditors arrive on site.
+schema_type: HowTo
+---
+
 # Operations — audit season
 
-What to do when the auditors arrive. Most of the heavy lifting was
-done in the year-end close (or quarter-end review). This runbook is
-about responding well during fieldwork.
+<div class="answer-box" markdown>
+**Run audit season with closegate** by following this fieldwork
+runbook. Most of the heavy lifting was done in the year-end close (or
+quarter-end review), so this page is about responding well once the
+auditors arrive: confirming engagement scope, pre-staging the PBC list,
+and turning every request into a query against the audit log.
+</div>
 
 ## Pre-fieldwork (the week before)
 

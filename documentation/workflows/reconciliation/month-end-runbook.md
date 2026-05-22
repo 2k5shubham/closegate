@@ -1,4 +1,14 @@
+---
+title: Month-end reconciliation runbook
+description: A T-minus to T-plus closegate runbook for the recon-specific subset of close week, assuming a 5-business-day US federal close calendar with HITL approvals.
+schema_type: HowTo
+---
+
 # Reconciliation — month-end runbook
+
+<div class="answer-box" markdown>
+**This is the recon-specific subset of closegate's close week** — a T-5 through T+5 runbook for the 5-business-day US federal close. It covers the pre-close audit-verify and eval-run gates, the period cutoff snapshot, the recon pass on Day 1, the HITL queue triage on Days 2-3, and the auditor-ready audit-log archive on T+5. Adjust per your team's actual cadence and `policy.yaml` calendar.
+</div>
 
 The recon-specific subset of close week. For the broader operational
 sequence (close communications, journal-entry posting, reporting
@@ -109,7 +119,7 @@ Adjust per your team's actual cadence + your `policy.yaml` calendar.
 - **Don't bulk-approve a flood.** If the inbox suddenly has 500 items,
   pause the recon pass and investigate the input — usually a policy
   edit or an upstream adapter drift. See
-  [incident playbook](../../operations/incident-playbook.md#flood-of-proposed-matches).
+  [incident playbook — aged-exception flood](../../operations/incident-playbook.md#sev-2-aged-exception-flood).
 - **Don't share an actor id during close week.** Every action under a
   shared `human:close-team` actor undermines SoD. If you need a
   service account, name it (`engine:nightly-recon`) and document its

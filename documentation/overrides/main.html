@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{# Inject our per-page meta + JSON-LD partials into the <head>. #}
+{% block extrahead %}
+  {{ super() }}
+  {% include "partials/meta.html" %}
+  {% include "partials/json-ld.html" %}
+{% endblock %}

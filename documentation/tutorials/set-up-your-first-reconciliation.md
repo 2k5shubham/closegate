@@ -1,8 +1,18 @@
+---
+title: Tutorial — set up your first closegate reconciliation
+description: A 30-minute closegate tutorial from git clone to first agent-proposed matches. Run the engine, agent, and web UI against the saas synthetic pack — no real data.
+schema_type: HowTo
+---
+
 # Tutorial: set up your first reconciliation
 
-A 30-minute walkthrough that takes you from `git clone` to seeing the
-agent propose its first matches against synthetic data. No real
-financial data needed.
+<div class="answer-box" markdown>
+**Set up your first closegate reconciliation** in a 30-minute
+walkthrough that takes you from `git clone` to seeing the agent propose
+its first matches against synthetic data. No real financial data
+needed. You'll install closegate, load the `saas` synthetic pack, run
+the engine plus agent plus web UI, and inspect the audit log entries.
+</div>
 
 By the end you will have:
 

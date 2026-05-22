@@ -1,4 +1,18 @@
+---
+title: closegate launch announcement templates — HN, LinkedIn, X, Mastra
+description: Ready-to-adapt closegate launch templates for Show HN, LinkedIn, finance-Twitter, and Mastra / LangGraph template galleries, plus sequencing guidance.
+---
+
 # Launch announcement templates
+
+<div class="answer-box" markdown>
+**Templates for the maintainer (or any community member) to adapt for
+closegate's public launch.** Nothing posts automatically — each channel
+needs a human author who owns the relationship with that audience. The
+page covers Show HN, LinkedIn, finance-Twitter, and the Mastra /
+LangGraph template-gallery submissions, plus the weekday sequencing
+that gives each audience a clean landing window.
+</div>
 
 Templates the maintainer (or any community member) can adapt for
 the public launch of closegate. **Nothing posts automatically** —

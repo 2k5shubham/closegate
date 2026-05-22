@@ -1,4 +1,13 @@
+---
+title: Moving from spreadsheets to closegate
+description: The most forgiving closegate adoption path for teams closing in Excel, email, and Slack DMs today — get controls and an audit log without a six-month implementation.
+---
+
 # Adoption — moving from spreadsheets
+
+<div class="answer-box" markdown>
+**Moving from spreadsheets is the most common starting point** for closegate. You close in Excel plus email plus Slack DMs today and want closegate's controls plus audit log without forcing a six-month implementation. This is the most forgiving adoption path because you are not replacing an incumbent system — you are formalising what's already happening, with a workspace, deterministic matchers on the long tail, and one audit log replacing email and cell comments.
+</div>
 
 The most common starting point. You close in Excel + email + Slack
 DMs today. You want closegate's controls + audit log without forcing

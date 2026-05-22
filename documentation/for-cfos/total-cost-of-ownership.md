@@ -1,11 +1,17 @@
-## Total cost of ownership
+---
+title: closegate total cost of ownership vs BlackLine / FloQast / Numeric
+description: Honest three-year TCO breakdown for closegate vs commercial reconciliation vendors — implementation, ops, audit overhead, and when each option fits.
+---
 
-An honest deep-dive on what closegate actually costs to deploy and
-operate, compared to the commercial alternatives.
+# Total cost of ownership
 
-For the back-of-envelope ROI calculator, see
-[ROI calculator](roi-calculator.md). This page is the deeper line-item
-breakdown your finance lead can take into a budget meeting.
+<div class="answer-box" markdown>
+**An honest deep-dive on what closegate actually costs to deploy and operate, compared
+to the commercial alternatives.** Year-one totals run $32k-$67k vs $50k-$200k for
+Numeric / FloQast / BlackLine; steady-state $18-50k/year vs $30k-$150k/year. The math
+flips if you don't have an engineering function. This page is the line-item breakdown
+your finance lead can take into a budget meeting — including the hidden costs.
+</div>
 
 ## The honest cost stack
 

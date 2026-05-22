@@ -1,0 +1,41 @@
+{# closegate — extra meta tags injected via main.html.
+
+   Material's social plugin handles per-page OG cards; this partial adds:
+     - explicit `description` even when frontmatter is missing (mkdocs-meta-descriptions-plugin fills it from first ¶)
+     - canonical link to current page's permalink
+     - OG type=article on content pages (homepage stays default `website`)
+     - explicit Twitter card type
+     - keyword hints from page tags
+
+   All values defensively guarded against missing fields so the build
+   never fails when a page omits frontmatter.
+#}
+
+{# Canonical URL — Material exposes `page.canonical_url` reliably. #}
+{% if page and page.canonical_url %}
+  <link rel="canonical" href="{{ page.canonical_url }}">
+{% endif %}
+
+{# OpenGraph type — homepage = `website`, every other page = `article`. #}
+{% if page and page.is_homepage %}
+  <meta property="og:type" content="website">
+{% else %}
+  <meta property="og:type" content="article">
+{% endif %}
+
+{# Robots — explicitly allow indexing + AI crawling. robots.txt has the
+   crawler allowlist; this is the per-page hint. #}
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+{# Twitter card defaults — the social plugin emits its own when an image
+   is generated, but `summary_large_image` is the right baseline. #}
+<meta name="twitter:card" content="summary_large_image">
+
+{# Author hint — Material doesn't emit one by default. #}
+<meta name="author" content="{{ config.site_author or 'closegate contributors' }}">
+
+{# Tag hints for AI crawlers. Tags come from Material's tags plugin or
+   from frontmatter `tags:` array. #}
+{% if page and page.meta and page.meta.tags %}
+  <meta name="keywords" content="{{ page.meta.tags | join(', ') }}">
+{% endif %}

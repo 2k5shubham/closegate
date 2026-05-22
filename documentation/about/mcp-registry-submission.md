@@ -1,9 +1,19 @@
+---
+title: closegate MCP registry submission — modelcontextprotocol + Smithery
+description: Step-by-step walkthrough for submitting closegate's MCP server to the official registry and Smithery, with prereqs, PR body, and post-merge follow-up.
+---
+
 # MCP registry submission
 
-This page walks an adopter (or the maintainer) through the actual
-submission of closegate's MCP server to the public registries so
-that any compliant MCP client (Claude Desktop, Cursor, OpenAI Apps
-SDK, Mastra, ...) can install it with one line.
+<div class="answer-box" markdown>
+**This page walks an adopter (or the maintainer) through submitting
+closegate's MCP server to the public registries.** Once listed, any
+compliant MCP client — Claude Desktop, Cursor, OpenAI Apps SDK, Mastra
+— can install it with one line. The manifests already exist; what
+remains is the registry PRs (`modelcontextprotocol/registry`) and the
+Smithery listing, both gated on a clean PyPI publish and the
+drift-guard test.
+</div>
 
 The manifests already exist at
 [`mcp/server.json`](https://github.com/closegate/closegate/blob/main/mcp/server.json)

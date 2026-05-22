@@ -1,13 +1,15 @@
+---
+title: closegate MCP tools reference — recon and AP three-way
+description: Reference for all fifteen MCP tools closegate ships, covering reconciliation and AP three-way match. Parameters, returns, and tier routing per tool.
+---
+
 # MCP tools reference
 
-closegate ships **fifteen** MCP tools across two reference workflows:
+<div class="answer-box" markdown>
+**closegate ships fifteen MCP tools** across two reference workflows: seven for reconciliation (`closegate_engine.mcp_server.tools`) and eight for AP three-way match (`closegate_engine.workflows.ap_three_way.mcp_tools`, M3.1 alpha). Each is registered via `@register_tool(tier=...)` so the policy gate knows how to route it — T0 read-only, T1 reversible-below-materiality, T2 reversible-above-materiality (HITL), or T3 irreversible (dual HITL).
+</div>
 
-- **Reconciliation (7 tools)** — `closegate_engine.mcp_server.tools`
-- **AP 3-way match (8 tools)** — `closegate_engine.workflows.ap_three_way.mcp_tools` (M3.1 alpha)
-
-Each tool is registered with `@register_tool(tier=...)` so the gate
-knows how to route it. This page documents each one — finance-friendly
-description first, parameters second, gate routing third.
+This page documents each one — finance-friendly description first, parameters second, gate routing third.
 
 > **Tier legend:** T0 = read-only / propose · T1 = reversible, below
 > materiality · T2 = reversible, above materiality (HITL required) ·
@@ -362,4 +364,4 @@ emit only when they read identity (for traceability). See
 - [The policy gate](../concepts/the-policy-gate.md) — what each tier means
 - [Audit trail](../concepts/audit-trail.md) — what gets recorded per tool call
 - [Architecture at a glance](../for-engineers/architecture-at-a-glance.md) — how tools compose with the FSMs
-- [Adding a tool](#TODO) — how to register your own (M1.5 follow-up)
+- [Extending closegate](../for-engineers/extending-closegate.md) — how to register your own tool

@@ -1,8 +1,18 @@
-## Case study: SaaS startup, ~50 people
+---
+title: Case study — SaaS startup, ~50 people
+description: How a Series A B2B SaaS ($8M ARR, 4-person finance team, NetSuite + Stripe + Mercury + Ramp) piloted closegate in Q1 2026 to answer Big-4 AI-control questions.
+---
 
-A fictional but realistic walkthrough. Acme SaaS Co (made up) is a
-Series A B2B SaaS at $8M ARR with 4-person finance team. They piloted
-closegate in Q1 2026. This is what it looked like.
+# Case study: SaaS startup, ~50 people
+
+<div class="answer-box" markdown>
+**A fictional but realistic walkthrough.** Acme SaaS Co (made up) is a
+Series A B2B SaaS at $8M ARR with a 4-person finance team running
+NetSuite, Stripe, Mercury, Ramp, and Gusto. Their Big-4 auditor flagged
+"AI-related controls" as a 2026 walkthrough item, and the CFO needed an
+answer to "what's our policy on AI in financial systems?" before the
+May year-end audit. They piloted closegate in Q1 2026.
+</div>
 
 > **Disclaimer.** Every detail below is illustrative. No real company is
 > represented; all numbers and names are synthetic. The shape of the

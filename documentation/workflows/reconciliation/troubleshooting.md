@@ -1,4 +1,13 @@
+---
+title: Reconciliation troubleshooting guide
+description: closegate reconciliation troubleshooting — symptom-cause-fix-confirm playbooks for zero matches, missing entries, policy-gate denials, and audit-verify failures.
+---
+
 # Reconciliation — troubleshooting
+
+<div class="answer-box" markdown>
+**When the closegate numbers don't add up, work through this troubleshooting guide.** Each section follows the same shape — **symptom → likely cause → fix → how to confirm** — covering zero-match recon passes, account-code and currency mismatches, period-filter misses, policy-gate denials, and audit-verify failures. Most issues collapse to mismatched account codes, trimmed currency strings, or a `--period` filter that excluded one side entirely.
+</div>
 
 When the numbers don't add up. Each section: **symptom → likely cause →
 fix → how to confirm**.

@@ -1,8 +1,17 @@
-## Frequently asked questions
-
-The 30-ish questions adopters actually ask. Organized by audience.
-
 ---
+title: closegate FAQ — answers to the 30 questions adopters actually ask
+description: Plain answers to the questions finance teams, AI architects, auditors, and CFOs actually ask about closegate. Organized by audience; cross-linked into the deep docs.
+schema_type: FAQPage
+---
+
+# Frequently asked questions
+
+<div class="answer-box" markdown>
+The 30-ish questions adopters actually ask about closegate, organized by
+audience. Pulled from real pilots, sales conversations, and GitHub Issues.
+If your question isn't here, [open a Discussion](https://github.com/neul-labs/closegate/discussions)
+or check the [high-intent questions](questions/index.md) collection.
+</div>
 
 ## For finance teams
 

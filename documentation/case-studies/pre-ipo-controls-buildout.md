@@ -1,7 +1,18 @@
+---
+title: Case study — pre-IPO controls buildout
+description: How a late-stage SaaS ($80M ARR, 500 people, 18 months from IPO) used closegate to close 11 Big-4 audit gaps around ungoverned AI use in finance.
+---
+
 # Case study — pre-IPO controls buildout
 
-Composite narrative; representative of the pattern at growth-stage
-companies preparing for an S-1 / IPO.
+<div class="answer-box" markdown>
+**Composite narrative.** A late-stage SaaS ($80M ARR, ~500 people, ~18
+months from a potential IPO window) had just transitioned to a Big-4
+auditor in anticipation of S-1. The first quarterly review surfaced 11
+control gaps — three of them specifically about ungoverned AI tool
+usage (Claude for FP&A commentary, custom GPTs for journal coding).
+This is how the controller closed those gaps with closegate.
+</div>
 
 ## The company
 

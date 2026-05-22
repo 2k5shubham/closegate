@@ -1,11 +1,20 @@
+---
+title: Integrate Microsoft Teams with closegate for approvals
+description: Send closegate T2/T3 approval envelopes to Microsoft Teams via Adaptive Cards 1.5. Incoming Webhook or Graph API delivery with deeplinks to the canonical record.
+schema_type: HowTo
+---
+
 # Microsoft Teams
 
-closegate posts T2 / T3 approval envelopes to Teams via the
+<div class="answer-box" markdown>
+**Integrate Microsoft Teams with closegate** to deliver T2 / T3
+approval envelopes via the
 [`TeamsNotifier` scaffold](../for-engineers/extending-closegate.md).
 Adaptive Cards 1.5 with a deeplink back to the canonical web record.
 **The chat message is a notification, not the state** (see the
 [Slack rationale](slack.md#why-no-in-slack-approve-button) — same
 argument applies).
+</div>
 
 ## Two delivery paths
 

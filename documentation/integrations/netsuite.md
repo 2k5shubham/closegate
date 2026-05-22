@@ -1,10 +1,19 @@
+---
+title: Integrate NetSuite with closegate via SuiteTalk REST
+description: Connect NetSuite to closegate for GL-side reconciliation. The NetSuiteAdapter pulls JournalEntry and AccountingTransaction records for mid-market ERPs.
+schema_type: HowTo
+---
+
 # NetSuite
 
-NetSuite is the mid-market US ERP default — Series-B-and-beyond SaaS,
-multi-entity holdcos, and pre-IPO finance teams. closegate ships a
+<div class="answer-box" markdown>
+**Integrate NetSuite with closegate** to reconcile mid-market US ERP
+data — Series-B-and-beyond SaaS, multi-entity holdcos, and pre-IPO
+finance teams. closegate ships a
 [`NetSuiteAdapter` scaffold](../for-engineers/adding-an-ingestion-adapter.md)
 that pulls JournalEntry + AccountingTransaction records into the GL
 side via SuiteTalk REST.
+</div>
 
 ## SuiteTalk SOAP vs. REST vs. RESTlets
 

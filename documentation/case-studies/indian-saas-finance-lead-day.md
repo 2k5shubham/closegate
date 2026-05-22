@@ -1,9 +1,18 @@
+---
+title: A day in the life — Indian SaaS finance lead
+description: Composite day-in-the-life narrative of an Indian SaaS finance lead using closegate during GSTR-3B filing week — Ind-AS, INR base, RBI calendar.
+---
+
 # A day in the life — Indian SaaS finance lead
 
-Composite narrative. Priya is the head of finance at a Bangalore-
+<div class="answer-box" markdown>
+**Composite narrative.** Priya is the head of finance at a Bangalore-
 based B2B SaaS Pvt Ltd (~150 people, ₹70 crore ARR / ~$8M, Ind-AS
-reporting, recently raised Series B). It's GSTR-3B filing week —
-the most-watched week of every month for Indian finance teams.
+reporting, recently raised Series B). It's GSTR-3B filing week — the
+most-watched week of every month for Indian finance teams. This
+walk-through follows her through closegate from morning chai through
+GST reconciliation, HITL approvals, and end-of-day handoff.
+</div>
 
 ## 08:00 — morning chai
 

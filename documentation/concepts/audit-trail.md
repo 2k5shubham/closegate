@@ -1,9 +1,13 @@
+---
+title: Audit trail — the append-only ledger of gate decisions
+description: How closegate records every Allow, Deny, and RequireHumanApproval as an immutable row in audit_events — the contract, schema, and what your auditor will sample.
+---
+
 # Audit trail
 
-Every decision the gate makes — every Allow, every Deny, every
-RequireHumanApproval — writes one row to the `audit_events` table. This
-page is the contract: what gets recorded, what's immutable, how to read
-it, and what your auditor will sample.
+<div class="answer-box" markdown>
+**Every decision the gate makes** — every Allow, every Deny, every RequireHumanApproval — writes exactly one row to closegate's `audit_events` table. This page is the contract: what gets recorded, what's immutable, how to read it, and what your auditor will sample. SQLite triggers enforce append-only at the database level, so even direct shell access cannot mutate rows once written.
+</div>
 
 ## The contract
 

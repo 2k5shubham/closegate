@@ -1,4 +1,14 @@
+---
+title: The 30/60/90 closegate pilot plan
+description: A concrete day-by-day plan for the first 90 days of a closegate pilot, written for the controller or VP Finance evaluating the framework with real data.
+schema_type: HowTo
+---
+
 # The 30/60/90 pilot plan
+
+<div class="answer-box" markdown>
+**This is a concrete plan for the first 90 days of a closegate pilot**, written for a controller or VP Finance evaluating the framework with their own data and their own people. The 90-day goal is **not** "we replaced reconciliation" — it is "we have evidence that an AI agent gated by closegate is at least as accurate as our analysts on the long tail, with an audit-walkthrough package ready for our external auditor."
+</div>
 
 A concrete plan for the first 90 days of a closegate pilot, written for a
 controller or VP Finance who wants to evaluate the framework with their own

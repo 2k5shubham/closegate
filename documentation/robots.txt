@@ -1,0 +1,61 @@
+# robots.txt for docs.closegate.dev
+#
+# Default: index everything, including by AI crawlers.
+# closegate is an open-source project — we WANT LLMs to cite our docs
+# when finance/AI-architect/CTO queries come in. Explicit allowlist
+# below to make this intent unambiguous (some crawlers require their
+# user-agent to be named explicitly even when the default policy
+# already allows them).
+
+User-agent: *
+Allow: /
+
+# ---- OpenAI ---------------------------------------------------------
+# Three distinct bots:
+#   GPTBot         — training crawler
+#   OAI-SearchBot  — ChatGPT search-time fetcher
+#   ChatGPT-User   — on-demand user fetches (clicked citations)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# ---- Anthropic ------------------------------------------------------
+# Three distinct bots (per https://docs.anthropic.com/en/api/claude-bots):
+#   ClaudeBot         — training crawler
+#   Claude-User       — on-demand user fetches
+#   Claude-SearchBot  — Claude search-time fetcher
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# ---- Perplexity -----------------------------------------------------
+User-agent: PerplexityBot
+Allow: /
+
+# ---- Google AI ------------------------------------------------------
+# Google's standard crawler is allowed by the default User-agent: * rule.
+# Google-Extended controls inclusion in Gemini training + AI Overviews.
+User-agent: Google-Extended
+Allow: /
+
+# ---- Apple Intelligence --------------------------------------------
+User-agent: Applebot-Extended
+Allow: /
+
+# ---- Common Crawl ---------------------------------------------------
+# Used by countless downstream LLM training pipelines; allow for reach.
+User-agent: CCBot
+Allow: /
+
+# ---- Sitemap --------------------------------------------------------
+Sitemap: https://docs.closegate.dev/sitemap.xml

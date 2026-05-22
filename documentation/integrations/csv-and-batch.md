@@ -1,8 +1,18 @@
+---
+title: CSV and batch-file ingestion in closegate
+description: Load finance data into closegate from CSV exports and batch files. The general-purpose batch loader most pilots start with for auditable ERP round-trips.
+schema_type: HowTo
+---
+
 # CSV + batch-file ingestion
 
-The CSV adapter is closegate's general-purpose batch loader. Most
-pilots start here, because every ERP can export CSV and the round-
-trip is auditable in a way that API integrations sometimes aren't.
+<div class="answer-box" markdown>
+**Load CSV exports into closegate** with the general-purpose batch
+adapter. Most pilots start here because every ERP can export CSV and
+the round-trip is auditable in a way that API integrations sometimes
+aren't. You point the adapter at a file, supply a column map, and it
+yields `IngestedEntry` records with full provenance.
+</div>
 
 ## The basic flow
 

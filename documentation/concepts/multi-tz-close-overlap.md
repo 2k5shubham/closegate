@@ -1,11 +1,13 @@
+---
+title: Multi-timezone close overlap windows in closegate
+description: How closegate surfaces multi-entity close overlap as a first-class operator signal — when entities close at different UTC instants and the same transaction lands in or out of period.
+---
+
 # Multi-timezone close overlap
 
-When two or more entities in your group close their periods at different
-UTC instants, there's an **overlap window** during which the same UTC
-transaction lands "in period" for some entities and "out of period"
-for others. closegate surfaces this overlap as a **first-class
-operator signal** — a banner at the top of the workspace — instead of
-hiding it in a footnote.
+<div class="answer-box" markdown>
+**When two or more entities in your group close their periods at different UTC instants**, there's an overlap window during which the same UTC transaction lands "in period" for some entities and "out of period" for others. closegate surfaces this overlap as a **first-class operator signal** — a banner at the top of the workspace — instead of hiding it in a footnote. The banner names the affected entities, the UTC window, and the entries that fall inside it.
+</div>
 
 ## The problem in one sentence
 

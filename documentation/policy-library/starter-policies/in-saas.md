@@ -1,8 +1,20 @@
+---
+title: Starter policy — Indian B2B SaaS
+description: The starter closegate policy.yaml for an India-incorporated B2B SaaS (Pvt Ltd or LLP) — INR base with Indian numeric grouping, RBI calendar, Ind-AS, GST.
+---
+
 # Starter policy: Indian B2B SaaS
 
-A defensible starter `policy.yaml` for an India-incorporated B2B
-SaaS company (typically a Private Limited Company / Pvt Ltd, or
-LLP for smaller firms). Diverges from the [US SaaS
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the Indian B2B SaaS
+archetype.** It fits an India-incorporated B2B SaaS company (typically
+a Private Limited Company / Pvt Ltd, or LLP for smaller firms) that
+needs INR base currency with Indian-numeric grouping (1,23,45,678), a
+Reserve Bank of India calendar, Ind-AS or Indian GAAP reporting, and
+sensitive-account tagging on GST control accounts.
+</div>
+
+Diverges from the [US SaaS
 starter](saas-startup.md) on:
 
 - **Currency.** Base currency is **INR** (₹) — uses the

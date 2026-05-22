@@ -1,10 +1,15 @@
+---
+title: closegate timezone and business calendar contract
+description: How closegate handles per-entity timezones, business-day calendars, and UTC-at-rest invariants so multi-region closes never drop transactions across cutoffs.
+---
+
 # Timezone and calendar
 
-closegate makes per-entity timezone + business-day calendar a **first-
-class** part of every policy. Most close-cycle bugs come from sloppy
-time-handling: a transaction posted at 23:30 ET on April 30 in the US
-parent landing in the wrong period in the Tokyo subsidiary because
-someone used `datetime.now()` without an offset.
+<div class="answer-box" markdown>
+**Per-entity timezone and business calendar are first-class in closegate policy.** Every timestamp is stored as UTC, rendered in the viewer's IANA zone, and read through a single clock module (`closegate_policy.clock.gate_now_utc()`). Each legal entity owns its own `(timezone, cutoff_time, calendar)`, and close-window overlaps surface as alerts so controllers can bin edge transactions deliberately.
+</div>
+
+Most close-cycle bugs come from sloppy time-handling: a transaction posted at 23:30 ET on April 30 in the US parent landing in the wrong period in the Tokyo subsidiary because someone used `datetime.now()` without an offset.
 
 This page is the contract.
 

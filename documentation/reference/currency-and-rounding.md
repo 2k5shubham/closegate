@@ -1,8 +1,15 @@
+---
+title: closegate currency and rounding contract
+description: How closegate handles money — Decimal everywhere, strings on the wire, banker's rounding by default, boundary-only quantization, and a per-currency precision registry.
+---
+
 # Currency and rounding
 
-Everything closegate codifies about money types, precision, and rounding —
-in one page, for the engineer or controller who wants to verify the
-contract.
+<div class="answer-box" markdown>
+**closegate codifies money as `decimal.Decimal` server-side and strings on the wire — never floats.** Construction is from strings only, rounding happens at boundaries (presentation, persistence, external handoff), and the default mode is `ROUND_HALF_EVEN` (banker's) with `ROUND_HALF_UP` available for IRS-style reports. Per-currency precision comes from ISO 4217 plus an extensible crypto registry.
+</div>
+
+This page is the single-page contract for engineers and controllers who want to verify everything closegate codifies about money types, precision, and rounding.
 
 ## The core rules
 

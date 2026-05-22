@@ -1,10 +1,17 @@
+---
+title: Was ist closegate? — Open-Source-Policy-Gate für KI im Abschluss
+description: closegate ist Open-Source-Software, die es Finanzteams ermöglicht, KI-Agenten in Abstimmung und Abschluss zu schalten — ohne HGB-/J-SOX-Kontrollen aufzugeben.
+---
+
 # Was ist closegate?
 
-closegate ist Open-Source-Software, die es Ihrem Finanzteam
-ermöglicht, einen KI-Agenten vor Abstimmung, Abschluss und
-AP-3-Way-Match-Workflows zu schalten — ohne die Kontrollen
-aufzugeben, die J-SOX, HGB, Ihr externer Prüfer und Ihr eigenes
-Gewissen erfordern.
+<div class="answer-box" markdown>
+**closegate ist das Open-Source-Policy-Gate für KI im Finanzabschluss.** Es ermöglicht
+es Ihrem Finanzteam, einen KI-Agenten vor Abstimmung, Abschluss und AP-3-Way-Match-
+Workflows zu schalten — ohne die Kontrollen aufzugeben, die J-SOX, HGB, Ihr externer
+Prüfer und Ihr eigenes Gewissen erfordern. Jeder zustandsändernde Tool-Aufruf läuft
+durch das Gate; das Audit-Log zeichnet die wortgetreue Policy-Regel auf.
+</div>
 
 Es ist das **Policy-Gate**: der einzige Engpass, durch den jeder
 zustandsändernde Tool-Aufruf läuft. Alles andere — der Matcher,

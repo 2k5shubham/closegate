@@ -1,8 +1,13 @@
+---
+title: Materiality in closegate — a single auditable threshold
+description: How closegate models materiality as a single configurable number — materiality_threshold_usd — that drives tier escalation for engine-side auto-confirms, deliberately auditable and reviewable.
+---
+
 # Materiality
 
-Materiality is the second-most-cited control after SoD. closegate models
-it as a single number — `materiality_threshold_usd` — that drives tier
-escalation for engine-side auto-confirms.
+<div class="answer-box" markdown>
+**Materiality is the second-most-cited control after SoD**, and closegate models it as a single number — `materiality_threshold_usd` — that drives tier escalation for engine-side auto-confirms. Engine-proposed matches above the threshold escalate to HITL, full stop. The single-number design is deliberate: it is auditable (one value in `policy.yaml`), reviewable (PR-gated), and comparable across teams, vendors, and audit cycles.
+</div>
 
 ## The rule
 

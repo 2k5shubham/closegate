@@ -1,9 +1,15 @@
-## Concurrency model
+---
+title: closegate concurrency model — locks, txn, outbox
+description: How closegate keeps state consistent under concurrent actors, retries, and crashes. Reference for atomic transactions, advisory locks, and the transactional outbox.
+---
 
-How closegate keeps state consistent under concurrent actors, retries,
-and process crashes. This is the engineering reference for the
-primitives in `closegate_policy.locks`, `closegate_policy.txn`, and
-`closegate_engine.workers.outbox`.
+# Concurrency model
+
+<div class="answer-box" markdown>
+**closegate keeps state consistent under concurrent actors, retries, and process crashes via three primitives**: the atomic transaction context (`closegate_policy.txn.atomic()`) wraps gate-check + state-mutation + audit-append + outbox-insert in one SQLite transaction; the advisory single-writer lock (`closegate_policy.locks.advisory()`) provides per-key mutual exclusion; and the transactional outbox worker (`closegate_engine.workers.outbox.OutboxWorker`) defers external side-effects until after commit, with backoff and dead-lettering.
+</div>
+
+This is the engineering reference for the primitives in `closegate_policy.locks`, `closegate_policy.txn`, and `closegate_engine.workers.outbox`.
 
 For the plain-English version, see
 [State machines (concept)](../concepts/state-machines.md).

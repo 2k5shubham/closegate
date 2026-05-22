@@ -1,4 +1,14 @@
+---
+title: Multi-jurisdiction reconciliation walkthrough
+description: Step-by-step closegate walkthrough of a multi-entity close using the Pinecrest Holdings holdco seed across US, UK, and German subsidiaries.
+schema_type: HowTo
+---
+
 # Multi-jurisdiction — walkthrough
+
+<div class="answer-box" markdown>
+**This walkthrough exercises closegate's multi-entity machinery** end-to-end using the **Pinecrest Holdings** holdco seed — a US parent, a UK subsidiary, and a German GmbH. You will point the engine at the holdco seed, run per-entity reconciliations, inspect the multi-tz close-overlap banner, and pair an intercompany transfer through dual approval. Every command is real and outputs were captured from a live run.
+</div>
 
 A guided walkthrough of closegate's multi-entity machinery. Uses the
 **Pinecrest Holdings** holdco seed (US parent + UK sub + DE sub).

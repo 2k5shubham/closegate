@@ -1,21 +1,29 @@
+---
+title: closegate one-pager for auditors — SOX 404 + PCAOB-ready controls
+description: External-auditor one-pager for closegate-based reconciliation. The five hard-coded controls, the evidence each produces, and how SOX 404 + PCAOB walkthrough requirements map to the audit log.
+---
+
 # One-pager for auditors
 
-> **Audience:** the external auditor (Big 4 or regional firm) walking
-> through a closegate-based reconciliation deployment for the first time.
-> Read time: ~5 minutes. Hand this page to your senior IT-audit colleague.
+<div class="answer-box" markdown>
+**Audience:** the external auditor (Big 4 or regional firm) walking through
+a closegate-based reconciliation deployment for the first time. Read time:
+~5 minutes. closegate is an **open-source Python framework** that lets a
+finance team put an AI agent (Claude, GPT, Gemini, or local) in front of
+GL ↔ subledger reconciliation while preserving the controls SOX 404 and
+PCAOB inspection expect to see. It's library-shaped — installed in the
+customer's own infrastructure; no SaaS dependency.
+</div>
 
-## What closegate is
-
-closegate is an open-source Python framework that lets a finance team put an
-AI agent (built on Anthropic's Claude) in front of GL ↔ subledger
-reconciliation, while preserving the controls SOX 404 and PCAOB inspection
-expect to see.
+## What closegate is and isn't
 
 **Not a SaaS product.** The library installs in the customer's
 infrastructure; no closegate.com touches their data.
 
 **Not a substitute for the audit.** It is the gated, audited substrate from
-which a financial-reporting process operates.
+which a financial-reporting process operates. Read the
+[PCAOB / AICPA guidance answer](../questions/pcaob-aicpa-guidance-on-ai-in-audit.md)
+for the standards alignment.
 
 ## The five controls closegate enforces
 
@@ -111,5 +119,7 @@ is structured.
 ## Where to go next (for an auditor)
 
 - [Control-mapping detail](control-mapping-detailed.md) — extended version of this page with code citations
-- [Audit-evidence package](#TODO) — what to pull and where (M1.5 follow-up)
-- [Sample PBC list](#TODO) — provided-by-client list aligned to closegate's audit log (M1.5 follow-up)
+- [Audit-evidence package](audit-evidence-package.md) — what to pull and where
+- [Sample PBC list](sample-pbc-list.md) — provided-by-client list aligned to closegate's audit log
+- [Walkthrough script (60 min)](walkthrough-script.md) — for an AS 2110 walkthrough
+- [PCAOB / AICPA guidance on AI in audit](../questions/pcaob-aicpa-guidance-on-ai-in-audit.md)

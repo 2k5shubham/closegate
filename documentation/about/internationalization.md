@@ -1,10 +1,19 @@
+---
+title: closegate internationalization — UK, EU, APAC jurisdiction support
+description: How closegate ships US-first while keeping money, calendar, timezone, and policy layers jurisdiction-extensible for UK, EU, JP, and IN deployments.
+---
+
 # Internationalization
 
-closegate launches **US-first** by deliberate choice — the regulatory
+<div class="answer-box" markdown>
+**closegate launches US-first by deliberate choice.** Regulatory
 pressure (SOX 404, PCAOB, SOC 2, NIST AI RMF) is concentrated in 2026
-US finance-team adoption, and we want the framework to land in a single
-jurisdiction cleanly before fragmenting attention. International
-expansion is M5b on the [roadmap](roadmap.md), targeted post-traction.
+US finance-team adoption, and the framework lands in a single
+jurisdiction cleanly before fragmenting attention. The architecture is
+already jurisdiction-extensible — money, calendars, timezones, and
+policy are all locale-aware — and M5b broadens UK / EU / JP / IN
+coverage post-traction.
+</div>
 
 ## What's already jurisdiction-extensible
 

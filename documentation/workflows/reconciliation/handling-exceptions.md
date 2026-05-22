@@ -1,4 +1,14 @@
+---
+title: Handling reconciliation exceptions in closegate
+description: How closegate triages reconciliation exceptions after a recon pass — proposed matches, unmatched GL entries, and manually flagged items — with workflows for each path.
+schema_type: HowTo
+---
+
 # Reconciliation — handling exceptions
+
+<div class="answer-box" markdown>
+**After a closegate recon pass, three kinds of items need human attention**: proposed matches awaiting confirm/reject in the inbox queue, unmatched GL entries the matcher couldn't pair, and exceptions the team or agent flagged with a recorded rationale. This page walks each triage path, the policy gate's role, and the audit-log entries each action emits so SoD and materiality controls stay intact.
+</div>
 
 After a recon pass, three kinds of items need human attention:
 

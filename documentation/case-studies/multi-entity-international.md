@@ -1,8 +1,19 @@
-## Case study: multi-entity international holdco
+---
+title: Case study — multi-entity international holdco
+description: How a US-parent with UK and Germany subsidiaries ($40M consolidated revenue, 15-person finance) piloted closegate to handle multi-tz cutoffs and intercompany.
+---
 
-A fictional but realistic walkthrough. Pinecrest Holdings (made up) is a
-US-parent with subsidiaries in the UK and Germany at $40M consolidated
-revenue, 15-person finance team. They piloted closegate in Q4 2025.
+# Case study: multi-entity international holdco
+
+<div class="answer-box" markdown>
+**A fictional but realistic walkthrough.** Pinecrest Holdings (made
+up) is a US-parent with subsidiaries in the UK (Xero / GBP) and
+Germany (DATEV / EUR) at $40M consolidated revenue and a 15-person
+finance team. Multi-entity consolidation took two weeks, with
+intercompany reconciliation across three timezones as the biggest
+sink. They piloted closegate in Q4 2025; this case study walks
+through what changed.
+</div>
 
 > **Disclaimer.** Every detail below is illustrative. No real company is
 > represented; all numbers and names are synthetic.

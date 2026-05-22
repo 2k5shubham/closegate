@@ -1,7 +1,13 @@
-## Exceptions and recovery
+---
+title: Exceptions and recovery in closegate close workflows
+description: What happens when closegate reconciliation can't reach a clean answer — the three categories of exception, aged escalation, and the recovery discipline shipped for each.
+---
 
-What happens when reconciliation can't reach a clean answer. closegate
-distinguishes three categories — and ships discipline for each.
+# Exceptions and recovery
+
+<div class="answer-box" markdown>
+**Reconciliation can't always reach a clean answer**, and closegate ships explicit discipline for the cases where it doesn't. The framework distinguishes three categories of exception — genuine long-tail mismatches, policy-mandated aged escalations, and system-recovery scenarios — and provides a finite-state lifecycle, a nightly sweeper, and verbatim escalation rules for each. Every transition writes an audit row your controller and external auditor can sample.
+</div>
 
 ## The three categories
 

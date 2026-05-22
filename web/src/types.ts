@@ -162,6 +162,32 @@ export interface ApKpiHistoryResponse {
 }
 
 // ===========================================================================
+// Health / environment (drives the dev banner)
+// ===========================================================================
+
+export type Environment = 'dev' | 'staging' | 'prod';
+
+export interface HealthResponse {
+  status: 'ok' | 'degraded' | 'down';
+  environment: Environment;
+  version: string;
+  mcp_pool?: Record<string, unknown>;
+}
+
+// ===========================================================================
+// Current-user (SSO + actor identity)
+// ===========================================================================
+
+export interface CurrentUser {
+  authenticated: boolean;
+  actor_id?: string;
+  display_name?: string;
+  claims?: Record<string, unknown>;
+  backend?: 'header-trust' | 'oidc';
+  expires_at?: number;  // unix seconds (OIDC only)
+}
+
+// ===========================================================================
 // Anomaly signals (M2.5)
 // ===========================================================================
 

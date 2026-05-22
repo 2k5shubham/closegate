@@ -1,7 +1,18 @@
+---
+title: Tutorial — write your first closegate policy rule
+description: A 15-minute closegate tutorial on customizing policy.yaml. Change the materiality threshold, add a sensitive-account rule, and edit verbatim rule text.
+schema_type: HowTo
+---
+
 # Tutorial: write your first policy rule
 
-A 15-minute walkthrough on customizing `policy.yaml` for your team's
-specifics. By the end you'll have:
+<div class="answer-box" markdown>
+**Write your first closegate policy rule** in a 15-minute walkthrough
+on customizing `policy.yaml` for your team's specifics. By the end
+you'll have changed the materiality threshold and seen the gate
+respond, added a sensitive-account rule that routes to HITL, and edited
+verbatim rule text that surfaces in the audit log on every decision.
+</div>
 
 - Changed the materiality threshold and seen the gate respond
 - Added a sensitive-account rule and watched it route to HITL

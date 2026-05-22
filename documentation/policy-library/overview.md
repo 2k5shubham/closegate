@@ -1,9 +1,18 @@
+---
+title: closegate policy library — starter policy.yaml files for common shapes
+description: Fork-and-edit policy.yaml starter library covering SaaS startups, mid-market, fintech, multi-entity holdcos, public companies, and UK/EU/JP/IN locales. Cuts the policy authoring step from days to hours.
+---
+
 # Policy library
 
-Your `policy.yaml` is the contract between your finance team and the gate.
-It is also the artifact your external auditor reviews most carefully.
-This page is a starter library of policies for common company shapes —
-the goal is that your team can fork one and edit, not author from scratch.
+<div class="answer-box" markdown>
+**Your `policy.yaml` is the contract between your finance team and the
+gate** — and the artifact your external auditor reviews most carefully.
+This page is a starter library of policies for common company shapes,
+covering US SaaS startups, mid-market, fintech, multi-entity holdcos,
+public companies on SOX, and UK / EU / JP / IN locale variants. Fork the
+closest match and edit; don't author from scratch.
+</div>
 
 The full reference is in [policy.yaml reference](../reference/policy-yaml-reference.md).
 
@@ -109,7 +118,7 @@ auditor walkthrough. Not a multi-month implementation.
 ## Where to go next
 
 - [policy.yaml reference](../reference/policy-yaml-reference.md) — every field, every value, every default
-- [Starter: SaaS startup](#TODO) — full annotated saas policy (M1.5 follow-up)
-- [Starter: fintech / payments](#TODO) — full annotated fintech policy (M1.5 follow-up)
-- [Starter: multi-entity holdco](#TODO) — full annotated holdco policy (M1.5 follow-up)
+- [Starter: SaaS startup](starter-policies/saas-startup.md) — full annotated saas policy
+- [Starter: fintech / payments](starter-policies/fintech-payments.md) — full annotated fintech policy
+- [Starter: multi-entity holdco](starter-policies/multi-entity-holdco.md) — full annotated holdco policy
 - [Concepts: the policy gate](../concepts/the-policy-gate.md) — what the gate does with this file

@@ -1,9 +1,11 @@
 site_name: closegate
 site_description: The policy chokepoint for finance AI agents. Open-source reference architecture for finance teams who want to put AI agents in front of close, reconciliation, and AP cycles without losing the controls auditors depend on.
+site_author: closegate contributors
 site_url: https://docs.closegate.dev
-repo_url: https://github.com/closegate/closegate
-repo_name: closegate/closegate
+repo_url: https://github.com/neul-labs/closegate
+repo_name: neul-labs/closegate
 edit_uri: edit/main/documentation/
+copyright: Apache-2.0 licensed. Copyright &copy; 2026 closegate contributors.
 
 # Two-doc-surface design: `docs/` is engineering ADRs (read by integrators);
 # `documentation/` is the finance-team-facing mkdocs site (read by controllers,
@@ -15,6 +17,8 @@ theme:
   name: material
   custom_dir: documentation/overrides
   language: en
+  logo: assets/logo-mark.svg
+  favicon: assets/favicon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -44,23 +48,49 @@ theme:
     - content.tabs.link
     - content.code.copy
     - content.action.edit
+    - content.action.view
     - toc.follow
 
+extra_css:
+  - assets/extra.css
+
+# Post-build hooks. `fix_llmstxt.py` rewrites locale-prefixed URLs in
+# llms.txt and llms-full.txt to their canonical English equivalents —
+# fixes the mkdocs-static-i18n / mkdocs-llmstxt interaction where the
+# last-built locale's URLs win.
+hooks:
+  - documentation/hooks/fix_llmstxt.py
+
 plugins:
+  # `redirects` runs first so URL rewrites take effect before anything else
+  # consumes the nav. Empty map for now — populate when restructuring pages.
+  - redirects:
+      redirect_maps: {}
+
   - search
-  # The plugins below are listed but commented to keep `mkdocs build` running
-  # with just the base install. Enable in M1.5 polish:
-  # - glossary
-  # - redirects
-  # - git-revision-date-localized
-  # - mermaid2
-  # - minify
-  # - awesome-pages
-  #
-  # M5b — internationalization (live). Per-locale content lives at
-  # `documentation/<page>.<locale>.md` (e.g. `index.de.md`). The default
-  # locale (en) is the source of truth — translations fall back to en
-  # for any page without a locale-suffixed file. Install via the
+
+  # llms.txt + llms-full.txt at site root + raw .md endpoints per page.
+  # The emerging AI-search standard. Placed BEFORE i18n so it sees
+  # canonical (English) source paths — i18n's locale suffixes would
+  # otherwise produce /ja/... URLs in llms.txt because i18n builds
+  # locales sequentially and the last one wins.
+  - llmstxt:
+      full_output: llms-full.txt
+      markdown_description: |-
+        closegate is the policy chokepoint for finance AI agents — an
+        open-source reference architecture for finance teams who want
+        to put AI agents in front of close, reconciliation, and AP cycles
+        without losing the controls auditors depend on. Ships an MCP
+        server, policy gate, audit log, HITL approval envelope, and a
+        four-dimension eval harness.
+      sections:
+        Documentation:
+          - "*.md"
+          - "**/*.md"
+
+  # M5b — internationalization. Per-locale content lives at
+  # `documentation/<page>.<locale>.md` (e.g. `index.de.md`); fallback to
+  # `en` for any page without a locale-suffixed file. Install via the
   # `docs` dependency group: `uv sync --group docs`.
   - i18n:
       docs_structure: suffix
@@ -81,6 +111,51 @@ plugins:
         - locale: ja
           name: 日本語
           build: true
+
+  # ---- SEO + AI-search stack (Phase 1) ----------------------------------
+
+  # Auto-fills missing per-page `description:` frontmatter from the first
+  # paragraph. Safety net during the per-page hygiene pass.
+  - meta-descriptions:
+      export_csv: false
+      quiet: false
+      enable_checks: false
+
+  # Last-updated timestamps per page + `<lastmod>` in sitemap. Freshness
+  # signal for Perplexity + Google AI Overviews.
+  - git-revision-date-localized:
+      type: date
+      enable_creation_date: false
+      fallback_to_build_date: true
+
+  # OpenGraph + Twitter card images per page. Requires Cairo + Pillow.
+  # On macOS: `brew install cairo pango`. CI installs them via
+  # apt-get in the GH Actions workflow. When Cairo is missing locally
+  # the plugin logs warnings but doesn't fail; `cards: !ENV` lets us
+  # toggle generation off via the CG_SOCIAL_CARDS env var for fast
+  # local iteration.
+  - social:
+      cards: !ENV [CG_SOCIAL_CARDS, false]
+      cards_layout_options:
+        background_color: "#37474F"
+        color: "#FFFFFF"
+
+  # RSS feed at /feed_rss_created.xml. Perplexity + Google AIO read this
+  # as a freshness signal. Scoped to the question pages + about/ since
+  # those carry the most "what's new" relevance. `image` disabled
+  # because the plugin otherwise fetches the social-card PNGs over
+  # the live URL — fine in CI, breaks local builds without DNS.
+  - rss:
+      match_path: "(questions|about)/.*"
+      date_from_meta:
+        as_creation: date.created
+        as_update: date.updated
+        default_time: "00:00"
+      image: null
+      categories:
+        - tags
+
+  # (llms.txt plugin moved up; runs before i18n.)
 
 markdown_extensions:
   - admonition
@@ -104,8 +179,34 @@ nav:
   - Home: index.md
   - Glossary: glossary.md
   - FAQ: faq.md
+  - Questions:
+    - High-intent questions: questions/index.md
+    - HITL for journal entries: questions/how-to-add-human-in-the-loop-to-ai-agents.md
+    - Open-source reconciliation MCP server: questions/open-source-reconciliation-mcp-server.md
+    - SOC 2 controls for LLM tool use: questions/soc-2-controls-for-llm-tool-use.md
+    - Reconcile bank statements with AI: questions/reconcile-bank-statements-with-ai-agent.md
+    - MCP server for AP matching: questions/mcp-server-for-accounts-payable.md
+    - Audit trail for AI reconciliation: questions/audit-trail-for-ai-reconciliation.md
+    - PII handling in finance AI agents: questions/pii-handling-in-finance-ai-agents.md
+    - Evaluate accuracy of AI reconciliation agent: questions/evaluate-accuracy-of-ai-reconciliation-agent.md
+    - Self-hosted BlackLine / FloQast alternative: questions/self-hosted-alternative-to-blackline-floqast.md
+    - Integrate Claude with NetSuite: questions/integrate-claude-with-netsuite-for-close.md
+    - Two-way vs three-way matching: questions/two-way-vs-three-way-matching-with-ai.md
+    - Multi-timezone close calendar automation: questions/multi-timezone-close-calendar-automation.md
+    - Prompt-injection risks: questions/prompt-injection-risks-in-finance-ai-agents.md
+    - Evals for a reconciliation LLM: questions/evals-for-reconciliation-llm.md
+    - PCAOB / AICPA guidance on AI in audit: questions/pcaob-aicpa-guidance-on-ai-in-audit.md
   - For finance teams:
     - What is closegate?: for-finance-teams/what-is-closegate.md
+  - For AI architects:
+    - Overview: for-ai-architects/index.md
+    - MCP as contract: for-ai-architects/mcp-as-contract.md
+    - The policy gate pattern: for-ai-architects/policy-gate-pattern.md
+    - Model-agnostic design: for-ai-architects/model-agnostic-design.md
+    - Eval harness: for-ai-architects/eval-harness.md
+    - Threat model summary: for-ai-architects/threat-model-summary.md
+    - Integration patterns: for-ai-architects/integration-patterns.md
+    - vs frameworks: for-ai-architects/vs-frameworks.md
   - For CFOs:
     - Pitch: for-cfos/pitch-deck.md
     - ROI calculator: for-cfos/roi-calculator.md

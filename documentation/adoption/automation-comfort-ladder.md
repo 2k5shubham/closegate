@@ -1,4 +1,13 @@
+---
+title: closegate automation comfort ladder
+description: A five-rung closegate ladder answering how aggressively to auto-confirm reconciliation matches, with policy postures and the signals to climb or descend.
+---
+
 # Automation comfort ladder
+
+<div class="answer-box" markdown>
+**"How aggressively should I auto-confirm matches?"** is the single most-asked question after a closegate pilot. This page answers it with a five-rung ladder: each rung describes the `policy.yaml` posture, the operational signals that tell you you are ready to climb, and the signals that tell you to descend. The ladder is not a one-way ratchet — healthy teams move up and down deliberately as their data and team change.
+</div>
 
 "How aggressively should I auto-confirm matches?" is the single most-
 asked question after a closegate pilot. This page answers it with a

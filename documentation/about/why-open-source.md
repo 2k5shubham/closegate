@@ -1,6 +1,18 @@
+---
+title: Why closegate is open source — the policy-gate transparency argument
+description: The honest answer to "why isn't closegate a SaaS product?" — the policy-gate transparency case, what the moat actually is, and who closegate is for.
+---
+
 # Why open source
 
-This page is the honest answer to "why isn't closegate a SaaS product?"
+<div class="answer-box" markdown>
+**This page is the honest answer to "why isn't closegate a SaaS
+product?"** Because the policy gate is a compliance moat — but only if
+your auditor cannot see inside it. Every funded AI-finance vendor keeps
+their gate closed-source; closegate exists so finance teams can have
+the gate as a reviewable artifact, inspectable by their own engineering
+team, their external auditor, and their own due-diligence process.
+</div>
 
 ## The short answer
 

@@ -1,9 +1,15 @@
+---
+title: closegate FSM reference — every state machine enumerated
+description: Auditor-grade reference for closegate's seven declarative state machines. Every state, transition, tier, and identity-flag invariant in one page.
+---
+
 # FSM reference
 
-closegate ships seven declarative state machines. Every state, every
-transition, every invariant is enumerated here. This page is the
-auditor-and-engineer reference; the mental model lives in
-[State machines](../concepts/state-machines.md).
+<div class="answer-box" markdown>
+**closegate ships seven declarative state machines** covering reconciliation matches, periods, approvals, AP three-way matching, and related lifecycles. Every state, transition, and identity-flag invariant is enumerated here for auditors and engineers — including tier routing (T0 read-only through T3 dual-HITL) and runtime checks like `requires_distinct_human` and `system_only`. The conceptual mental model lives in [State machines](../concepts/state-machines.md).
+</div>
+
+This page is the auditor-and-engineer reference.
 
 ## Tier legend
 
@@ -201,4 +207,4 @@ the gate's match-confirm SoD.
 - [State machines (concept)](../concepts/state-machines.md) — the mental model
 - [The policy gate](../concepts/the-policy-gate.md) — tier routing for transitions
 - [MCP tools reference](mcp-tools.md) — which tools exercise which FSMs
-- [Adding a state machine](#TODO) — how to declare your own (M1.5 follow-up)
+- [Extending closegate](../for-engineers/extending-closegate.md) — how to declare your own FSM

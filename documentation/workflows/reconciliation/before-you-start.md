@@ -1,4 +1,14 @@
+---
+title: Reconciliation pre-flight checklist
+description: A two-minute closegate pre-flight checklist covering GL and subledger exports, policy posture, and actor setup so your next recon pass produces trustworthy results.
+schema_type: HowTo
+---
+
 # Reconciliation — before you start
+
+<div class="answer-box" markdown>
+**Run this two-minute pre-flight checklist** before any closegate reconciliation pass. It covers data shape (GL + subledger exports, decimal-canonical amounts, matching account codes), policy posture (materiality, sensitive accounts, SoD rules), and actor setup. If you can answer **yes** to every item below, your next `closegate-engine recon` pass will produce results you can trust.
+</div>
 
 Two-minute pre-flight checklist for a clean reconciliation run. If you
 can answer **yes** to every item below, your next `closegate-engine

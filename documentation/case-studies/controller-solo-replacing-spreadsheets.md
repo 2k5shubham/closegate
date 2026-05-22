@@ -1,9 +1,18 @@
+---
+title: Case study — solo controller replacing spreadsheets
+description: How a solo controller at a ~50-person Series A SaaS adopts closegate to replace spreadsheets, build an audit trail, and safely use AI in close.
+---
+
 # Case study — solo controller replacing spreadsheets
 
-The smallest-team adoption pattern. A single controller at a
-~50-person early-stage company runs the entire close out of
-spreadsheets today. This narrative covers the realistic path to
-adopting closegate without a finance team to support them.
+<div class="answer-box" markdown>
+**The smallest-team adoption pattern.** A single controller at a
+~50-person Series A SaaS ($8M ARR, QuickBooks + Stripe + Mercury) runs
+the entire close out of spreadsheets, with no finance team to support
+her. The board just approved an upgrade from review to full audit,
+contingent on "modern controls". This narrative covers the realistic
+path she took to adopting closegate on her own.
+</div>
 
 ## The company
 

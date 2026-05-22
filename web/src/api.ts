@@ -12,9 +12,11 @@ import type {
   ApSummary,
   AuditEvent,
   ChatResponseOut,
+  CurrentUser,
   EntityOverlapAnalysis,
   EntityRegistryResponse,
   Entry,
+  HealthResponse,
   KpiHistoryResponse,
   Match,
   MatchDetail,
@@ -39,18 +41,56 @@ export function clearSessionId(): void {
   localStorage.removeItem(sessionIdKey);
 }
 
+// Paths the 401-redirect-to-login handler should NOT redirect from. These
+// are read-only auth-status probes that the user widget calls; redirecting
+// would cause an infinite loop.
+const AUTH_PROBE_PATHS = new Set(['/auth/me']);
+
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set('Content-Type', 'application/json');
   const sid = getSessionId();
   if (sid) headers.set('X-Session-Id', sid);
-  const resp = await fetch(`/api${path}`, { ...init, headers });
+  // `credentials: 'include'` makes the browser send the closegate_session
+  // cookie cross-origin (needed when web + agent are on different domains
+  // / ports). The agent's CORS allow_credentials=True matches this.
+  const resp = await fetch(`/api${path}`, { credentials: 'include', ...init, headers });
+  if (resp.status === 401 && !AUTH_PROBE_PATHS.has(path)) {
+    // Agent says "no session". For browser users on a real deployment
+    // this means kick off the OIDC flow; for dev/demo it usually means
+    // the dev fallback didn't kick in (env != dev). Either way, sending
+    // the user to /api/auth/login produces the right result — the agent
+    // either redirects to the IdP or returns a 404 (header-trust mode).
+    window.location.href = '/api/auth/login?next=' + encodeURIComponent(window.location.pathname);
+    // Throw so the caller's promise rejects rather than resolving with
+    // partial data; the redirect navigates away anyway.
+    throw { error: 'authentication required', status: 401 } as ApiError;
+  }
   if (!resp.ok) {
     const text = await resp.text();
     throw { error: text || resp.statusText, status: resp.status } as ApiError;
   }
   return (await resp.json()) as T;
 }
+
+// Health + environment (drives the dev-mode banner). Always-on, no auth.
+export const getHealth = () => api<HealthResponse>('/healthz');
+
+// Current-user identity (drives the user widget in the header). Returns
+// `{authenticated: false}` rather than 401 when there's no session — the
+// 401 redirect would loop.
+export async function getCurrentUser(): Promise<CurrentUser> {
+  try {
+    return await api<CurrentUser>('/auth/me');
+  } catch (e) {
+    const err = e as ApiError;
+    if (err.status === 401) return { authenticated: false };
+    throw e;
+  }
+}
+
+export const signOut = () =>
+  fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
 
 // Read-only proxies.
 export const getStatus = () => api<ReconStatus>('/status');

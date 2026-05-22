@@ -1,13 +1,17 @@
+---
+title: closegate ROI calculator — close-cycle savings vs vendor cost
+description: Defensible back-of-envelope ROI for closegate vs commercial close vendors — client-side calculator with conservative assumptions from published benchmarks.
+---
+
 # ROI calculator
 
-A defensible back-of-envelope ROI for putting closegate in front of your
-close cycle. Numbers are conservative — drawn from published vendor
-benchmarks (cited at the bottom of the page) rather than promotional
-material.
-
-The calculator is **client-side JavaScript** — no data leaves your
-browser. The defaults below match a typical Series A B2B SaaS team;
-edit them to match yours.
+<div class="answer-box" markdown>
+**A defensible back-of-envelope ROI for putting closegate in front of your close cycle.**
+Numbers are conservative — drawn from published vendor benchmarks rather than promotional
+material. The calculator is **client-side JavaScript** — no data leaves your browser. The
+defaults below match a typical Series A B2B SaaS team; edit them to match yours, then run
+the sensitivity analysis at the bottom before sharing the output with your board.
+</div>
 
 <form id="roi-calc" style="background: var(--md-default-bg-color); padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--md-default-fg-color--lightest); margin: 1rem 0;">
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
@@ -138,5 +142,5 @@ Before sharing the output with your board:
 ## Where to go next
 
 - [Pitch deck](pitch-deck.md) — the narrative your finance lead should paste into an internal memo
-- [Budget-justification template](#TODO) — fill-in-the-blanks doc for the budget meeting (M1.5 follow-up)
+- [Total cost of ownership](total-cost-of-ownership.md) — three-year TCO vs commercial vendors
 - [30/60/90 pilot plan](../adoption/30-60-90-pilot-plan.md) — how the pilot pays for itself

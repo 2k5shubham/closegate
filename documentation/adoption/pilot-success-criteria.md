@@ -1,4 +1,13 @@
+---
+title: closegate pilot success criteria
+description: Four binary criteria plus continuous metrics that define a successful closegate pilot at day 90 — measure go-live against rules you wrote down before sentiment takes over.
+---
+
 # Pilot success criteria
+
+<div class="answer-box" markdown>
+**What does "the closegate pilot worked" actually look like at day 90?** Answer it in advance so the go-live decision is measured against criteria you wrote down before sentiment took over. A pilot succeeds when all four are true: audit team has approved a path to production, the team prefers the new workflow (≥4/5 average), at least one full close ran end-to-end on closegate, and `closegate-engine audit verify` exited 0 every check.
+</div>
 
 What does "the pilot worked" actually look like at end-of-90 days?
 This page gives you the answer in advance — so the go-live decision is

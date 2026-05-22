@@ -1,4 +1,14 @@
+---
+title: Reconciliation walkthrough with closegate
+description: A three-minute closegate walkthrough that takes you from a fresh deployment to a working GL-to-subledger reconciliation pass with proposed matches in HITL.
+schema_type: HowTo
+---
+
 # Reconciliation — walkthrough
+
+<div class="answer-box" markdown>
+**This walkthrough takes ~3 minutes** to go from a fresh closegate deployment to a working GL-to-subledger reconciliation pass with proposed matches awaiting human review. You will seed 153 entries, inspect the starting `UNMATCHED` state, run the deterministic matchers, triage proposed matches through the policy gate, and confirm the audit log captured every actor and rationale. Every command is real and every output was captured from a live run.
+</div>
 
 A guided walkthrough from a fresh closegate deployment to a working
 reconciliation pass with proposed matches awaiting human review. Every

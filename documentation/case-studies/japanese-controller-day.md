@@ -1,10 +1,18 @@
+---
+title: A day in the life — Japanese KK controller
+description: Composite day-in-the-life narrative of a Japanese KK controller using closegate before monthly close — J-GAAP, JPY (zero-decimal), BOJ calendar.
+---
+
 # A day in the life — Japanese KK controller
 
-Composite narrative. Tanaka-san is the *keiri buchō*
-(accounting department head) at a Tokyo-based B2B SaaS *kabushiki
-kaisha* / KK (~60 people, ¥800M ARR / ~$5M, J-GAAP reporting).
-It's two business days before *gepputsu shimari* (monthly close)
-in April.
+<div class="answer-box" markdown>
+**Composite narrative.** Tanaka-san is the *keiri buchō* (accounting
+department head) at a Tokyo-based B2B SaaS *kabushiki kaisha* / KK
+(~60 people, ¥800M ARR / ~$5M, J-GAAP reporting). It's two business
+days before *gepputsu shimari* (monthly close) in April. This
+walk-through follows her through closegate's zero-decimal JPY
+formatting, BOJ calendar handling, and the daily team huddle.
+</div>
 
 ## 08:30 — desk, Shinjuku
 

@@ -1,7 +1,18 @@
-## Operations: monthly close runbook
+---
+title: closegate monthly close runbook — controller's close-week template
+description: The closegate monthly close runbook your champion follows during close-week. Pre-close feed checks, day-by-day cadence, and the controller's review steps.
+schema_type: HowTo
+---
 
-The runbook your champion follows during close-week. Owned by the
-controller; updated after each close.
+# Operations: monthly close runbook
+
+<div class="answer-box" markdown>
+**Run your monthly close with closegate** using the runbook your
+champion follows during close-week. Owned by the controller and updated
+after each close, it walks the pre-close feed checks, the day-by-day
+cadence inside the close window, and the post-close review. This page
+is the template — fork it into your team's own runbook and edit.
+</div>
 
 This page is the template — fork it into your team's own runbook and
 edit per your specifics. The structure is what's worth keeping.

@@ -1,9 +1,18 @@
+---
+title: closegate community — discussions, contributions, office hours
+description: How to participate in the closegate open-source community — GitHub Discussions, contribution paths, RFC process, security disclosure, and maintainer cadence.
+---
+
 # Community
 
-closegate is a young open-source project. We're building it in public
-because finance teams deserve a credible OSS reference for AI-assisted
-close work — and because no one builds defensible chokepoints in
-isolation.
+<div class="answer-box" markdown>
+**closegate is a young open-source project building in public.** Finance
+teams deserve a credible OSS reference for AI-assisted close work, and
+defensible chokepoints aren't built in isolation. This page is the map
+of where conversation happens, how to contribute (typo fixes, adapters,
+RFC-grade changes), where to file security issues, and what the
+maintainer-response cadence looks like pre-1.0.
+</div>
 
 ## Where conversation happens
 

@@ -1,4 +1,14 @@
+---
+title: AP 3-way match walkthrough with closegate
+description: Hands-on closegate walkthrough that takes you from a fresh deploy to an AP 3-way match exception queue using the SaaS seed pack in roughly three minutes.
+schema_type: HowTo
+---
+
 # AP 3-way match — walkthrough
+
+<div class="answer-box" markdown>
+**This walkthrough takes ~3 minutes** to go from a fresh closegate deployment to an actionable AP 3-way match exception queue. You will load the synthetic **SaaS** seed pack, run the deterministic invoice/PO/GR matcher, and inspect the Vue queue. Every command is real and every output below was captured from a live run.
+</div>
 
 A guided walkthrough of the AP workflow from a fresh closegate
 deployment to an actionable exception queue, using the synthetic

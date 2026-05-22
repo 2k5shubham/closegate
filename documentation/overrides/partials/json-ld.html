@@ -1,0 +1,151 @@
+{# closegate — JSON-LD structured data emitter.
+
+   Strategy per https://schema.org and 2026 GEO research:
+     - SoftwareApplication: every page (sitewide identity signal).
+     - Organization: homepage only.
+     - BreadcrumbList: every non-home page, derived from page.ancestors.
+     - HowTo: pages with frontmatter `schema_type: HowTo`.
+     - FAQPage: pages with frontmatter `schema_type: FAQPage`.
+
+   Page-level overrides are opt-in via frontmatter so the per-page hygiene
+   pass can tag tutorials and FAQ pages individually without touching this
+   partial.
+#}
+
+{# ---------- SoftwareApplication (sitewide) ---------- #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "closegate",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Cross-platform (Python 3.12+, Docker)",
+  "url": "{{ config.site_url }}",
+  "description": "{{ config.site_description }}",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "downloadUrl": "https://pypi.org/project/closegate-engine/",
+  "softwareVersion": "0.1.0",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "closegate",
+    "url": "{{ config.site_url }}",
+    "sameAs": [
+      "{{ config.repo_url }}"
+    ]
+  }
+}
+</script>
+
+{# ---------- Organization (homepage only) ---------- #}
+{% if page and page.is_homepage %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "closegate",
+  "url": "{{ config.site_url }}",
+  "logo": "{{ config.site_url }}/assets/logo-mark.svg",
+  "sameAs": [
+    "{{ config.repo_url }}"
+  ],
+  "description": "{{ config.site_description }}"
+}
+</script>
+{% endif %}
+
+{# ---------- BreadcrumbList (non-homepage) ----------
+   Walk page.ancestors (mkdocs nav lineage). Material exposes this on
+   each page; we render schema.org BreadcrumbList items in order.
+#}
+{% if page and not page.is_homepage and page.ancestors %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "{{ config.site_url }}"
+    }
+    {% set position = 2 %}
+    {% for ancestor in page.ancestors | reverse %}
+      {% if ancestor.url %}
+        ,{
+          "@type": "ListItem",
+          "position": {{ position }},
+          "name": "{{ ancestor.title | escape }}",
+          "item": "{{ config.site_url }}/{{ ancestor.url }}"
+        }
+        {% set position = position + 1 %}
+      {% endif %}
+    {% endfor %}
+    ,{
+      "@type": "ListItem",
+      "position": {{ position }},
+      "name": "{{ page.title | escape }}",
+      "item": "{{ page.canonical_url }}"
+    }
+  ]
+}
+</script>
+{% endif %}
+
+{# ---------- HowTo (frontmatter opt-in) ----------
+   Page authors add `schema_type: HowTo` plus `steps:` frontmatter to
+   light this up. Tutorials get this treatment in the per-page hygiene pass.
+#}
+{% if page and page.meta and page.meta.schema_type == 'HowTo' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "{{ page.title | escape }}",
+  "description": "{{ page.meta.description or config.site_description | escape }}",
+  "url": "{{ page.canonical_url }}"
+  {% if page.meta.steps %}
+  ,"step": [
+    {% for step in page.meta.steps %}
+      {
+        "@type": "HowToStep",
+        "position": {{ loop.index }},
+        "name": "{{ step.name | escape }}",
+        "text": "{{ step.text | escape }}"
+      }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+  {% endif %}
+}
+</script>
+{% endif %}
+
+{# ---------- FAQPage (frontmatter opt-in) ----------
+   `schema_type: FAQPage` + `faq:` array of {question, answer} pairs.
+#}
+{% if page and page.meta and page.meta.schema_type == 'FAQPage' and page.meta.faq %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "url": "{{ page.canonical_url }}",
+  "mainEntity": [
+    {% for q in page.meta.faq %}
+      {
+        "@type": "Question",
+        "name": "{{ q.question | escape }}",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "{{ q.answer | escape }}"
+        }
+      }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}

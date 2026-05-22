@@ -1,9 +1,19 @@
+---
+title: closegate integrations overview — IngestionAdapter contract
+description: Connect closegate to your finance stack via the IngestionAdapter contract. Per-vendor adapters for NetSuite, QuickBooks, Stripe, Plaid, Mercury, and more.
+schema_type: HowTo
+---
+
 # Integrations overview
 
-closegate connects to your existing finance stack via the
-**IngestionAdapter** contract. This page is the developer + adopter
-overview; per-vendor pages (NetSuite, QuickBooks, Stripe, etc.) ship
-in M3 alongside the real-vendor adapters.
+<div class="answer-box" markdown>
+**Connect closegate to your finance stack** via the **IngestionAdapter**
+contract. This page is the developer + adopter overview; per-vendor
+pages (NetSuite, QuickBooks, Stripe, etc.) ship in M3 alongside the
+real-vendor adapters. Every adapter yields `IngestedEntry` records with
+full provenance, Decimal-safe parsing, and a uniform interface to the
+engine's gate, FSMs, and audit log.
+</div>
 
 ## The contract in one diagram
 

@@ -1,8 +1,18 @@
+---
+title: Tutorial — approve your first match in closegate
+description: A 10-minute closegate tutorial on the HITL approval flow. Learn what information you have, what the gate enforces, and what the audit log captures.
+schema_type: HowTo
+---
+
 # Tutorial: approve your first match
 
-A focused 10-minute walkthrough on the HITL approval flow — what
-information you have, what the gate enforces, what the audit log
-captures.
+<div class="answer-box" markdown>
+**Approve your first closegate match** in a focused 10-minute
+walkthrough on the HITL approval flow. You'll see what information the
+Awaiting Review queue surfaces, what the policy gate enforces before
+acceptance, and exactly which fields the audit log captures so the
+match becomes durable, defensible evidence for your next close.
+</div>
 
 Prerequisite: you've completed [Set up your first
 reconciliation](set-up-your-first-reconciliation.md) and have `make

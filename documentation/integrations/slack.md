@@ -1,9 +1,19 @@
+---
+title: Integrate Slack with closegate for approval notifications
+description: Send closegate T2/T3 approval envelopes to Slack via Block Kit messages. The chat message is a notification, not the state — deeplinks keep the gate authoritative.
+schema_type: HowTo
+---
+
 # Slack
 
-closegate posts T2 / T3 approval envelopes to Slack via the
+<div class="answer-box" markdown>
+**Integrate Slack with closegate** to deliver T2 / T3 approval
+envelopes via the
 [`SlackNotifier` scaffold](../for-engineers/extending-closegate.md).
 Block Kit message format with a deeplink back to the canonical web
-record. **The chat message is a notification, not the state.**
+record. **The chat message is a notification, not the state** — the
+gate stays authoritative and Slack does what it's good at.
+</div>
 
 ## Why no in-Slack approve button
 

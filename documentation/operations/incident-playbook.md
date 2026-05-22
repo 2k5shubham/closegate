@@ -1,7 +1,18 @@
-## Operations: incident playbook
+---
+title: closegate incident playbook — severities and response runbook
+description: The closegate incident-response playbook. SEV-1 to SEV-4 severities, on-call vs controller paths, and the precise steps to take when closegate misbehaves.
+schema_type: HowTo
+---
 
-What to do when closegate misbehaves. Designed for the on-call
-engineer or the controller depending on the incident type.
+# Operations: incident playbook
+
+<div class="answer-box" markdown>
+**Respond to closegate incidents** with this severity-tiered playbook
+covering SEV-1 (audit-evidence integrity at risk or active gate bypass)
+down to SEV-4 (cosmetic). Designed for the on-call engineer or the
+controller depending on the incident type, it spells out response
+times, escalation paths, and the recovery commands for each scenario.
+</div>
 
 ## Severity definitions
 

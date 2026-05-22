@@ -1,4 +1,13 @@
+---
+title: Multi-jurisdiction reconciliation workflow
+description: closegate's multi-jurisdiction reference workflow exercises per-entity timezone, calendar, currency, and policy across three entities in three jurisdictions.
+---
+
 # Multi-jurisdiction reconciliation
+
+<div class="answer-box" markdown>
+**closegate's multi-jurisdiction workflow** demonstrates per-entity machinery — timezone, calendar, currency, and policy block — exercised end-to-end across three entities in three jurisdictions. The canonical demo is **Pinecrest Holdings**: a US parent, a UK sub, and a German GmbH. One general-ledger framework reconciles all three; the policy gate enforces per-entity controls; the multi-tz overlap banner surfaces the close-window gap.
+</div>
 
 The M5b reference workflow. Demonstrates closegate's per-entity
 machinery — timezone, calendar, currency, policy block — exercised

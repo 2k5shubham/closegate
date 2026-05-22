@@ -1,8 +1,15 @@
+---
+title: Extending closegate — the nine extension points
+description: Taxonomy of every closegate extension point — MCP tools, matchers, workflows, adapters, calendars, currencies, FSMs, audit subscribers, and policy.yaml edits.
+---
+
 # Extending closegate
 
-A taxonomy of extension points. closegate is small and opinionated; it
-extends in well-defined places, not anywhere. This page lists every
-hook with its primary use case and a pointer to a worked example.
+<div class="answer-box" markdown>
+**closegate is small and opinionated — it extends in nine well-defined places, not anywhere.** The hooks are: `@register_tool` for MCP tools, `register_matcher` for the recon pipeline, `register_workflow` for top-level workflows, the `IngestionAdapter` Protocol for data sources, `register_calendar` and `register_currency` registries, `StateMachine` declarations for lifecycle FSMs, `audit.subscribe` for reacting to gate decisions, and direct edits to `policy.yaml` for tier routing and materiality changes without code.
+</div>
+
+This page lists every hook with its primary use case and a pointer to a worked example.
 
 ## The 9 extension points
 

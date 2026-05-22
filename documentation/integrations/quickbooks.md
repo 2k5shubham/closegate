@@ -1,9 +1,19 @@
+---
+title: Integrate QuickBooks Online with closegate for GL reconciliation
+description: Connect QuickBooks Online to closegate for SMB GL reconciliation. The QuickBooksAdapter pulls JournalEntry records into the GL side at line granularity.
+schema_type: HowTo
+---
+
 # QuickBooks Online
 
-QuickBooks Online (QBO) is the most-deployed US small-and-mid-market
-GL — over 7 million subscriber companies as of 2025. closegate ships a
+<div class="answer-box" markdown>
+**Integrate QuickBooks Online with closegate** to reconcile the
+most-deployed US small-and-mid-market GL — over 7 million subscriber
+companies as of 2025. closegate ships a
 [`QuickBooksAdapter` scaffold](../for-engineers/adding-an-ingestion-adapter.md)
-that pulls JournalEntry records into the GL side.
+that pulls JournalEntry records into the GL side at line granularity,
+the way auditors think.
+</div>
 
 ## What closegate ingests
 

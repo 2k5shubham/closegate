@@ -1,4 +1,13 @@
+---
+title: Moving from BlackLine to closegate
+description: The honest comparison and co-existence pattern for finance teams running BlackLine today and considering closegate alongside — open-source policy gate plus auditable AI.
+---
+
 # Adoption — moving from BlackLine
+
+<div class="answer-box" markdown>
+**You are on BlackLine today and considering closegate** — probably alongside, not replacing. This page is the honest comparison plus the co-existence pattern that works for most teams: BlackLine keeps substantive analytics, journal-entry workflow, task management, and ERP connectors; closegate adds the open-source policy gate, verbatim audit trail, and MCP-native surface that lets your AI tools (Claude, Cursor, custom) operate inside the audit boundary.
+</div>
 
 You're on BlackLine today; you're considering closegate (probably
 alongside, not replacing). This page is the honest comparison + the

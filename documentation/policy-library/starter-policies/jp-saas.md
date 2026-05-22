@@ -1,7 +1,19 @@
+---
+title: Starter policy — Japanese B2B SaaS
+description: The starter closegate policy.yaml for a Japan-incorporated B2B SaaS (KK or GK) — zero-decimal JPY, BOJ + JPX calendars, J-GAAP / JMIS / IFRS.
+---
+
 # Starter policy: Japanese B2B SaaS
 
-A defensible starter `policy.yaml` for a Japan-incorporated B2B SaaS
-company (typically *kabushiki kaisha* / KK or *gōdō kaisha* / GK).
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the Japanese B2B SaaS
+archetype.** It fits a Japan-incorporated B2B SaaS company (typically
+*kabushiki kaisha* / KK or *gōdō kaisha* / GK) that needs zero-decimal
+JPY currency handling, `JP_BOJ` and `JP_TSE` calendars (Golden Week +
+year-end multi-day closures), and J-GAAP / JMIS / IFRS reporting. It
+diverges from the US SaaS starter on six specific knobs.
+</div>
+
 Diverges from the [US SaaS starter](saas-startup.md) on six knobs:
 
 - **Currency.** Base currency is **JPY** (¥) — a **zero-decimal**

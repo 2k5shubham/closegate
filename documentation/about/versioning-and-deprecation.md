@@ -1,8 +1,19 @@
-## Versioning + deprecation policy
+---
+title: closegate versioning and deprecation policy — pre-1.0 + v1.0 LTS
+description: How closegate handles breaking changes, deprecations, and the path to v1.0 — public API surface, deprecation timeline, codemod policy, and pinning guidance.
+---
 
-How closegate handles breaking changes, deprecations, and the path to
-v1.0. This page is the contract adopters can build pinning + upgrade
-strategies against.
+# Versioning + deprecation policy
+
+<div class="answer-box" markdown>
+**How closegate handles breaking changes, deprecations, and the path
+to v1.0.** This page is the contract adopters can build pinning and
+upgrade strategies against. Pre-1.0 (`0.x.y`) follows the FastAPI /
+Pydantic convention: minor releases may break, patch releases never.
+At v1.0 closegate commits to strict semver, an 18-month LTS branch, a
+6-month deprecation window, and codemods for every non-trivial
+migration.
+</div>
 
 ## Pre-1.0 — where we are
 

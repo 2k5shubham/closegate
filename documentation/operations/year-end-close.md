@@ -1,8 +1,18 @@
+---
+title: closegate year-end close runbook — annual audit and 10-K prep
+description: The closegate year-end close runbook. Annual audit triggers, tax cuts, compensation accruals, 10-K disclosure prep, and the year's biggest control review.
+schema_type: HowTo
+---
+
 # Operations — year-end close
 
-The biggest close of the year. Stack the
-[quarterly close](quarterly-close.md) on top of the
-[monthly close](monthly-close.md), then add what's below.
+<div class="answer-box" markdown>
+**Run your year-end close with closegate** — the biggest close of the
+year. Stack the [quarterly close](quarterly-close.md) on top of the
+[monthly close](monthly-close.md), then add the year-end work below:
+annual audit triggers, tax-year cuts, compensation accruals and bonus
+calculations landing in the GL, and 10-K or annual-report preparation.
+</div>
 
 ## What's different about year-end
 

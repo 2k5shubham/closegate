@@ -1,4 +1,13 @@
+---
+title: Moving from FloQast to closegate
+description: The honest comparison and co-existence pattern for finance teams on FloQast considering closegate — open-source policy gate, MCP-native surface, and verbatim audit trail.
+---
+
 # Adoption — moving from FloQast
+
+<div class="answer-box" markdown>
+**You are on FloQast today (or evaluating between FloQast and closegate).** This page is the honest comparison plus the co-existence pattern. FloQast keeps close task management, high-volume auto-rec, and tight Excel integration; closegate adds an open-source policy gate, verbatim auditable controls, and an MCP-native surface that composes with the AI tools your team already uses without going through FloQast's Agent Builder.
+</div>
 
 You're on FloQast today (or evaluating between FloQast and closegate).
 This page is the honest comparison + the co-existence pattern.

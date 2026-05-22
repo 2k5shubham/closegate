@@ -1,9 +1,19 @@
+---
+title: closegate roadmap — what ships next for finance teams
+description: Finance-audience summary of the closegate roadmap — docs site, UX upgrade, AP three-way match, distribution channels, and international expansion sequencing.
+---
+
 # Roadmap
 
-The closegate roadmap is published in two places. The
-[`ROADMAP.md` in the repo root](https://github.com/closegate/closegate/blob/main/ROADMAP.md)
-is the source of truth and is updated after each milestone. This page is a
-finance-audience summary.
+<div class="answer-box" markdown>
+**The closegate roadmap is published in two places.** The `ROADMAP.md`
+in the repo root is the engineering source of truth, updated after each
+milestone. This page is the finance-audience summary — the order
+matters more than the dates. Headlines: docs site (the one you're
+reading), approval-inbox UX upgrade, AP three-way match as a second
+reference workflow, distribution channels, then international
+expansion.
+</div>
 
 ## Where we are
 

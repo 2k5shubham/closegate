@@ -404,16 +404,70 @@ def _entries_count(cx: sqlite3.Connection) -> int:
 
 
 @app.command()
-def seed() -> None:
-    """Load seed/*.json into data/recon.db. Idempotent."""
+def seed(
+    pack: str = typer.Option(
+        "",
+        "--pack",
+        "-p",
+        help=(
+            "Synthetic seed pack to load: 'saas', 'acme', 'holdco', 'fintech'. "
+            "When set, loads from 'seeds/<pack>/' instead of the default "
+            "CLOSEGATE_SEED_DIR (typically './seed/'). The four packs differ "
+            "by company shape, materiality threshold, and multi-tz / multi-"
+            "entity coverage; see documentation/policy-library/."
+        ),
+    ),
+    seed_dir: str = typer.Option(
+        "",
+        "--seed-dir",
+        help=(
+            "Override the seed source directory directly. Mutually exclusive "
+            "with --pack. Useful when developing a custom seed pack outside "
+            "the bundled 'seeds/<pack>/' tree."
+        ),
+    ),
+) -> None:
+    """Load seed JSON into data/recon.db. Idempotent.
+
+    Without flags, loads the legacy single-pack at ./seed/ (the canonical
+    M0 demo pack). Pass --pack to load one of the four synthetic packs
+    under ./seeds/<pack>/; pass --seed-dir for a fully custom path.
+    """
+    if pack and seed_dir:
+        console.print("[red]✗ --pack and --seed-dir are mutually exclusive[/red]")
+        raise typer.Exit(code=1)
+
     settings = load_settings()
+    if pack:
+        valid = {"saas", "acme", "holdco", "fintech"}
+        if pack not in valid:
+            console.print(
+                f"[red]✗ unknown pack {pack!r}; expected one of {sorted(valid)}[/red]"
+            )
+            raise typer.Exit(code=1)
+        pack_dir = Path("seeds") / pack
+        if not pack_dir.is_dir():
+            console.print(
+                f"[red]✗ seed pack directory not found: {pack_dir}[/red]\n"
+                "  Run `python -m seeds.generator --pack {pack} --seed 42` first."
+            )
+            raise typer.Exit(code=1)
+        settings = settings.model_copy(update={"seed_dir": pack_dir})
+    elif seed_dir:
+        custom = Path(seed_dir)
+        if not custom.is_dir():
+            console.print(f"[red]✗ seed directory not found: {custom}[/red]")
+            raise typer.Exit(code=1)
+        settings = settings.model_copy(update={"seed_dir": custom})
+
     cx = dbmod.connect(settings.db_path)
     dbmod.apply_schema(cx)
     counts = load_entries_into_db(cx, settings)
     total = _entries_count(cx)
     cx.close()
+    label = f" [{pack}]" if pack else (f" [{seed_dir}]" if seed_dir else "")
     console.print(
-        f"[green]✓[/green] Seeded {counts['gl']} GL + {counts['sl']} SL "
+        f"[green]✓[/green] Seeded{label} {counts['gl']} GL + {counts['sl']} SL "
         f"(new). entries table now has {total} rows."
     )
 

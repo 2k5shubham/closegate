@@ -1,8 +1,13 @@
-## Reasoning replay (glass-box audit)
+---
+title: Reasoning replay — glass-box audit for closegate agents
+description: How closegate captures model version, prompt hash, tool calls, and gate decisions so an auditor can reconstruct any AI-agent reconciliation decision three years later.
+---
 
-Three years from now, an external auditor will ask: *"Why did the
-agent confirm this match?"* Glass-box reasoning replay is how
-closegate answers.
+# Reasoning replay (glass-box audit)
+
+<div class="answer-box" markdown>
+**Three years from now, an external auditor will ask: *"Why did the agent confirm this match?"*** Glass-box reasoning replay is how closegate answers. Every decision captures the model version, prompt template hash, full tool-call sequence, the data the agent saw, every gate decision with verbatim rule text, and the human approver if HITL fired. All persisted in `audit_events.payload_json` keyed by `match_id` so a later observer can reconstruct the decision exactly.
+</div>
 
 This page is the why and how. For the SQL queries, see
 [Audit trail](audit-trail.md). For the auditor-facing summary, see

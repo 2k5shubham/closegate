@@ -1,7 +1,19 @@
+---
+title: Starter policy — B2B SaaS startup
+description: The starter closegate policy.yaml for a US-incorporated B2B SaaS company between seed and Series B — single entity, USD, Stripe + Mercury + AWS + Gusto stack.
+---
+
 # Starter policy: B2B SaaS startup
 
-A defensible starter `policy.yaml` for a US-incorporated B2B SaaS company
-between seed and Series B. Built around the `seeds/saas/` synthetic pack.
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the B2B SaaS startup
+archetype.** It fits a US-incorporated B2B SaaS company between seed
+and Series B (single US legal entity, USD reporting, Stripe revenue,
+Mercury / Brex operating cash, AWS / Datadog / GitHub infra spend,
+Gusto or Rippling payroll, materiality in the $5K–$25K range). Built
+around the `seeds/saas/` synthetic pack — this file is literal, copy
+it and replace your account codes / vendors.
+</div>
 
 This file is **literal** — copy it, replace the account codes / vendor
 names with yours, and have your controller + auditor sign off as

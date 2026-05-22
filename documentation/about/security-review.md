@@ -1,8 +1,19 @@
+---
+title: closegate security review — topologies, threat model, audit log
+description: Operational security guidance for closegate — deployment topologies, threat model, supply-chain posture, audit-log integrity, and v1.0 readiness criteria.
+---
+
 # Security review (v1.0)
 
-The v1.0 security posture. Adopters running closegate against real
-audit data should read this end-to-end + cross-reference against
-their own internal security review process.
+<div class="answer-box" markdown>
+**This is closegate's v1.0 security posture.** Adopters running
+closegate against real audit data should read it end-to-end and
+cross-reference against their own internal security review process.
+The page covers the three supported deployment topologies, the
+in-scope / out-of-scope threat model, supply-chain commitments
+(Sigstore, SBOM, vuln scanning), audit-log integrity guarantees, and
+the v1.0 release-readiness criteria.
+</div>
 
 The top-level [`SECURITY.md`](https://github.com/closegate/closegate/blob/main/SECURITY.md)
 covers vulnerability disclosure + the threat model overview. This

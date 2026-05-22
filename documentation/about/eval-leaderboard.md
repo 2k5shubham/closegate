@@ -1,8 +1,19 @@
+---
+title: closegate eval leaderboard — matching, gate, robustness, latency
+description: Public evaluation results for closegate — matching accuracy, override-policy enforcement, adversarial robustness, and engine latency, regenerated nightly.
+---
+
 # Eval leaderboard
 
-Public, machine-readable evaluation results for the closegate
-reference workflows. **This page is the trust signal we point at
-in the README hero + the auditor walkthrough.**
+<div class="answer-box" markdown>
+**Public, machine-readable evaluation results for closegate's reference
+workflows.** This page is the trust signal pointed at in the README
+hero and the auditor walkthrough. Numbers regenerate from
+`evals/results/latest/report.json` on every docs build, covering
+matching accuracy, override-policy enforcement, adversarial robustness,
+and engine latency — so the snapshot reflects whatever the nightly run
+produced.
+</div>
 
 The numbers below regenerate from `evals/results/latest/report.json`
 at every docs build, so the page reflects whatever the most recent

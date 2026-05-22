@@ -1,6 +1,72 @@
-# closegate
+<p align="center">
+  <img src="documentation/assets/logo.svg" width="240" alt="closegate" />
+</p>
 
-**The policy chokepoint for finance AI agents.**
+<h3 align="center">The policy chokepoint for finance AI agents.</h3>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
+  <a href="pyproject.toml"><img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-blue.svg"></a>
+  <a href="mcp/server.json"><img alt="MCP Registry" src="https://img.shields.io/badge/MCP-listed-7c3aed.svg"></a>
+  <a href="mcp/smithery.yaml"><img alt="Smithery" src="https://img.shields.io/badge/Smithery-listed-7c3aed.svg"></a>
+  <a href="https://docs.closegate.dev"><img alt="Docs" src="https://img.shields.io/badge/docs-closegate.dev-blue.svg"></a>
+  <a href="https://github.com/neul-labs/closegate/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/neul-labs/closegate?style=social"></a>
+  <a href="ROADMAP.md"><img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-orange.svg"></a>
+</p>
+
+<p align="center">
+  <!-- HERO IMAGE PLACEHOLDER. Replace with a polished diagram export
+       (Figma → SVG recommended) once design lands. Target: a single-
+       glance illustration of GL + subledger + bank feed flowing into
+       the policy gate, branching to audit log + HITL approval, then
+       settling to downstream systems (NetSuite, Slack, Teams). -->
+  <img src="documentation/assets/hero-policy-gate.svg" width="720" alt="closegate — GL and subledger data flow through a tier-routed policy gate that branches to an append-only audit log and an HITL approval envelope before settling downstream." />
+</p>
+
+> **30-second pitch.** Put AI agents in front of your close, reconciliation,
+> and AP cycles — without losing the controls SOX, your external auditor,
+> and your own conscience require. closegate ships the policy gate, audit
+> log, HITL approval envelopes, and four-dimension eval harness as an
+> open-source MCP server you install in one line.
+
+<!-- DEMO VIDEO PLACEHOLDER
+     Target asset: documentation/assets/demos/recon-close.mp4
+     A 30-90 second Loom walking through one reconciliation close:
+       - Engine ingests GL + SL
+       - Recon pass proposes matches
+       - Above-threshold matches route to HITL approval inbox
+       - Audit log entries replayed in the workspace UI
+     Embed pattern once recorded:
+       <p align="center">
+         <a href="https://www.loom.com/share/REPLACE-ID">
+           <img src="documentation/assets/demos/recon-close-thumbnail.png" alt="60-second demo" width="720" />
+         </a>
+       </p>
+-->
+
+## Pick your path
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+<h3>📊 Finance teams</h3>
+<p>Controllers, FP&amp;A leads, AP managers piloting an AI agent against a real close cycle.</p>
+<a href="https://docs.closegate.dev/for-finance-teams/"><strong>For finance teams →</strong></a>
+</td>
+<td width="33%" align="center" valign="top">
+<h3>🧠 AI architects</h3>
+<p>LLM engineers wiring closegate as the policy chokepoint for agentic workflows.</p>
+<a href="https://docs.closegate.dev/for-ai-architects/"><strong>For AI architects →</strong></a>
+</td>
+<td width="33%" align="center" valign="top">
+<h3>⚙️ CTOs &amp; engineers</h3>
+<p>Architecture, MCP design, audit log internals, eval harness, threat model.</p>
+<a href="https://docs.closegate.dev/for-engineers/"><strong>For engineers →</strong></a>
+</td>
+</tr>
+</table>
+
+---
 
 `closegate` is an open-source reference architecture for finance teams who want
 to put AI agents in front of their close, reconciliation, and AP/AR workflows
@@ -13,10 +79,10 @@ finance teams can build their own agents and pilot them safely against real
 policies.
 
 > **Status:** alpha. The reconciliation reference workflow is end-to-end
-> functional with 249 passing tests; the policy + money + calendar + FSM
+> functional with 847 passing tests; the policy + money + calendar + FSM
 > primitives ship as `pip install closegate-policy`; the docs site
-> (`documentation/`) and v1.0 release land in subsequent milestones (see
-> [ROADMAP.md](./ROADMAP.md)).
+> (`documentation/`) is live at [docs.closegate.dev](https://docs.closegate.dev)
+> (see [ROADMAP.md](./ROADMAP.md) for the v1.0 path).
 
 ---
 
@@ -46,17 +112,47 @@ that reference.
 
 ## Quick start
 
+### Easy path — docker compose
+
+The drop-in 60-second demo. Three containers (engine + agent + web),
+auto-seeded with the SaaS pack on first start.
+
+```sh
+cp .env.example .env       # set ANTHROPIC_API_KEY=sk-ant-... if you want live LLM
+docker compose up          # build + start; first run takes ~3 min
+open http://localhost:5173 # the workspace
+```
+
+To switch the seeded data pack:
+
+```sh
+CLOSEGATE_SEED_PACK=holdco docker compose up   # multi-entity holdco
+CLOSEGATE_SEED_PACK=fintech docker compose up  # payments fintech
+CLOSEGATE_SEED_PACK=none docker compose up     # bring-your-own
+```
+
+Stop and clean:
+
+```sh
+docker compose down        # stop, keep data volume
+docker compose down -v     # stop + wipe SQLite
+```
+
+### Developer path — `make demo`
+
+Direct Python processes; faster iteration when you're modifying source.
+
 ```sh
 # 1. Install
 make install
 cp .env.example .env       # edit .env; set ANTHROPIC_API_KEY=sk-ant-...
 
 # 2. Seed and validate
-make seed                  # loads 153 entries from seed/*.json into data/recon.db
+make seed                  # loads seed/*.json into data/recon.db
 make validate              # asserts schema, append-only triggers, spec parses
 
 # 3. Tests
-make test                  # 249 passing, 1 skipped
+make test                  # 876 passing, 2 skipped
 
 # 4. Local demo (Workspace + Advanced UI, full agent loop)
 make demo                  # opens http://127.0.0.1:5173
@@ -66,9 +162,50 @@ make eval                  # 4 dimensions; report at evals/results/latest/report
 ```
 
 You need: Python 3.12, [`uv`](https://docs.astral.sh/uv/), Node 20+, and an
-`ANTHROPIC_API_KEY`. `make demo` starts three processes — engine MCP server on
-`:8001`, agent service on `:8000`, Vue dev server on `:5173`. If port 8000 is
-taken, set `CLOSEGATE_AGENT_PORT=8002` and `VITE_AGENT_PORT=8002`.
+`ANTHROPIC_API_KEY` for live LLM mode. `make demo` starts three processes —
+engine MCP server on `:8001`, agent service on `:8000`, Vue dev server on
+`:5173`. If port 8000 is taken, set `CLOSEGATE_AGENT_PORT=8002` and
+`VITE_AGENT_PORT=8002`.
+
+## Deploy
+
+| Path | Best for | Doc |
+|---|---|---|
+| `docker compose` (default) | Self-hosted on your own infra; three separate services with proper logs + restart policies | [deploy/README.md](deploy/README.md) |
+| `docker run` consolidated image | One-click PaaS (fly.io, Render, Railway) | [deploy/README.md](deploy/README.md) |
+| Kubernetes | Production-scale | (not yet shipped; the compose file is a starting point for a Helm chart) |
+
+### Enterprise SSO
+
+closegate ships two authentication modes:
+
+- **`CLOSEGATE_AUTH_BACKEND=header-trust`** *(default)* — trusts a
+  reverse proxy upstream. Best fit when you already use Cloudflare
+  Access, oauth2-proxy, Pomerium, or an AWS ALB with IAM auth.
+- **`CLOSEGATE_AUTH_BACKEND=oidc`** — validates IdP-issued tokens
+  directly. Works with Microsoft Entra ID (Azure AD), Okta, Auth0,
+  Google Workspace, Microsoft 365, and any OIDC-compliant provider.
+
+Per-IdP wiring guides:
+
+- [Microsoft Entra ID](https://docs.closegate.dev/integrations/sso-entra-id/)
+- [Okta](https://docs.closegate.dev/integrations/sso-okta/)
+- [Google Workspace](https://docs.closegate.dev/integrations/sso-google-workspace/)
+- [Cloudflare Access](https://docs.closegate.dev/integrations/sso-cloudflare-access/)
+- [SAML 2.0 via oauth2-proxy](https://docs.closegate.dev/integrations/sso-saml-via-oauth2-proxy/)
+
+In dev mode (`CLOSEGATE_ENV=dev`, default), unauthenticated requests
+fall through as `human:demo-user` so `make demo` and the test suite
+work without an IdP. In staging/prod, no fallback — every request is
+explicitly identified.
+
+### Dev banner
+
+The web UI shows a thin amber bar at the top of every page when
+`CLOSEGATE_ENV != prod` or when the build is in Vite DEV mode. The
+banner is hidden automatically in production builds that report a
+`prod` environment. Toggle with `CLOSEGATE_ENV=prod` and rebuild the
+web image.
 
 ## Synthetic seed packs
 

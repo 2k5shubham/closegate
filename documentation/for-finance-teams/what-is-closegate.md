@@ -1,13 +1,18 @@
+---
+title: What is closegate — a plain-English explainer for finance teams
+description: closegate is open-source software that lets finance teams put AI agents in front of close, reconciliation, and AP three-way match without losing the controls SOX and auditors require.
+---
+
 # What is closegate?
 
-closegate is open-source software that lets your finance team put an AI
-agent in front of reconciliation, close, and AP 3-way match — without
+<div class="answer-box" markdown>
+**closegate is open-source software** that lets your finance team put an AI
+agent in front of reconciliation, close, and AP three-way match — without
 giving up the controls that SOX, your external auditor, and your own
-conscience require.
-
-It is the **policy gate**: the single chokepoint every state-changing
-tool call passes through. Everything else — the matcher, the audit log,
-the approval inbox, the AI agents — composes around it.
+conscience require. It is the **policy gate**: the single chokepoint every
+state-changing tool call passes through. Everything else — the matcher,
+the audit log, the approval inbox, the AI agents — composes around it.
+</div>
 
 ## The 60-second pitch
 

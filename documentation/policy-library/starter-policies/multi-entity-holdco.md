@@ -1,8 +1,19 @@
+---
+title: Starter policy — multi-entity holdco
+description: The starter closegate policy.yaml for a multi-entity holdco with cross-jurisdiction subsidiaries — multi-currency, multi-tz cutoffs, intercompany recon.
+---
+
 # Starter policy: multi-entity holdco
 
-A defensible starter `policy.yaml` for a holding company with multiple
-legal entities across jurisdictions. Built around the `seeds/holdco/`
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the multi-entity holdco
+archetype.** It fits a holding company with multiple legal entities
+consolidated by a US-parent, subsidiaries in different timezones (UK,
+EU, JP, etc.), material intercompany transactions, multi-currency
+exposure (USD/GBP/EUR or similar), and multi-tz close cutoffs that
+need explicit reconciliation. Built around the `seeds/holdco/`
 synthetic pack (US-parent + UK-sub + DE-sub).
+</div>
 
 ## When to fork this
 

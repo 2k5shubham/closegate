@@ -1,9 +1,21 @@
+---
+title: closegate architecture at a glance — engine, MCP, agent, web
+description: 10-minute architecture overview for engineers integrating closegate. Topology, package boundaries, data flow, and pointers to the ADRs that explain why each decision was made.
+---
+
 # Architecture at a glance
 
-For engineers integrating closegate. This page is the 10-minute version;
-deeper material lives in
-[docs/01-architecture.md](https://github.com/closegate/closegate/blob/main/docs/01-architecture.md)
-and the [ADRs](https://github.com/closegate/closegate/tree/main/docs/adr).
+<div class="answer-box" markdown>
+**closegate is four packages** stitched together by MCP. The **engine**
+(`closegate_engine`) holds the policy gate, audit log, and reconciliation
+matchers. The **agent** (`closegate_agent`) hosts the LLM loop and HITL
+surface. The **policy package** (`closegate_policy`) is the importable rule
+evaluator. The **web** (Vue 3) is the reference workspace UI. Everything
+state-changing flows through the engine's MCP tools. This page is the
+10-minute version; deeper material lives in
+[`docs/01-architecture.md`](https://github.com/neul-labs/closegate/blob/main/docs/01-architecture.md)
+and the [ADRs](https://github.com/neul-labs/closegate/tree/main/docs/adr).
+</div>
 
 ## Topology
 
@@ -180,10 +192,11 @@ tier, no duplicate transition names).
 
 ## Where to go next
 
-- [README installation](https://github.com/closegate/closegate/blob/main/README.md#quick-start) — `make install` flow
-- [ROADMAP.md](https://github.com/closegate/closegate/blob/main/ROADMAP.md) — what's shipping next
-- [docs/01-architecture.md](https://github.com/closegate/closegate/blob/main/docs/01-architecture.md) — the long-form architecture treatment
-- [docs/adr/](https://github.com/closegate/closegate/tree/main/docs/adr) — every architectural decision with rationale
-- [Adding an ingestion adapter](#TODO) — practical walkthrough (M1.5 follow-up)
-- [Adding a state machine](#TODO) — practical walkthrough (M1.5 follow-up)
-- [Concurrency model](#TODO) — locks, idempotency, outbox, recovery (M0.4 follow-up)
+- [README installation](https://github.com/neul-labs/closegate/blob/main/README.md#quick-start) — `make install` flow
+- [ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md) — what's shipping next
+- [docs/01-architecture.md](https://github.com/neul-labs/closegate/blob/main/docs/01-architecture.md) — the long-form architecture treatment
+- [docs/adr/](https://github.com/neul-labs/closegate/tree/main/docs/adr) — every architectural decision with rationale
+- [Adding an ingestion adapter](adding-an-ingestion-adapter.md) — practical walkthrough
+- [Concurrency model](concurrency-model.md) — locks, idempotency, outbox, recovery
+- [Extending closegate](extending-closegate.md) — extension points overview
+- [For AI architects](../for-ai-architects/index.md) — the same architecture, LLM-engineer flavor

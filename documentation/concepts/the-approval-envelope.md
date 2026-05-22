@@ -1,10 +1,13 @@
+---
+title: The approval envelope in closegate HITL workflows
+description: How closegate's approval envelope is the single structured artifact that flows through inbox, Slack/Teams notifications, audit log, and the auditor's review packet — one envelope per human decision.
+---
+
 # The approval envelope
 
-When the [policy gate](the-policy-gate.md) routes a decision to human
-review, it doesn't just *block* — it produces a structured
-**approval envelope**. The envelope is the single artifact that
-flows through every part of the system: the in-app inbox, the Slack
-or Teams notification, the audit log, the auditor's review packet.
+<div class="answer-box" markdown>
+**One envelope equals one human decision.** When closegate's [policy gate](the-policy-gate.md) routes a decision to human review, it doesn't just *block* — it produces a structured approval envelope. The envelope is the single artifact that flows through every part of the system: the in-app inbox, the Slack or Teams notification, the audit log, and the auditor's review packet. Every envelope carries the same shape — verbatim rule text, requester, tier, deeplink — regardless of which workflow produced it.
+</div>
 
 ## What it is
 

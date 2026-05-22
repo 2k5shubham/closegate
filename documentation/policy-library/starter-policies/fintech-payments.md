@@ -1,8 +1,19 @@
+---
+title: Starter policy — fintech / payments processor
+description: The starter closegate policy.yaml for a US payments processor with segregated customer funds — multi-currency, daily card-network settlement, FX tolerance.
+---
+
 # Starter policy: fintech / payments processor
 
-A defensible starter `policy.yaml` for a US-incorporated payments
-processor or fintech with **segregated customer funds**. Built around
-the `seeds/fintech/` synthetic pack.
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the fintech / payments
+processor archetype.** It fits a US-incorporated payments processor
+that holds customer funds in segregated accounts (a regulatory
+requirement), earns from interchange + FX spread + subscription fees,
+settles daily across card networks / bank rails, has multi-currency
+exposure, and needs higher fuzzy-match tolerance for FX skew. Built
+around the `seeds/fintech/` synthetic pack.
+</div>
 
 ## When to fork this
 

@@ -1,7 +1,18 @@
+---
+title: closegate video tutorial library — five short walkthroughs
+description: Five short closegate video tutorials (~5 minutes each) covering the most common adoption moments. Each has a video, transcript, and what's-next pointer.
+schema_type: HowTo
+---
+
 # Video tutorial library
 
-Five short tutorials (~5 minutes each) that walk through the most
-common adoption moments. Each tutorial has:
+<div class="answer-box" markdown>
+**Learn closegate from five short tutorials** (~5 minutes each) that
+walk through the most common adoption moments. Each tutorial includes a
+video embed, a full transcript and written walkthrough so audio-off
+readers don't miss anything, and a "what you'll learn" plus "what's
+next" footer. Each takes ~5 minutes to watch and ~3 minutes to read.
+</div>
 
 - A video embed (added once the recording is published; placeholder
   today)

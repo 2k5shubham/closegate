@@ -1,9 +1,19 @@
-## Starter policy: Acme Corp (mid-market)
+---
+title: Starter policy — Acme Corp (mid-market)
+description: The starter closegate policy.yaml for an industry-neutral mid-market US company, built around the seeds/acme/ synthetic pack — a defensible boring baseline.
+---
 
-A defensible starter `policy.yaml` for an industry-neutral mid-market
-US company. Built around the `seeds/acme/` synthetic pack — generic
-chart of accounts, numbered counterparties, no SaaS/fintech/crypto
-narrative.
+# Starter policy: Acme Corp (mid-market)
+
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the Acme mid-market
+archetype.** It fits an industry-neutral mid-market US company
+(~$25M-$200M revenue, distribution / manufacturing /
+professional-services / non-profit), single legal entity in USD, with
+a large anonymized vendor pool. Built around the `seeds/acme/`
+synthetic pack so internal-IT review gets a "boring" unopinionated
+baseline before tuning.
+</div>
 
 Use this when you want closegate's defaults to look unopinionated +
 your internal-IT review needs a "boring" baseline before tuning.

@@ -1,7 +1,20 @@
+---
+title: Starter policy — EU B2B SaaS
+description: The starter closegate policy.yaml for an EU-incorporated B2B SaaS company (German GmbH or Irish Ltd default) — EUR base, TARGET2, IFRS-for-SMEs, OSS VAT.
+---
+
 # Starter policy: EU B2B SaaS
 
-A defensible starter `policy.yaml` for an EU-incorporated B2B SaaS
-company (default framing: a German GmbH or Irish Ltd). Diverges from
+<div class="answer-box" markdown>
+**This is the starter `policy.yaml` for the EU B2B SaaS archetype.**
+It fits an EU-incorporated B2B SaaS company (default framing: a German
+GmbH or Irish Ltd) that needs EUR base currency, `EU_TARGET2`
+settlement, per-country civil calendars, IFRS-for-SMEs / HGB
+reporting, OSS one-stop-shop VAT handling, and GDPR Article 22
+auditable HITL on automated decisions producing legal effects.
+</div>
+
+Diverges from
 the [US SaaS starter](saas-startup.md) on:
 
 - **Currency.** EUR base; USD / GBP secondary.

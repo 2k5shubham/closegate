@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PLACEHOLDER: hero diagram for the homepage + README.
+  Spec: 720×360, depicts the policy gate — left side: GL + subledger
+  data flowing in; middle: the gate (with audit log + HITL approval
+  envelope branching off); right side: settled state + downstream
+  systems (Slack/Teams/NetSuite). Replace with a polished diagram
+  (figma export → svg recommended).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360"
+     font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="720" height="360" fill="#F8FAFC"/>
+
+  <!-- Left: data sources -->
+  <g transform="translate(20, 60)">
+    <rect width="140" height="48" rx="6" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+    <text x="70" y="30" text-anchor="middle" fill="#37474F" font-size="14">GL entries</text>
+    <rect y="70" width="140" height="48" rx="6" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+    <text x="70" y="100" text-anchor="middle" fill="#37474F" font-size="14">Subledger</text>
+    <rect y="140" width="140" height="48" rx="6" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+    <text x="70" y="170" text-anchor="middle" fill="#37474F" font-size="14">Bank feed</text>
+  </g>
+
+  <!-- Arrows into the gate -->
+  <g stroke="#64748B" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M160 84 L260 160" marker-end="url(#arrow)"/>
+    <path d="M160 154 L260 180" marker-end="url(#arrow)"/>
+    <path d="M160 224 L260 200" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- The gate -->
+  <g transform="translate(260, 110)">
+    <rect width="200" height="140" rx="10" fill="#37474F"/>
+    <text x="100" y="40" text-anchor="middle" fill="#FFC107" font-size="18" font-weight="600">policy gate</text>
+    <line x1="20" y1="60" x2="180" y2="60" stroke="#FFFFFF" stroke-width="1" opacity="0.4"/>
+    <text x="100" y="82" text-anchor="middle" fill="#FFFFFF" font-size="11">SoD · materiality</text>
+    <text x="100" y="100" text-anchor="middle" fill="#FFFFFF" font-size="11">audit log · HITL</text>
+    <text x="100" y="118" text-anchor="middle" fill="#FFFFFF" font-size="11">FSM · tier-routing</text>
+  </g>
+
+  <!-- Audit log branch -->
+  <g stroke="#FFC107" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M360 110 L360 40" marker-end="url(#arrow-amber)"/>
+  </g>
+  <g transform="translate(290, 10)">
+    <rect width="140" height="30" rx="6" fill="#FFFFFF" stroke="#FFC107" stroke-width="2"/>
+    <text x="70" y="20" text-anchor="middle" fill="#37474F" font-size="13">Audit log</text>
+  </g>
+
+  <!-- HITL branch -->
+  <g stroke="#E11D48" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M360 250 L360 310" marker-end="url(#arrow-rose)"/>
+  </g>
+  <g transform="translate(290, 310)">
+    <rect width="140" height="40" rx="6" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
+    <text x="70" y="25" text-anchor="middle" fill="#37474F" font-size="13">HITL approval</text>
+  </g>
+
+  <!-- Right: downstream -->
+  <g transform="translate(560, 60)">
+    <rect width="140" height="48" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+    <text x="70" y="30" text-anchor="middle" fill="#37474F" font-size="14">Confirmed</text>
+    <rect y="70" width="140" height="48" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+    <text x="70" y="100" text-anchor="middle" fill="#37474F" font-size="14">NetSuite / GL</text>
+    <rect y="140" width="140" height="48" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+    <text x="70" y="170" text-anchor="middle" fill="#37474F" font-size="14">Slack / Teams</text>
+  </g>
+
+  <!-- Arrows out -->
+  <g stroke="#10B981" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M460 160 L560 84" marker-end="url(#arrow-emerald)"/>
+    <path d="M460 180 L560 154" marker-end="url(#arrow-emerald)"/>
+    <path d="M460 200 L560 224" marker-end="url(#arrow-emerald)"/>
+  </g>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#FFC107"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#E11D48"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#10B981"/>
+    </marker>
+  </defs>
+</svg>

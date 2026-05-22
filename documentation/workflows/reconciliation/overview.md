@@ -1,4 +1,13 @@
+---
+title: GL to subledger reconciliation overview
+description: closegate's first reference workflow reconciles the general ledger against subledgers using three deterministic matchers plus an LLM with a full audit trail.
+---
+
 # Reconciliation — the reference workflow
+
+<div class="answer-box" markdown>
+**closegate's first reference workflow is GL ↔ subledger reconciliation** — the universally-applicable use case in US finance and the one most likely to fail under audit. closegate captures analyst judgment as policy rules plus an LLM with an audit trail, running three deterministic matchers (exact, fuzzy, multi-to-one) in priority order before any LLM proposal touches the gate.
+</div>
 
 closegate's first reference workflow is **GL ↔ subledger reconciliation**.
 It's the universally-applicable use case in US finance and the one most

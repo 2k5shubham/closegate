@@ -1,10 +1,13 @@
+---
+title: What closegate automates — the four-tier model (T0-T3)
+description: How closegate uses an explicit four-tier model (T0 read-only, T1 reversible, T2 above-materiality HITL, T3 irreversible dual-HITL) to decide what runs without a human and what doesn't.
+---
+
 # What we automate (and what we don't)
 
-The single most important question for any finance-AI framework is **what
-runs without a human and what doesn't**. closegate answers it with an
-explicit four-tier model. Every tool, FSM transition, and gate decision is
-tagged with a tier; the gate reads the tier and decides the route. There is
-no implicit "should we ask the human" logic anywhere else.
+<div class="answer-box" markdown>
+**The single most important question for any finance-AI framework is what runs without a human and what doesn't.** closegate answers it with an explicit four-tier model: T0 read-only/propose runs auto, T1 reversible-below-materiality runs auto with audit, T2 above-materiality or sensitive routes to a single distinct human, and T3 irreversible or systemic actions require dual HITL. Every tool, FSM transition, and gate decision is tagged with a tier; the gate reads the tier and routes accordingly.
+</div>
 
 ## The four tiers
 

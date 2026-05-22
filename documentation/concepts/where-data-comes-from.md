@@ -1,10 +1,13 @@
+---
+title: Where closegate data comes from — the ingestion adapter contract
+description: How closegate stays out of the ingestion-platform market by defining a clean adapter contract — batch file, pull/poll, or push/webhook — and wrapping aggregators like Codat or Merge.dev behind it.
+---
+
 # Where data comes from
 
-closegate is **not** an ingestion platform. The integrations market — Codat,
-Merge.dev, Rutter, Apideck, Knit — is well-funded and that's not where
-adopting a finance-agent framework adds value. closegate's job is to define a
-clean **ingestion adapter contract**, ship reference adapters for the highest-
-volume sources, and let users wrap any aggregator behind that contract.
+<div class="answer-box" markdown>
+**closegate is not an ingestion platform.** The integrations market — Codat, Merge.dev, Rutter, Apideck, Knit — is well-funded, and that is not where adopting a finance-agent framework adds value. closegate's job is to define a clean **ingestion adapter contract**, ship reference adapters for the highest-volume sources (CSV, JSON seed, Stripe, NetSuite), and let users wrap any aggregator behind that contract. Three ingestion modes — batch file, pull/poll, push/webhook — all reduce to one Python protocol.
+</div>
 
 ## The contract
 

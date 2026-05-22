@@ -100,9 +100,18 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Auth: install middleware + /auth/* routes. Backend choice driven
+    # by CLOSEGATE_AUTH_BACKEND. See packages/closegate_agent/.../auth/.
+    from closegate_agent.auth.middleware import install_auth_middleware
+    from closegate_agent.auth.routes import install_auth_routes
+    install_auth_middleware(app)
+    install_auth_routes(app)
+
     app.state.settings = settings
     app.state.engine_settings = engine_settings
     app.state.system_prompt = system_prompt
@@ -574,7 +583,12 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
 
     @app.get("/healthz")
     def healthz():
-        return {"status": "ok", "mcp_pool": mcp_client.pool_stats()}
+        return {
+            "status": "ok",
+            "environment": settings.environment,
+            "version": "0.1.0",
+            "mcp_pool": mcp_client.pool_stats(),
+        }
 
     # ---- Eval results (Advanced tab) ----
 

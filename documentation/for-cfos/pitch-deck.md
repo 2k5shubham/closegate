@@ -1,8 +1,18 @@
-# For CFOs
+---
+title: closegate for CFOs — the pitch on a page
+description: One-page CFO pitch for closegate. Your finance team will deploy AI agents in close within 18 months; closegate is the open-source alternative to six-figure BlackLine / FloQast contracts.
+---
 
-A pitch deck on a page. The deck-builder's version of this lives in the
-repo at [docs/cfo-pitch.pdf](#TODO) (coming in M1.5 follow-up); this page
-is the narrative your finance lead can paste into an internal memo.
+# closegate for CFOs
+
+<div class="answer-box" markdown>
+**Your finance team is going to put AI agents in their close process in the
+next 18 months.** closegate makes that fast and auditable; the alternative
+is buying it from BlackLine, Numeric, or FloQast at six-figure ACVs with
+no source-code visibility. This page is the pitch your finance lead can
+paste into an internal memo. The PDF version is tracked under
+[PLACEHOLDERS.md](../assets/PLACEHOLDERS.md).
+</div>
 
 ---
 
@@ -125,7 +135,7 @@ If you reach this point and the answer is yes, the rest is execution.
 
 ## Where to go next
 
-- [ROI calculator](#TODO) — interactive widget for your specific team size + close cadence (M1.5 follow-up)
-- [Budget-justification template](#TODO) — fill-in-the-blanks doc for your budget meeting (M1.5 follow-up)
-- [Risk register impact](#TODO) — how closegate changes the AI-risk conversation (M1.5 follow-up)
-- [Total cost of ownership](#TODO) — honest deep-dive vs commercial vendors (M1.5 follow-up)
+- [ROI calculator](roi-calculator.md) — interactive widget for your specific team size + close cadence
+- [Risk register impact](risk-register-impact.md) — how closegate changes the AI-risk conversation
+- [Total cost of ownership](total-cost-of-ownership.md) — honest deep-dive vs commercial vendors
+- [Self-hosted alternative to BlackLine / FloQast](../questions/self-hosted-alternative-to-blackline-floqast.md) — head-to-head with the commercial vendors

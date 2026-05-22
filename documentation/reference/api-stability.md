@@ -1,14 +1,17 @@
+---
+title: closegate API stability and semver commitment (v1.0)
+description: closegate's v1.0 commitment is strict semver on a small public surface. This page enumerates every stable, experimental, and internal API.
+---
+
 # API stability (v1.0)
 
-closegate's v1.0 commitment is **strict semver on the public
-surface**, with an explicit list of what's covered. This page
-enumerates every public API — what's stable, what's experimental,
-what's internal.
+<div class="answer-box" markdown>
+**closegate's v1.0 commitment is strict semver on a deliberately small public surface.** Patch releases never change behavior; minor releases add but never remove or rename; major releases may break only after a prior minor ships `DeprecationWarning`. Experimental surfaces may change in any minor release — pin a version if you depend on them. Anything not enumerated on this page is internal and fair game between minors.
+</div>
 
-The v1.0 surface is intentionally **small** so the maintenance
-burden of "you can't break this" stays sustainable. Functionality
-outside this list is fair game to change between minor releases
-without a deprecation cycle.
+This page enumerates every public API — what's stable, what's experimental, what's internal.
+
+The v1.0 surface is intentionally **small** so the maintenance burden of "you can't break this" stays sustainable. Functionality outside this list is fair game to change between minor releases without a deprecation cycle.
 
 ## What stable means
 

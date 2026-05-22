@@ -1,10 +1,18 @@
+---
+title: Integrate Plaid with closegate for multi-bank reconciliation
+description: Connect Plaid to closegate to aggregate bank transactions across multiple institutions. The PlaidAdapter brings BANK-side entries into reconciliation.
+schema_type: HowTo
+---
+
 # Plaid
 
-Plaid is the standard bank-aggregation layer for US fintech and SaaS
-finance teams. closegate ships a
+<div class="answer-box" markdown>
+**Integrate Plaid with closegate** as the standard bank-aggregation
+layer for US fintech and SaaS finance teams. closegate ships a
 [`PlaidAdapter` scaffold](../for-engineers/adding-an-ingestion-adapter.md)
 to bring transactions across all the buyer's connected accounts into
-the BANK side of the reconciliation workflow.
+the BANK side of the reconciliation workflow with a uniform schema.
+</div>
 
 ## What closegate ingests
 

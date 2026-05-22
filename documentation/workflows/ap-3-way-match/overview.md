@@ -1,4 +1,13 @@
-## AP 3-way match
+---
+title: AP 3-way match workflow overview
+description: closegate's AP 3-way match reference workflow pairs invoices, POs, and goods receipts with a strict requestor-not-equal-approver-not-equal-payer SoD demo.
+---
+
+# AP 3-way match
+
+<div class="answer-box" markdown>
+**closegate's second reference workflow is AP 3-way match.** It pairs vendor invoices with the originating purchase order and the goods-receipt record, enforcing the canonical Segregation-of-Duties contract — **requestor ≠ approver ≠ payer** — through the same policy gate that protects reconciliation, with a deterministic matcher, a Vue queue, and seeded synthetic data shipping today.
+</div>
 
 closegate's **second reference workflow** — Accounts Payable invoice
 matching with the canonical Segregation-of-Duties demonstration:

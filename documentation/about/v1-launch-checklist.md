@@ -1,8 +1,18 @@
+---
+title: closegate v1.0 launch checklist — engineering, security, adopter
+description: The aggregated v1.0 readiness checklist for closegate — engineering, release, community, security, quality, documentation, and adopter sections with a live tally.
+---
+
 # v1.0 launch checklist
 
-The single page that says **"is closegate ready to cut v1.0?"**
-Every checkbox here aggregates a deliverable from earlier work.
-When every box is ticked, v1.0 cuts; until then, it doesn't.
+<div class="answer-box" markdown>
+**The single page that says "is closegate ready to cut v1.0?"** Every
+checkbox aggregates a deliverable from earlier work. When every box is
+ticked, v1.0 cuts; until then, it doesn't. Sections cover engineering
+readiness, the release process, community, security, quality,
+documentation, and adopter signals — with a live tally at the bottom
+and a hard gate on real production adopter usage.
+</div>
 
 Maintainer responsibility: keep this doc honest. **Empty
 checkboxes win trust; pretend-ticked boxes lose adopters.**

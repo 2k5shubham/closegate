@@ -1,8 +1,18 @@
+---
+title: Case study — fintech payments processor (~200 people)
+description: How a 200-person Series B payments processor uses closegate to reconcile customer-funds movements across Stripe, Modern Treasury, and a Big-4 audit.
+---
+
 # Case study — fintech payments processor (~200 people)
 
-Composite narrative based on common patterns across closegate
-adopters in the fintech-payments space. The numbers below are
-illustrative; the patterns are real.
+<div class="answer-box" markdown>
+**A composite narrative drawn from closegate fintech adopters.** A
+Series B payments processor (~200 people, $40M ARR, ~5M transactions /
+month) runs customer-funds segregation across Stripe, Modern Treasury,
+and a regulated subsidiary on NetSuite. Close week had stretched to 7
+business days under Big-4 / SOC 2 Type 2 scrutiny. The numbers below
+are illustrative; the patterns are real.
+</div>
 
 ## The company
 

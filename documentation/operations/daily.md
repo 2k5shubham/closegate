@@ -1,8 +1,18 @@
+---
+title: closegate daily operations runbook — automated checks and triage
+description: The closegate daily ops cadence for non-close weeks. Automated sweepers, exception triage, and the morning checks that keep the system quiet between closes.
+schema_type: HowTo
+---
+
 # Operations — daily
 
-The cadence that keeps closegate quiet during the non-close weeks.
-Most days no human attention is required; this runbook tells you
-what gets checked and by whom.
+<div class="answer-box" markdown>
+**Run closegate day-to-day** with the cadence that keeps the system
+quiet during the non-close weeks. Most days no human attention is
+required; cron-driven sweepers drain the outbox, escalate aged
+exceptions, and recover orphaned matches. This runbook tells you what
+gets checked, who owns each check, and what triggers a page.
+</div>
 
 ## Automated checks (no human)
 
@@ -53,7 +63,7 @@ If everything is empty, you're done.
 The decision tree:
 
 - **Audit verify failed** → STOP. Incident playbook
-  [`audit verify failed`](incident-playbook.md#audit-verify-failed).
+  [SEV-1: tamper-evidence failure](incident-playbook.md#sev-1-tamper-evidence-failure).
 - **Eval pass-rate dropped > 2 pp** → STOP processing new closes; do
   not auto-confirm anything. Investigate the input data (most common
   cause is schema drift in an upstream source).

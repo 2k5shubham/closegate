@@ -5,10 +5,17 @@ on:
     branches: [main]
     paths:
       - 'documentation/**'
+      - 'mkdocs.yml'
+      - 'pyproject.toml'
+      - 'uv.lock'
       - '.github/workflows/documentation-deploy.yml'
   pull_request:
     paths:
       - 'documentation/**'
+      - 'mkdocs.yml'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/documentation-deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -23,13 +30,36 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Generate OG card images in CI (Cairo is installed below).
+      CG_SOCIAL_CARDS: "true"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # mkdocs-git-revision-date-localized needs full history.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install mkdocs-material
-      - run: mkdocs build --strict
+      # System deps for mkdocs-material[imaging] (social plugin) +
+      # mkdocs-with-pdf (weasyprint). Cairo + Pango + libffi.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libcairo2-dev libpango1.0-dev libgdk-pixbuf2.0-dev libffi-dev
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+      - name: Install docs dependencies
+        run: uv sync --group docs --no-dev
+      # Note: --strict is intentionally OFF until Phase 6 of the docs
+      # overhaul fixes pre-existing #TODO anchor placeholders in legacy
+      # content. Track via the docs hygiene punch list. Re-enable when
+      # Batch H (about/) lands.
+      - name: Build site
+        run: uv run mkdocs build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

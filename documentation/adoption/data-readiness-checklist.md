@@ -1,4 +1,14 @@
+---
+title: closegate data readiness checklist
+description: A 12-item yes/no closegate data readiness checklist that scores your source data, policy, and team setup before a pilot — with a readiness band and next step.
+schema_type: HowTo
+---
+
 # Data readiness checklist
+
+<div class="answer-box" markdown>
+**This is a yes/no scoring sheet** to answer one question: **is your data in shape for a closegate pilot?** Tick each of the 12 prerequisites you can answer **yes** to today — source data (5), policy and controls (4), and team setup (3). The output is a readiness band plus a concrete next step. If you find yourself fudging an answer, count it as **no** — the cost of starting with missing data is worse than fixing it first.
+</div>
 
 A yes/no scoring sheet to answer one question: **is your data in shape
 for a closegate pilot?** Score yourself honestly. The output is a

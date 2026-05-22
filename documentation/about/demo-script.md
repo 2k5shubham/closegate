@@ -1,4 +1,18 @@
+---
+title: closegate 3-minute demo script — Loom + conference walkthrough
+description: Word-for-word script for a 3-minute closegate demo video — reconciliation, AP three-way match, payment-run SoD, and the policy-gate refusal moment.
+---
+
 # 3-minute demo script
+
+<div class="answer-box" markdown>
+**A word-for-word script for a 3-minute closegate demo video.** Built
+for Loom or any screen-recording tool, the script walks the workspace,
+the awaiting-review queue, the verbatim policy-clause refusal, AP
+three-way match, and the payment-run SoD chain — all in under three
+minutes. Use it as the maintainer-facing template; any community member
+can record their own version against their own deployment.
+</div>
 
 Word-for-word script for a 3-minute Loom (or any screen-recording
 tool) introducing closegate. Cut twice already to stay under 3

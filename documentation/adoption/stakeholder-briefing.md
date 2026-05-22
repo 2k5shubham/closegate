@@ -1,4 +1,13 @@
+---
+title: closegate stakeholder briefing template
+description: A 30-minute briefing template for the CFO, CIO, audit committee chair, and CISO before kicking off a closegate pilot — slide-by-slide speaker notes and framing.
+---
+
 # Stakeholder briefing
+
+<div class="answer-box" markdown>
+**This is a template for the 30-minute briefing** you give to your CFO, CIO, audit committee chair, and CISO before kicking off a closegate pilot. Treat the bulleted sections as speaker notes and use the headings as slides if you are presenting in a deck format. The briefing frames closegate as an open-source policy gate plus audit log — not SaaS, not a vendor, not a replacement ERP — and lands the 90-day go/no-go decision up front.
+</div>
 
 A template for the 30-minute briefing you give to your CFO, CIO,
 audit committee chair, and CISO before kicking off a closegate pilot.

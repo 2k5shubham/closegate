@@ -1,9 +1,19 @@
-## SOC 2 readiness mapping
+---
+title: closegate SOC 2 readiness mapping — TSC gap analysis + 12-month path
+description: SOC 2 Type 2 readiness gap analysis for closegate adopters — TSC mapping, 12-month observation path, evidence packages, cost expectations, and out-of-scope items.
+---
 
-What an adopter needs in place — beyond just deploying closegate — to
-get through SOC 2 Type 2 attestation. closegate the *library* cannot be
-attested; your *deployment* of closegate is what gets attested. This
-page is the gap analysis.
+# SOC 2 readiness mapping
+
+<div class="answer-box" markdown>
+**What an adopter needs in place — beyond deploying closegate — to get
+through SOC 2 Type 2 attestation.** The closegate *library* cannot be
+attested; the *deployment* of closegate is what gets attested. This
+page is the gap analysis: which Trust Services Criteria closegate
+covers out of the box, what organizational controls only your team can
+enforce, and the typical 12-month path from Type 1 readiness to Type 2
+attestation.
+</div>
 
 This is **not** legal or audit advice. It's an opinionated ops checklist
 based on what's worked for adopters of similar OSS infrastructure

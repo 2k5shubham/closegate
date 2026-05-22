@@ -1,9 +1,18 @@
+---
+title: A day in the life — German GmbH controller
+description: Composite day-in-the-life narrative of a German GmbH controller using closegate during close week — HGB / IFRS-for-SMEs, EUR base, TARGET2 calendar.
+---
+
 # A day in the life — German GmbH controller
 
-Composite narrative. Anke is the financial controller at a
+<div class="answer-box" markdown>
+**Composite narrative.** Anke is the financial controller at a
 Munich-based B2B SaaS GmbH (~80 people, €9M ARR, HGB +
 IFRS-for-SMEs convergence). It's the second business day of close
-week.
+week. This walk-through follows her through closegate from morning
+Slack triage through anomaly review, HITL approvals, and the
+end-of-day handoff to her CFO in Tokyo.
+</div>
 
 ## 07:55 — Frühstück & Slack
 

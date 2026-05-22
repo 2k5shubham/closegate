@@ -1,4 +1,13 @@
+---
+title: State machines — the seven lifecycles in closegate
+description: How closegate models every lifecycle (match, approval, workflow run, agent session, ingestion, exception, period close) as a declarative finite state machine an auditor can read in 30 seconds.
+---
+
 # State machines
+
+<div class="answer-box" markdown>
+**closegate models every lifecycle as a declarative finite state machine** — there are seven of them, all shipped today: Match, Approval envelope, Workflow run, Agent session, Ingestion job, Exception, and Period close. The same declaration drives the runtime, so there is no hidden state code elsewhere. This is how closegate answers "what happens when two people click Approve at the same time?" or "what if Slack is down mid-decision?" — every transition is explicit, audited, and diagrammable.
+</div>
 
 > "What happens when two people click Approve at the same time?"
 > "What happens if Slack is down when the agent is mid-decision?"

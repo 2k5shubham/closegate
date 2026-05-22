@@ -1,0 +1,113 @@
+/*
+ * closegate — site CSS additions.
+ *
+ * Brand variables track web/src/ (FSM tile colors) so the docs site
+ * and the Vue UI converge visually. Re-skinning is a one-variable swap.
+ */
+
+:root {
+  --cg-blue: #37474F;
+  --cg-amber: #FFC107;
+  --cg-rose: #E11D48;
+  --cg-emerald: #10B981;
+  --cg-slate-50: #F8FAFC;
+  --cg-slate-100: #F1F5F9;
+  --cg-slate-200: #E2E8F0;
+  --cg-slate-500: #64748B;
+  --cg-slate-700: #334155;
+  --cg-slate-900: #0F172A;
+}
+
+/* Answer-box: the 40-80 word direct-answer paragraph at the top of every
+ * page. Light background + thick left border. LLM chunkers treat this
+ * as the canonical answer block for the page's H1. */
+.md-typeset .answer-box,
+.md-typeset .answer {
+  background: var(--cg-slate-50);
+  border-left: 4px solid var(--cg-amber);
+  padding: 1rem 1.25rem;
+  margin: 1rem 0 1.5rem;
+  border-radius: 0 4px 4px 0;
+}
+.md-typeset .answer-box > p:first-child,
+.md-typeset .answer > p:first-child { margin-top: 0; }
+.md-typeset .answer-box > p:last-child,
+.md-typeset .answer > p:last-child { margin-bottom: 0; }
+
+[data-md-color-scheme="slate"] .md-typeset .answer-box,
+[data-md-color-scheme="slate"] .md-typeset .answer {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Persona-card grid on the homepage. Three cards, each accent-colored. */
+.cg-personas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.cg-persona-card {
+  border: 1px solid var(--cg-slate-200);
+  border-top: 4px solid var(--cg-blue);
+  border-radius: 6px;
+  padding: 1.25rem;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.cg-persona-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  text-decoration: none;
+}
+.cg-persona-card h3 { margin-top: 0; }
+.cg-persona-card.finance { border-top-color: var(--cg-emerald); }
+.cg-persona-card.ai      { border-top-color: var(--cg-amber); }
+.cg-persona-card.cto     { border-top-color: var(--cg-rose); }
+.cg-persona-card.auditor { border-top-color: var(--cg-blue); }
+
+[data-md-color-scheme="slate"] .cg-persona-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Hero block on home + persona landings. */
+.cg-hero {
+  background: linear-gradient(180deg, var(--cg-slate-50), transparent);
+  padding: 2rem 1.5rem;
+  margin: -0.5rem -1rem 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+}
+.cg-hero img { max-width: 720px; width: 100%; height: auto; }
+.cg-hero h1 { margin-top: 0; }
+
+[data-md-color-scheme="slate"] .cg-hero {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent);
+}
+
+/* Video placeholder block — renders the comment so the spec is visible
+ * to anyone browsing the source markdown. */
+.cg-video-placeholder {
+  background: var(--cg-slate-100);
+  border: 1px dashed var(--cg-slate-500);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  border-radius: 6px;
+  color: var(--cg-slate-700);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+[data-md-color-scheme="slate"] .cg-video-placeholder {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cg-slate-200);
+}
+
+/* Badge row in the README + homepage. */
+.cg-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.cg-badges img { height: 20px; }

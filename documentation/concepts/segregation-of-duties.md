@@ -1,8 +1,13 @@
+---
+title: Segregation of duties (SoD) in closegate
+description: How closegate enforces segregation of duties at the architecture level — the actor that proposed a match cannot also confirm it, with identity bound to the HTTP transport.
+---
+
 # Segregation of duties
 
-SoD is the defining check in closegate. Everything else in the policy gate
-exists to support it. This page is the deep dive on what it does, why it
-matters, and how to extend it for your team's structure.
+<div class="answer-box" markdown>
+**SoD is the defining check in closegate** — the actor that proposed a match cannot also confirm it. Everything else in the policy gate exists to support this single rule. It is enforced at the architecture level: identity is bound to the HTTP transport, not to a tool parameter, so the LLM cannot impersonate a human reviewer. This page is the deep dive on what it does, why it matters, and how to extend it for your team's structure.
+</div>
 
 ## The rule, in one sentence
 

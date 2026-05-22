@@ -1,9 +1,18 @@
+---
+title: Bring-your-own adapter — wrap any finance source for closegate
+description: Build a custom closegate ingestion adapter when no off-the-shelf integration exists. Wrap any Python yielder into the standard adapter lifecycle.
+schema_type: HowTo
+---
+
 # Bring-your-own adapter
 
-The escape hatch for when your finance source has no off-the-shelf
-adapter. Wrap any Python function that yields entries, plug it into
-the standard adapter lifecycle, and the rest of closegate (gate, FSMs,
-audit, eval harness) treats it identically to a shipped adapter.
+<div class="answer-box" markdown>
+**Build a custom closegate adapter** when your finance source has no
+off-the-shelf integration. Wrap any Python function that yields entries,
+plug it into the standard adapter lifecycle, and the rest of closegate
+(gate, FSMs, audit, eval harness) treats it identically to a shipped
+adapter — same provenance, same Decimal safety, same audit trail.
+</div>
 
 ## When to use this
 

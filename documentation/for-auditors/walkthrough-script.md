@@ -1,13 +1,18 @@
+---
+title: closegate auditor walkthrough script — 60-minute live demo
+description: Reusable 60-minute script for the live audit walkthrough of a closegate-mediated close — framing, demo, controls, anomaly handling, and common auditor Q&A.
+---
+
 # Walkthrough script — 60 minutes with an auditor
 
-A reusable script for the live audit walkthrough. The pilot lead +
-controller demo closegate to the engagement team; the auditor steers
-based on their scope.
-
-This is **not** a deep-dive. The deep-dive is the
-[control mapping (detailed)](control-mapping-detailed.md) doc, read
-separately. The walkthrough is the **live system in motion** so the
-auditor can see for themselves.
+<div class="answer-box" markdown>
+**This is a reusable 60-minute script for the live audit walkthrough of a closegate-
+mediated close.** The pilot lead and controller demo closegate to the engagement team;
+the auditor steers based on their scope. It's **not** a deep-dive — that's the
+[control mapping (detailed)](control-mapping-detailed.md) doc, read separately. The
+walkthrough is the **live system in motion** — close demo, controls walkthrough,
+anomaly handling, and the auditor's questions — so the auditor can see for themselves.
+</div>
 
 ## Before the call
 
