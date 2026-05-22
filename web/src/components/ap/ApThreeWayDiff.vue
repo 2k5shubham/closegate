@@ -107,7 +107,7 @@ function outcomeBanner(o: MatchOutcome): { label: string; class: string; explana
     </div>
 
     <!-- Three-pane header -->
-    <div class="grid grid-cols-3 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <!-- Invoice -->
       <div class="rounded-lg border border-slate-200 bg-white">
         <div class="px-3 py-2 border-b border-slate-200 bg-slate-50">
@@ -204,8 +204,8 @@ function outcomeBanner(o: MatchOutcome): { label: string; class: string; explana
     </div>
 
     <!-- Per-line table -->
-    <div v-if="po" class="rounded-lg border border-slate-200 bg-white overflow-hidden">
-      <table class="w-full text-xs">
+    <div v-if="po" class="rounded-lg border border-slate-200 bg-white overflow-x-auto">
+      <table class="w-full min-w-[560px] text-xs">
         <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide">
           <tr>
             <th class="text-left px-3 py-2">Line</th>

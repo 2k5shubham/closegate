@@ -1,0 +1,92 @@
+[
+  {
+    "code": "US-1000",
+    "name": "US Operating Cash",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1500-jp-sub",
+    "name": "IC Receivable from JP",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "1500-in-sub",
+    "name": "IC Receivable from IN",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "1500-au-sub",
+    "name": "IC Receivable from AU",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "1500-sg-sub",
+    "name": "IC Receivable from SG",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "US-4000",
+    "name": "US Revenue",
+    "currency": "USD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "JP-1000",
+    "name": "JP Operating Cash",
+    "currency": "JPY",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2500-us-parent",
+    "name": "IC Payable to US",
+    "currency": "USD",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "JP-4000",
+    "name": "JP Revenue",
+    "currency": "JPY",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "IN-1000",
+    "name": "IN Operating Cash",
+    "currency": "INR",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "IN-4000",
+    "name": "IN Revenue",
+    "currency": "INR",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "AU-1000",
+    "name": "AU Operating Cash",
+    "currency": "AUD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "AU-4000",
+    "name": "AU Revenue",
+    "currency": "AUD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "SG-1000",
+    "name": "SG Operating Cash",
+    "currency": "SGD",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "SG-4000",
+    "name": "SG Revenue",
+    "currency": "SGD",
+    "sensitivity": "normal"
+  }
+]

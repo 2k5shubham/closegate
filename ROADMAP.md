@@ -40,7 +40,7 @@ A formal deprecation policy + LTS branch promise lands at v1.0.
 | M0.6 | Purge `/specs/` interview-takehome PDF + .gitignore protections | **Done** |
 | M0.7 | Skill rewrite: remove kraken-specific framing | **Done** |
 | M0.8 | Eval fixture regeneration with statistical parity to baseline | **Done** — `eval/baseline_manifest.json` + `eval/regenerate.py` + `bench --regenerate` drift detector |
-| M0.9 | Clean-slate git re-init (single fresh "Initial commit"); new GitHub repo | **Designed** — pauses for user confirmation before destructive action |
+| M0.9 | Clean-slate git re-init (single fresh "Initial commit"); new GitHub repo | **Done** — fresh `Initial commit — closegate v0.1.0` (44bc735) on `main`, force-pushed to `neul-labs/closegate` after explicit user confirmation |
 
 ## M1 — Headline package + engineering docs
 
@@ -139,6 +139,15 @@ The architecture is jurisdiction-extensible from day one (per-entity calendar,
 currency-aware Money, calendar adapters). M5b adds the **content + locale +
 policy library** layer.
 
+| Item | Status |
+|---|---|
+| Documentation i18n (en-GB, de-DE, fr-FR, ja-JP) | **Possible** |
+| Jurisdiction policy libraries: UK (HMRC, FRS 102/IFRS, BACS), EU (VAT OSS, IFRS, TARGET2, GDPR Article 22), APAC (J-GAAP, IFRS for India/Singapore, JPY/INR precision, BoJ/RBI calendars) | **Possible** |
+| Currency display localization tests across all locales | **Possible** |
+| Calendar adapters: BACS (UK), TSE (JP), NSE/BSE (India) | **Done** — adapters shipped under `closegate_policy.calendar`; tests pin headline holiday closures in `tests/test_calendar_{bacs,tse,nse}.py` |
+| Localized "controller day in the life" narratives | **Possible** |
+| Multi-jurisdiction reference workflow ("global SaaS with US parent + UK and DE subs") | **Possible** |
+
 ## M6 — Drop-in deployment + enterprise SSO
 
 Make closegate trivially deployable behind any modern IdP so finance teams
@@ -157,14 +166,89 @@ reverse-proxy for legacy enterprise / regulated environments.
 | M6.7 | Per-IdP wiring guides: Entra ID, Okta, Google Workspace, Cloudflare Access, SAML via oauth2-proxy | **Done** — 5 pages under `documentation/integrations/sso-*.md` |
 | M6.8 | `docker-compose.proxy.yml` overlay for oauth2-proxy + SAML translator pattern | **Done** |
 
-| Item | Status |
-|---|---|
-| Documentation i18n (en-GB, de-DE, fr-FR, ja-JP) | **Possible** |
-| Jurisdiction policy libraries: UK (HMRC, FRS 102/IFRS, BACS), EU (VAT OSS, IFRS, TARGET2, GDPR Article 22), APAC (J-GAAP, IFRS for India/Singapore, JPY/INR precision, BoJ/RBI calendars) | **Possible** |
-| Currency display localization tests across all locales | **Possible** |
-| Calendar adapters: BACS (UK), TSE (JP), NSE/BSE (India) | **Done** — adapters shipped under `closegate_policy.calendar`; tests pin headline holiday closures in `tests/test_calendar_{bacs,tse,nse}.py` |
-| Localized "controller day in the life" narratives | **Possible** |
-| Multi-jurisdiction reference workflow ("global SaaS with US parent + UK and DE subs") | **Possible** |
+---
+
+## M7 — Outstanding tail: SOC 2 Type 2, jurisdictions, extensibility, ROI
+
+The "honest outstanding tail" — close the gap between markdown promises and
+shipped code. SOC 2 readiness becomes operational (Type 2 monitoring),
+jurisdiction prose becomes executable YAML + new APAC packs, the
+multi-jurisdiction workflow becomes fully runnable, FX + IC matching ship
+as extensible Protocol+registry adapters, and case studies cite live
+`impact-calc` numbers via a workspace ROI widget.
+
+### Workstream A — code-doable cleanup
+
+| Sub | Item | Status |
+|---|---|---|
+| A.1 | Flip M0.9 (git history re-init) to Done | **Done** |
+| A.2 | `CLOSEGATE_HEADER_TRUST_HEADER` + `_PREFIX` env override on `HeaderTrustBackend` (Cloudflare Access / oauth2-proxy formats) + 14 tests | **Done** — `tests/test_header_trust_backend.py` |
+| A.3 | Recovery sweeper startup integration (`deploy/entrypoint.sh` + Makefile + `closegate-engine sweep-stale-locks` alias) | **Done** |
+| A.4 | Outbox dead-letter worker — `DEAD_LETTER` state + `OUTBOX_DEAD_LETTER` audit event + `closegate-engine outbox status\|drain` CLIs | **Done** |
+| A.5 | Mobile-responsive sweep — workspace + AP pages | **Done** |
+| A.6 | `make case-study` + `make demo-holdco` Makefile targets | **Done** — impl in F.5 / E.2 |
+| A.7 | Per-entity policy override enforcement — `entities[*].overrides.materiality_threshold_usd` routed through the gate's materiality + rationale checks; 7 new tests | **Done** — `packages/closegate_policy/tests/test_gate_per_entity.py` |
+
+### Workstream B — SOC 2 complete
+
+| Sub | Item | Status |
+|---|---|---|
+| B.1 | Tighten COMPLIANCE.md citations to `file.py:line` precision | **Done** |
+| B.2 | `closegate-engine audit-evidence-export` CLI — 7-file PBC bundle (audit sample, actors, dead letters, policy versions, eval runs, sweeper runs, README) | **Done** — `packages/closegate_engine/.../soc2.py` + 5 tests |
+| B.3 | `closegate-engine soc2-monitor` CLI + `.github/workflows/soc2-monitor-nightly.yml` + `docs/SOC2_OPERATING_PROCEDURES.md` | **Done** — 3 more tests |
+| B.4 | Self-attested readiness report template | **Done** — `documentation/about/soc2-self-attestation.md` |
+| B.5 | Type 2 evidence package doc | **Done** — `documentation/for-auditors/type-2-evidence-package.md` |
+
+### Workstream C — jurisdiction policy libraries
+
+| Sub | Item | Status |
+|---|---|---|
+| C.1 | 11 executable `starter-policies/yaml/*.yaml` files (US + UK + EU + JP + IN + AU + CA + holdco + SOX + fintech + saas) | **Done** |
+| C.2 | `Calendar.AU_ASX` + `Calendar.CA_TSX` + `CIVIL_AU` + `CIVIL_CA` + tests | **Done** |
+| C.3 | `seeds/jp-multi/` (JP-parent + IN-sub) + `seeds/apac-holdco/` (5-entity APAC) | **Done** |
+| C.4 | Prose starter docs refreshed with "Run this policy" callouts | **Done** |
+
+### Workstream D — extensible adapters: FX + IC matcher
+
+| Sub | Item | Status |
+|---|---|---|
+| D.1 | `FxRateAdapter` Protocol + registry | **Done** — `packages/closegate_policy/src/closegate_policy/fx.py` |
+| D.2 | `FixedRateAdapter` + `EcbDailyRatesAdapter` + `OpenExchangeRatesAdapter` (scaffold) | **Done** — 23 tests in `tests/test_fx_adapter.py` |
+| D.3 | `IntercompanyMatcher` Protocol + registry | **Done** |
+| D.4 | `NoOpMatcher` + `AccountCodePairMatcher` (1500-X ↔ 2500-X) + `JsonRulesMatcher` | **Done** — 17 tests in `tests/test_intercompany_matcher.py` |
+| D.5 | `MatchType.INTERCOMPANY` + pipeline integration | **Done** |
+| D.6 | Adapter + integration tests | **Done** |
+| D.7 | `documentation/concepts/fx-rates.md` + `concepts/intercompany-matching.md` + reference pages | **Done** |
+
+### Workstream E — multi-jurisdiction reference workflow
+
+| Sub | Item | Status |
+|---|---|---|
+| E.1 | `closegate-engine demo multi-jurisdiction` CLI | **Done** |
+| E.2 | `make demo-holdco` wraps + opens workspace at 5-entity pack | **Done** |
+| E.3 | End-to-end test (`tests/test_multi_jurisdiction_workflow.py`) — 7 integration tests | **Done** |
+| E.4 | Walkthrough doc + multi-tz concept doc refreshed | **Done** |
+
+### Workstream F — case studies + ROI widget
+
+| Sub | Item | Status |
+|---|---|---|
+| F.1 | `closegate-engine impact-calc` CLI + `packages/closegate_engine/.../impact.py` | **Done** |
+| F.2 | 3 polished case studies (saas / fintech / apac-holdco) opening with "Reproduce these numbers" sections | **Done** |
+| F.3 | `RoiWidget.vue` in Advanced tab + `/impact-calc` agent endpoint + types + api client | **Done** |
+| F.4 | `documentation/for-cfos/roi-calculator.md` refreshed with live-widget callout | **Done** |
+| F.5 | `make case-study` target wired to `impact-calc --out` | **Done** |
+
+### M7 acceptance
+
+- `make test` exits 0 — **986 passed, 2 skipped** (was 876+; +110 new across workstreams)
+- `make demo` works unchanged
+- `mkdocs build` succeeds (286 pages)
+- `closegate-engine impact-calc --seed-pack apac-holdco` produces deterministic ROI in <5s
+- `closegate-engine audit-evidence-export --since 2025-01-01 --until 2027-01-01 --out evidence.zip` produces a 7-file bundle
+- `closegate-engine soc2-monitor` runs deterministic eval dimensions + writes a monitoring artifact
+- 11 starter YAML policies validate via `closegate-engine policy validate`
+- `CLOSEGATE_FX_ADAPTER=ecb_daily` switches FX source at runtime; `CLOSEGATE_IC_MATCHER=account_code_pair` surfaces IC pairs as a first reconciliation pass
 
 ---
 

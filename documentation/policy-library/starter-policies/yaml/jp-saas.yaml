@@ -1,0 +1,93 @@
+# closegate starter policy: Japanese B2B SaaS (KK or GK, JPY)
+#
+# Who this suits:
+#   Japan-incorporated single-entity B2B SaaS (kabushiki kaisha / KK
+#   or godo kaisha / GK). JPY base currency (zero-decimal), JP_BOJ
+#   civil calendar for cash settlement, JP_TSE exchange calendar for
+#   trading-related work, J-GAAP reporting (with JMIS or IFRS as
+#   alternatives), consumption-tax (shohi-zei) control-account
+#   sensitivity for NTA exposure.
+#
+# When to fork:
+#   - Adjusting materiality (default JPY 1,000,000 ~ $6,700 USD).
+#   - Switching reporting framework (J-GAAP / JMIS / IFRS).
+#   - Adding fiscal-year-end override (Japan conventionally uses
+#     April - March, not January - December).
+#   - Adding Golden Week / year-end cluster handling (the BOJ
+#     calendar already excludes them from aged-exception counting).
+#
+# Zero-decimal currency note:
+#   JPY is a zero-decimal currency. All amounts must be whole yen --
+#   never write fractional values (no "1000000.00", no "1000000.50").
+#   closegate's per-currency precision honors this automatically; the
+#   materiality_threshold_usd field below is the USD-converted value
+#   used by the policy gate for cross-jurisdiction comparison.
+
+version: "1.0"
+
+description: |
+  Japan SaaS Inc. (Nihon SaaS Kabushiki Kaisha) close-week
+  reconciliation policy. Reviewed by Finance + External Audit
+  (Big-4 Japan) on 2026-05-17. Materiality threshold calibrated to
+  ~1% of expected annual revenue; re-reviewed each fiscal year
+  (typically Apr-Mar in Japan). Reporting framework: J-GAAP
+  (alternatives: JMIS for the J-GAAP / IFRS bridge, full IFRS for
+  listed entities that voluntarily adopted IFRS).
+
+  Currency: JPY (zero-decimal). Materiality of JPY 1,000,000 is the
+  Japanese audit-practice starting point for early-stage KKs; it
+  scales to roughly $6,700 USD at 2026 rates, encoded below for the
+  policy-gate cross-jurisdiction comparison.
+
+  Consumption tax (shohi-zei) at 10% standard / 8% reduced is filed
+  quarterly for most KKs (monthly above the turnover threshold).
+  The control accounts (2204 input, 2205 output) are forced_human
+  because NTA penalties apply per-transaction (10% of underpaid tax
+  + delay surcharge), and miscoded zero-rated exports posted as
+  standard-rated domestic supply can compound silently.
+
+  Audit-ready text refers to the National Tax Agency (Kokuzeicho /
+  NTA) and the Financial Services Agency (Kinyu-cho / FSA). Statutory
+  retention is 10 years under Companies Act art. 432 + Corporation
+  Tax Act art. 126.
+
+materiality_threshold_usd: "6700"
+
+account_sensitivity:
+  "1010": null            # Operating cash (Japanese bank)
+  "1110": null            # Customer AR
+  "1240": pii             # Customer escrow / personal-info-act relevant
+  "2204": tax_sensitive   # Input consumption tax (shohi-zei)
+  "2205": tax_sensitive   # Output consumption tax (shohi-zei)
+  "2300": tax_sensitive   # Corporation tax payable
+  "2400": payroll         # Payroll clearing
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above JPY 1,000,000 (USD 6,700 equivalent), regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the Input Consumption Tax account (2204) always require human review due to NTA exposure."
+  - "Matches involving the Output Consumption Tax account (2205) always require human review due to NTA exposure."
+  - "All exceptions older than 5 BoJ business days must be flagged for escalation. Golden Week (May 3-5) and year-end (Dec 31 - Jan 3) breaks DO NOT count toward the 5-day clock."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "2204"
+  - "2205"
+
+entities:
+  - entity_id: jp-parent
+    timezone: "Asia/Tokyo"
+    cutoff_time: "23:59"
+    calendar: "JP_TSE"
+    base_currency: "JPY"
+    overrides:
+      materiality_threshold_usd: "6700"   # JPY 1,000,000 converted at ~150 JPY/USD
+
+fx_rates:
+  "JPY:USD": "0.0067"
+  "USD:JPY": "150.00"
+  "EUR:JPY": "165.00"
+  "GBP:JPY": "192.00"

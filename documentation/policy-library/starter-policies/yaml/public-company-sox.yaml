@@ -1,0 +1,91 @@
+# closegate starter policy: public-company SOX-heavy (US)
+#
+# Who this suits:
+#   US-listed public company under SOX 404 with Big-4 / PCAOB external
+#   audit. Materiality computed annually as a fraction of pre-tax
+#   income, quarterly disclosure-committee review of material changes,
+#   documented ICFR including AI controls. Deliberately conservative:
+#   tighter materiality, broader sensitivity tagging, mandatory dual
+#   approval, mandatory audit-committee pre-approval on every change
+#   to this file.
+#
+# When to fork:
+#   - Annual materiality re-calibration per audit-committee guidance
+#     (default $5K is a tighter floor; pre-IPO scale typically reads
+#     the actual number off forecast pre-tax income x 5%).
+#   - Adding accounts identified as material under SAB 99.
+#   - Extending to multi-entity (layer this rule set on top of
+#     multi-entity-holdco.yaml).
+#   - WARNING: every change to this file requires audit-committee
+#     pre-approval per the disclosure committee charter sec 4.1.
+
+version: "1.0"
+
+description: |
+  [COMPANY] reconciliation policy. Public-company SOX-404 compliant.
+  Materiality calibrated annually per FASB / SEC guidance against
+  pre-tax income; the $5K threshold below is a tighter pilot-mode
+  floor than the audit-committee-set production number. Every change
+  to this file requires audit-committee pre-approval per the
+  disclosure committee charter sec 4.1.
+
+  Above-materiality matches require both distinct-human approval AND
+  non-empty rationale per PCAOB guidance on AI-augmented audit
+  evidence (audit committee charter sec 3.2). The
+  sox_404_dual_review_required_above_materiality constraint encodes
+  this server-side. Aged exceptions escalate at 3 business days (not
+  5) per the audit committee.
+
+  Reviewed: 2026-05-15 by Finance + External Audit + Audit Committee.
+
+materiality_threshold_usd: "5000"
+
+account_sensitivity:
+  "1010": null            # Cash - primary operating; material
+  "1100": null            # Accounts Receivable - revenue-recognition material
+  "1110": null            # Customer AR detail
+  "1240": pii             # Customer escrow / restricted accounts
+  "1500": null            # Intercompany - consolidation material
+  "2000": null            # Accounts Payable - operating-expense material
+  "2300": tax_sensitive   # Deferred Revenue + tax payable - ASC 606 + SAB 99
+  "2400": payroll         # Payroll liability
+  "2500": null            # Intercompany Payable
+  "3000": null            # Common Stock - SEC-disclosure-relevant
+  "4000": null            # Revenue - primary financial-statement metric
+
+constraint_hard_rules:
+  - "sox_404_dual_review_required_above_materiality"
+  - "Auto-confirm is NEVER permitted for matches above $5,000, regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it. SOX 404 ICFR control SoD-001."
+  - "Matches involving the Cash account (1010) always require human review per SAB 99 (material to financial position)."
+  - "Matches involving the Accounts Receivable account (1100) always require human review per SAB 99 (revenue-recognition material)."
+  - "Matches involving the Intercompany account (1500) always require human review per SAB 99 (consolidation material)."
+  - "Matches involving the Accounts Payable account (2000) always require human review per SAB 99 (operating-expense material)."
+  - "Matches involving the Revenue account (4000) always require human review per SAB 99 (primary financial-statement metric)."
+  - "Reopening a closed period requires two distinct human approvers (group controller + audit lead) per the disclosure committee charter."
+  - "Every policy.yaml change requires audit-committee pre-approval per the disclosure committee charter sec 4.1."
+  - "All exceptions older than 3 business days must be flagged for escalation to the finance controller. Material exceptions older than 5 business days must be reported to the disclosure committee."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "1010"
+  - "1100"
+  - "1500"
+  - "2000"
+  - "4000"
+
+entities:
+  - entity_id: parent
+    timezone: "America/New_York"
+    cutoff_time: "23:59"
+    calendar: "US_FEDERAL"
+    base_currency: "USD"
+    overrides:
+      materiality_threshold_usd: "5000"
+
+fx_rates:
+  "EUR:USD": "1.10"
+  "GBP:USD": "1.28"

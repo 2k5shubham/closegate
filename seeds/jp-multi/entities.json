@@ -1,0 +1,18 @@
+[
+  {
+    "entity_id": "jp-parent",
+    "name": "Sakura Holdings KK (JP Parent)",
+    "timezone": "Asia/Tokyo",
+    "cutoff_time": "15:00",
+    "calendar": "JP_TSE",
+    "base_currency": "JPY"
+  },
+  {
+    "entity_id": "in-sub",
+    "name": "Sakura India Pvt Ltd",
+    "timezone": "Asia/Kolkata",
+    "cutoff_time": "18:30",
+    "calendar": "IN_NSE",
+    "base_currency": "INR"
+  }
+]

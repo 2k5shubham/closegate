@@ -49,7 +49,7 @@ from closegate_policy.money import Money
 
 # --- Pack registry ------------------------------------------------------------
 
-PackName = Literal["saas", "acme", "holdco", "fintech"]
+PackName = Literal["saas", "acme", "holdco", "fintech", "jp-multi", "apac-holdco"]
 
 
 @dataclass(frozen=True)
@@ -325,11 +325,176 @@ _FINTECH = PackConfig(
 )
 
 
+_JP_MULTI = PackConfig(
+    pack_name="jp-multi",
+    company_name="Sakura Holdings KK",
+    company_blurb=(
+        "Fictional Japan-parent + India-subsidiary holdco. JP parent uses "
+        "JPY (zero-decimal) and the JP_TSE trading calendar; IN sub uses "
+        "INR and the IN_NSE calendar. Demonstrates closegate's M7 IC matcher "
+        "(1500-X ↔ 2500-X account-code-pair convention) + multi-currency FX "
+        "adapter across JPY/INR. Use this pack to demonstrate cross-Asia "
+        "intercompany pairing without the US-parent baggage of the holdco pack."
+    ),
+    chart_of_accounts=[
+        # JP parent — non-IC accounts can carry the JP- prefix for clarity;
+        # IC accounts MUST follow the 1500-<opposing-entity> / 2500-<opposing>
+        # convention so the AccountCodePairMatcher (M7 D) pairs them.
+        AccountSpec("JP-1000", "JP Operating Cash", "JPY"),
+        AccountSpec("1500-in-sub", "Intercompany Receivable from IN", "JPY",
+                    sensitivity="forced_human"),
+        AccountSpec("JP-4000", "JP Subscription Revenue", "JPY"),
+        AccountSpec("JP-2200", "Consumption Tax Payable (shohi-zei)", "JPY",
+                    sensitivity="forced_human"),
+        # IN sub
+        AccountSpec("IN-1000", "IN Operating Cash", "INR"),
+        AccountSpec("2500-jp-parent", "Intercompany Payable to JP", "INR",
+                    sensitivity="forced_human"),
+        AccountSpec("IN-4000", "IN Services Revenue", "INR"),
+        AccountSpec("IN-2300", "GST Payable", "INR", sensitivity="forced_human"),
+    ],
+    entities=[
+        EntitySpec(
+            entity_id="jp-parent",
+            name="Sakura Holdings KK (JP Parent)",
+            timezone="Asia/Tokyo",
+            cutoff_time="15:00",
+            calendar=Calendar.JP_TSE,
+            base_currency="JPY",
+        ),
+        EntitySpec(
+            entity_id="in-sub",
+            name="Sakura India Pvt Ltd",
+            timezone="Asia/Kolkata",
+            cutoff_time="18:30",
+            calendar=Calendar.IN_NSE,
+            base_currency="INR",
+        ),
+    ],
+    counterparties=[
+        CounterpartySpec("MUFG Bank", "JP-1000"),
+        CounterpartySpec("HDFC Bank", "IN-1000"),
+        CounterpartySpec("Intercompany — JP→IN services", "JP-1500-in-sub"),
+        CounterpartySpec("Customer JP-201", "JP-4000"),
+        CounterpartySpec("Customer IN-077", "IN-4000"),
+    ],
+    gl_count=100,
+)
+
+
+_APAC_HOLDCO = PackConfig(
+    pack_name="apac-holdco",
+    company_name="Pacific Rim Holdings, Inc.",
+    company_blurb=(
+        "Fictional 5-entity APAC holdco: US parent + JP + IN + AU + SG subs. "
+        "Multi-currency (USD/JPY/INR/AUD/SGD), multi-calendar (US_FEDERAL / "
+        "JP_TSE / IN_NSE / AU_ASX / civil-SG), full intercompany web. The "
+        "flagship M7 multi-jurisdiction reference workflow — demonstrates "
+        "per-entity policy overrides, the IC matcher's 1500-X ↔ 2500-X pairing "
+        "across 4 sub-entities, and dynamic FX through the ECB or fixed-table "
+        "adapter."
+    ),
+    chart_of_accounts=[
+        # IC accounts MUST follow the 1500-<opposing-entity> / 2500-<opposing>
+        # convention so the AccountCodePairMatcher (M7 D) pairs them. Non-IC
+        # accounts carry an entity-currency prefix for human-readability.
+        # US parent
+        AccountSpec("US-1000", "US Operating Cash", "USD"),
+        AccountSpec("1500-jp-sub", "IC Receivable from JP", "USD",
+                    sensitivity="forced_human"),
+        AccountSpec("1500-in-sub", "IC Receivable from IN", "USD",
+                    sensitivity="forced_human"),
+        AccountSpec("1500-au-sub", "IC Receivable from AU", "USD",
+                    sensitivity="forced_human"),
+        AccountSpec("1500-sg-sub", "IC Receivable from SG", "USD",
+                    sensitivity="forced_human"),
+        AccountSpec("US-4000", "US Revenue", "USD"),
+        # JP sub
+        AccountSpec("JP-1000", "JP Operating Cash", "JPY"),
+        AccountSpec("2500-us-parent", "IC Payable to US", "USD",
+                    sensitivity="forced_human"),
+        AccountSpec("JP-4000", "JP Revenue", "JPY"),
+        # IN sub
+        AccountSpec("IN-1000", "IN Operating Cash", "INR"),
+        AccountSpec("IN-4000", "IN Revenue", "INR"),
+        # AU sub
+        AccountSpec("AU-1000", "AU Operating Cash", "AUD"),
+        AccountSpec("AU-4000", "AU Revenue", "AUD"),
+        # SG sub
+        AccountSpec("SG-1000", "SG Operating Cash", "SGD"),
+        AccountSpec("SG-4000", "SG Revenue", "SGD"),
+    ],
+    entities=[
+        EntitySpec(
+            entity_id="us-parent",
+            name="Pacific Rim Holdings, Inc. (US Parent)",
+            timezone="America/New_York",
+            cutoff_time="23:59",
+            calendar=Calendar.US_FEDERAL,
+            base_currency="USD",
+        ),
+        EntitySpec(
+            entity_id="jp-sub",
+            name="Pacific Rim Japan KK",
+            timezone="Asia/Tokyo",
+            cutoff_time="15:00",
+            calendar=Calendar.JP_TSE,
+            base_currency="JPY",
+        ),
+        EntitySpec(
+            entity_id="in-sub",
+            name="Pacific Rim India Pvt Ltd",
+            timezone="Asia/Kolkata",
+            cutoff_time="18:30",
+            calendar=Calendar.IN_NSE,
+            base_currency="INR",
+        ),
+        EntitySpec(
+            entity_id="au-sub",
+            name="Pacific Rim Australia Pty Ltd",
+            timezone="Australia/Sydney",
+            cutoff_time="17:00",
+            calendar=Calendar.AU_ASX,
+            base_currency="AUD",
+        ),
+        EntitySpec(
+            entity_id="sg-sub",
+            name="Pacific Rim Singapore Pte Ltd",
+            timezone="Asia/Singapore",
+            cutoff_time="17:00",
+            calendar=Calendar.CIVIL_US,  # SG civil approx; no dedicated SG enum yet
+            base_currency="SGD",
+        ),
+    ],
+    counterparties=[
+        CounterpartySpec("Bank of America", "US-1000"),
+        CounterpartySpec("MUFG Bank", "JP-1000"),
+        CounterpartySpec("HDFC Bank", "IN-1000"),
+        CounterpartySpec("Commonwealth Bank", "AU-1000"),
+        CounterpartySpec("DBS Bank", "SG-1000"),
+        CounterpartySpec("Intercompany — US→JP", "US-1500-jp-sub"),
+        CounterpartySpec("Intercompany — US→IN", "US-1500-in-sub"),
+        CounterpartySpec("Intercompany — US→AU", "US-1500-au-sub"),
+        CounterpartySpec("Intercompany — US→SG", "US-1500-sg-sub"),
+        CounterpartySpec("Customer US-301", "US-4000"),
+        CounterpartySpec("Customer JP-205", "JP-4000"),
+        CounterpartySpec("Customer IN-088", "IN-4000"),
+        CounterpartySpec("Customer AU-022", "AU-4000"),
+        CounterpartySpec("Customer SG-011", "SG-4000"),
+    ],
+    # 5 entities × ~40 entries each = 200 total GL rows; keeps the demo
+    # scannable while exercising all five jurisdictions.
+    gl_count=200,
+)
+
+
 PACKS: dict[str, PackConfig] = {
     "saas": _SAAS,
     "acme": _ACME,
     "holdco": _HOLDCO,
     "fintech": _FINTECH,
+    "jp-multi": _JP_MULTI,
+    "apac-holdco": _APAC_HOLDCO,
 }
 
 
@@ -745,7 +910,92 @@ def generate(pack: PackConfig, *, seed: int) -> _Generated:
 
     seq = _add_anomalies(rng, fake, pack, out, seq)
 
+    # M7 D — multi-entity packs encode the owning entity_id into the
+    # reference field as `<entity_id>::<ref>` so the IntercompanyMatcher
+    # (and any future multi-entity-aware consumer) can recover the
+    # owning entity from the persisted entries table (which doesn't
+    # carry a dedicated entity_id column). Single-entity packs leave
+    # references untouched for backward compatibility with the M0–M6
+    # seed-pack baselines + eval fixtures.
+    if len(pack.entities) > 1:
+        # Inject IC pairs: for every COA account that follows the
+        # 1500-<opposing> / 2500-<opposing> convention, generate a
+        # paired GL entry on each side (receivable on the owning
+        # entity's books + payable on the opposing entity's books).
+        # The pairs all share an amount + a deterministic reference
+        # so the AccountCodePairMatcher (M7 D) finds them on demand.
+        _inject_intercompany_pairs(rng, pack, out, seq)
+        for entry in (*out.gl, *out.sl):
+            if entry.reference and "::" not in entry.reference:
+                entry.reference = f"{entry.entity_id}::{entry.reference}"
+
     return out
+
+
+def _inject_intercompany_pairs(
+    rng: random.Random,
+    pack: PackConfig,
+    out: "_Generated",
+    seq_start: int,
+) -> None:
+    """Generate paired IC GL entries on opposing-entity books.
+
+    For each `1500-<X>` account in the COA (an IC receivable on the
+    owning entity's books for amounts owed FROM entity X), generate
+    a matching `2500-<owning>` GL entry on entity X's books — same
+    amount, same period. This is what real adopters' IC sync produces;
+    we synthesise it here for the demo + reference workflow.
+    """
+    entity_by_id = {e.entity_id: e for e in pack.entities}
+
+    seq = seq_start
+    for acct in pack.chart_of_accounts:
+        if not acct.code.startswith("1500-"):
+            continue
+        opposing_id = acct.code[len("1500-"):]
+        if opposing_id not in entity_by_id:
+            continue
+        owning_entity = _entity_for_account(pack, acct)
+        opposing_entity = entity_by_id[opposing_id]
+        # Generate a small number of IC pairs per receivable account so the
+        # demo shows movement on every relationship without overwhelming.
+        for i in range(3):
+            amount = _rand_amount(rng, Decimal("1000"), Decimal("25000")).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_EVEN
+            )
+            ref = f"IC-{owning_entity.entity_id}-{opposing_id}-{i}"
+            day = rng.randint(1, 27)
+            ts = _ts(rng, day)
+
+            # Receivable on the owning entity's books.
+            out.gl.append(_GeneratedEntry(
+                entry_id=_id("GL-2026-04-IC", seq),
+                side="GL",
+                account_code=acct.code,
+                account_name=acct.name,
+                amount=amount,
+                currency=acct.currency,
+                counterparty=f"Intercompany — {owning_entity.entity_id}→{opposing_id}",
+                reference=ref,
+                timestamp=ts,
+                entity_id=owning_entity.entity_id,
+            ))
+            seq += 1
+
+            # Payable on the opposing entity's books.
+            out.gl.append(_GeneratedEntry(
+                entry_id=_id("GL-2026-04-IC", seq),
+                side="GL",
+                account_code=f"2500-{owning_entity.entity_id}",
+                account_name=f"IC Payable to {owning_entity.entity_id}",
+                amount=amount,
+                currency=acct.currency,  # mirror the owning side's currency
+                counterparty=f"Intercompany — {owning_entity.entity_id}→{opposing_id}",
+                reference=ref,
+                timestamp=ts,
+                entity_id=opposing_id,
+            ))
+            seq += 1
 
 
 # --- Serialization to disk ----------------------------------------------------

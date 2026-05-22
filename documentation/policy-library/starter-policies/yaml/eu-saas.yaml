@@ -1,0 +1,92 @@
+# closegate starter policy: EU B2B SaaS (DE-shaped, EUR)
+#
+# Who this suits:
+#   EU-incorporated single-entity B2B SaaS company. Default framing is
+#   a German GmbH (SKR03 chart of accounts) but the shape transfers
+#   cleanly to Irish Ltd, French SAS, Dutch BV, etc. EUR base
+#   currency, EU_TARGET2 settlement calendar, IFRS reporting (or HGB
+#   if you're a GmbH below the size thresholds), and OSS one-stop-
+#   shop VAT handling for cross-border B2C.
+#
+# When to fork:
+#   - Switching country defaults (entity_id, timezone, COA codes).
+#   - Switching reporting framework (IFRS / IFRS for SMEs / HGB /
+#     FR PCG).
+#   - Adjusting materiality (default EUR 9K ~ $10K USD equivalent).
+#   - Adding civil-calendar sibling adapters (DE_BANK, FR_BANK) for
+#     domestic settlement that diverges from EU_TARGET2.
+#
+# GDPR Article 22 acknowledgement:
+#   Automated decisions that produce legal effects on data subjects
+#   (e.g. denying a refund, blocking a payment, freezing a payout)
+#   require human review per GDPR Art. 22. closegate's policy gate
+#   + reasoning-replay artifacts are the technical substrate for
+#   that human-review obligation; the constraint rules below encode
+#   the matching half (forced-human on customer-funds and OSS
+#   accounts) and the audit log preserves the rationale.
+
+version: "1.0"
+
+description: |
+  Your EU SaaS GmbH close-week reconciliation policy. Reviewed by
+  Finance + External Audit on 2026-05-14. Materiality calibrated to
+  ~1% of expected annual revenue (EUR 9K ~ $10K USD at 1.10).
+  Reporting framework: IFRS (alternatives: IFRS for SMEs, HGB for
+  smaller GmbHs below the size thresholds, FR PCG for French SAS).
+
+  EU_TARGET2 covers cash settlement (closed weekends + Good Friday,
+  Easter Monday, 1 May, 25/26 Dec). Per-country civil calendars
+  (DE_BANK, FR_BANK) cover sub-ledger close where it diverges from
+  TARGET2; this starter ships TARGET2 only and recommends adding
+  civil-calendar siblings on fork.
+
+  GDPR Article 22: automated decisions producing legal effects on
+  data subjects require human review. closegate's reasoning-replay
+  primitive is the DPO-facing artifact for the supervisory
+  authority. VAT control (1776/1771 in SKR03) and the OSS one-stop-
+  shop account are forced_human because cross-border B2C VAT
+  classifications drive quarterly OSS filings that can be expensive
+  to unwind.
+
+materiality_threshold_usd: "10000"
+
+account_sensitivity:
+  "1010": null            # Operating cash (SEPA bank)
+  "1110": null            # Stripe / Adyen receivable
+  "1240": pii             # Customer escrow / Art. 22-relevant
+  "1771": tax_sensitive   # USt 7% control (SKR03)
+  "1776": tax_sensitive   # USt 19% control (SKR03)
+  "2300": tax_sensitive   # Corporation tax payable
+  "2400": payroll         # Lohn / Gehalt clearing
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above EUR 9,000 (USD 10,000 equivalent), regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the USt 19% Control account (1776) always require human review due to BZSt exposure."
+  - "Matches involving the USt 7% Control account (1771) always require human review due to BZSt exposure."
+  - "Matches involving the Customer Escrow account (1240) always require human review under GDPR Art. 22."
+  - "All exceptions older than 5 TARGET2 business days must be flagged for escalation to the financial controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "1240"
+  - "1771"
+  - "1776"
+
+entities:
+  - entity_id: de-parent
+    timezone: "Europe/Berlin"
+    cutoff_time: "23:59"
+    calendar: "EU_TARGET2"
+    base_currency: "EUR"
+    overrides:
+      materiality_threshold_usd: "10000"   # EUR 9K converted at 1.10
+
+fx_rates:
+  "EUR:USD": "1.10"
+  "USD:EUR": "0.91"
+  "EUR:GBP": "0.86"
+  "GBP:EUR": "1.16"

@@ -1,6 +1,6 @@
 ---
 title: Starter policy — Acme Corp (mid-market)
-description: The starter closegate policy.yaml for an industry-neutral mid-market US company, built around the seeds/acme/ synthetic pack — a defensible boring baseline.
+description: closegate starter policy.yaml for a US mid-market single-entity company (industry-neutral) — USD, $10K materiality, intercompany 1500/2500 tier_override=T2.
 ---
 
 # Starter policy: Acme Corp (mid-market)
@@ -14,6 +14,13 @@ a large anonymized vendor pool. Built around the `seeds/acme/`
 synthetic pack so internal-IT review gets a "boring" unopinionated
 baseline before tuning.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/acme-mid-market.yaml`](yaml/acme-mid-market.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 Use this when you want closegate's defaults to look unopinionated +
 your internal-IT review needs a "boring" baseline before tuning.
@@ -152,3 +159,5 @@ forced-human tagging, no FX rate config (skipped — single-currency).
 - [Multi-entity holdco starter](multi-entity-holdco.md) — when you scale to multiple entities
 - [Public company SOX-heavy starter](public-company-sox.md) — when you go public
 - [Materiality](../../concepts/materiality.md) — calibration framing
+
+_As-of: 2026-05_

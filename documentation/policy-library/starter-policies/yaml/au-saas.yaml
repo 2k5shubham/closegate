@@ -1,0 +1,90 @@
+# closegate starter policy: Australian B2B SaaS (Pty Ltd, AUD)
+#
+# Who this suits:
+#   Australia-incorporated single-entity B2B SaaS (proprietary limited
+#   / Pty Ltd, or Limited / Ltd if public). AUD base currency, AU_ASX
+#   exchange calendar (assumed to be added in a future codebase
+#   revision; reference it now and the timezone-and-calendar adapter
+#   will pick it up), IFRS-aligned reporting via AASB standards,
+#   ASIC + ATO audit framing.
+#
+# When to fork:
+#   - Switching reporting framework (AASB / IFRS / Tier 2 SDS).
+#   - Adjusting materiality (default AUD 10,000 ~ $6,500 USD).
+#   - Adding state-level public-holiday handling (e.g. ACT vs NSW).
+#   - Adding fiscal-year-end override (Australia conventionally uses
+#     July - June, not January - December).
+#
+# Calendar note (AU_ASX):
+#   This identifier references a calendar adapter that does not yet
+#   exist in the codebase as of policy-library scaffold. Treat
+#   AU_ASX as a forward-looking declaration: the policy file is
+#   authoritative; the engine reads it and the calendar registry
+#   will resolve AU_ASX to the ASX trading-day adapter once
+#   shipped. Until then, fall back to a generic AU calendar via
+#   the `holidays` library with `country="AU"`.
+
+version: "1.0"
+
+description: |
+  Your Australia SaaS Pty Ltd close-week reconciliation policy.
+  Reviewed by Finance + External Audit (Big-4 Australia) on
+  2026-05-17. Materiality calibrated to ~1% of expected annual
+  revenue and re-reviewed each fiscal year (Jul-Jun in Australia).
+  Reporting framework: AASB (IFRS-aligned) for Tier 1; Simplified
+  Disclosures (AASB 1060) for Tier 2 entities.
+
+  AUD 10,000 ~ $6,500 USD at 2026 rates. Audit framing references
+  ASIC (Australian Securities and Investments Commission), the ATO
+  (Australian Tax Office), and CPA Australia / CA ANZ for the
+  professional accounting bodies. The materiality_threshold_usd
+  field below is the USD-converted value used by the policy gate
+  for cross-jurisdiction comparison.
+
+  GST (Goods and Services Tax) is 10% flat in Australia and filed
+  via a quarterly Business Activity Statement (BAS). The GST control
+  account (2300) is tax_sensitive and forced_human via the
+  constraint rules below; ATO penalties for false / misleading
+  statements are tiered under TAA 1953 Schedule 1 Part 4-25.
+
+  Statutory retention: ASIC requires 7 years on financial records
+  under Corporations Act 2001 s.286.
+
+materiality_threshold_usd: "6500"
+
+account_sensitivity:
+  "1010": null            # Operating cash (Australian bank)
+  "1110": null            # Customer AR (Stripe AU / Pin Payments)
+  "1240": pii             # Customer escrow / Privacy Act 1988 relevant
+  "2300": tax_sensitive   # GST control + corporation tax (ATO)
+  "2400": payroll         # Superannuation + PAYG withholding clearing
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above AUD 10,000 (USD 6,500 equivalent), regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the GST Control / Corporation Tax account (2300) always require human review due to ATO exposure under TAA 1953 Sch 1 Part 4-25."
+  - "Matches involving the Payroll / Superannuation Clearing account (2400) always require human review due to Superannuation Guarantee Charge exposure."
+  - "All exceptions older than 5 ASX business days must be flagged for escalation to the financial controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "2300"
+  - "2400"
+
+entities:
+  - entity_id: au-parent
+    timezone: "Australia/Sydney"
+    cutoff_time: "23:59"
+    calendar: "AU_ASX"
+    base_currency: "AUD"
+    overrides:
+      materiality_threshold_usd: "6500"   # AUD 10K converted at ~0.65 USD/AUD
+
+fx_rates:
+  "AUD:USD": "0.65"
+  "USD:AUD": "1.54"
+  "EUR:AUD": "1.69"
+  "GBP:AUD": "1.97"

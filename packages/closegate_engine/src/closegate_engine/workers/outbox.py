@@ -45,6 +45,12 @@ from closegate_policy.clock import gate_now_utc
 
 logger = logging.getLogger("closegate_engine.workers.outbox")
 
+# When a row transitions to DEAD_LETTER the worker writes this audit-event
+# type so SOC 2 Type-2 monitoring (and the soc2-monitor CLI) can detect
+# undelivered side-effects without parsing logs. CC4.2 / CC7.2 evidence.
+DEAD_LETTER_EVENT_TYPE = "OUTBOX_DEAD_LETTER"
+DEAD_LETTER_ACTOR_ID = "engine:outbox-worker"
+
 
 # ---------------------------------------------------------------------------
 # Data shape
@@ -222,6 +228,8 @@ class OutboxWorker:
                         is_dead = OutboxRepo.mark_failed(
                             cx, entry.id, err, max_attempts=self.max_attempts
                         )
+                        if is_dead:
+                            self._emit_dead_letter_audit(cx, entry, err)
                     if is_dead:
                         counts["dead_letter"] += 1
                     else:
@@ -262,3 +270,43 @@ class OutboxWorker:
         wait_seconds = self.backoff_base_seconds * (2 ** entry.attempts)
         elapsed = (gate_now_utc() - last).total_seconds()
         return elapsed >= wait_seconds
+
+    def _emit_dead_letter_audit(
+        self, cx: sqlite3.Connection, entry: OutboxRow, error: str,
+    ) -> None:
+        """Write an OUTBOX_DEAD_LETTER audit row when a side-effect gives up.
+
+        SOC 2 CC4.2 / CC7.2 evidence: undelivered side-effects must be
+        surfaced through the same monitoring channel as gate decisions.
+        The audit log is that channel.
+        """
+        from closegate_engine.domain.models import Actor, ActorKind, AuditEvent
+        from closegate_engine.store.repos import ActorRepo, AuditRepo
+
+        # Ensure the actor exists for the FK constraint. Idempotent.
+        ActorRepo.upsert(
+            cx,
+            Actor(
+                id=DEAD_LETTER_ACTOR_ID,
+                kind=ActorKind.ENGINE,
+                display_name="Outbox Worker",
+            ),
+        )
+        AuditRepo.write(
+            cx,
+            AuditEvent(
+                actor_id=DEAD_LETTER_ACTOR_ID,
+                event_type=DEAD_LETTER_EVENT_TYPE,
+                rationale=(
+                    f"Outbox event_type={entry.event_type!r} dead-lettered after "
+                    f"{self.max_attempts} attempts. Last error: {error}"
+                ),
+                payload_json={
+                    "outbox_id": entry.id,
+                    "event_type": entry.event_type,
+                    "attempts": self.max_attempts,
+                    "last_error": error,
+                    "original_payload": entry.payload,
+                },
+            ),
+        )

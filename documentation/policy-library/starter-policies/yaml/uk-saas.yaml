@@ -1,0 +1,80 @@
+# closegate starter policy: UK B2B SaaS (single UK entity, GBP)
+#
+# Who this suits:
+#   UK-incorporated single-entity B2B SaaS (Ltd or PLC) with GBP base
+#   currency, the UK_BACS three-day cycle for bank cutoffs, England +
+#   Wales bank holidays, ICAEW-trained external audit, FRS 102
+#   reporting (or full IFRS above the GBP 36m turnover threshold),
+#   and VAT control-account sensitivity for HMRC exposure.
+#
+# When to fork:
+#   - Switching reporting framework (FRS 102 -> FRS 101 / IFRS).
+#   - Adjusting materiality (default GBP 8K ~ $10K USD equivalent).
+#   - Adding Scotland / NI bank-holiday siblings to the calendar.
+#   - Adding sensitive accounts beyond VAT control (e.g. R&D tax
+#     credit receivable, employer NI clearing).
+#
+# Schema note:
+#   materiality_threshold_usd is the engine field name; for a
+#   GBP-base entity the USD value is the FX-converted equivalent
+#   so the policy gate compares like-with-like across jurisdictions.
+
+version: "1.0"
+
+description: |
+  Your UK SaaS Ltd close-week reconciliation policy. Reviewed by
+  Finance + External Audit (ICAEW-trained) on 2026-05-14. Materiality
+  is calibrated to ~1% of expected annual revenue and re-reviewed
+  each fiscal year. Reporting framework: FRS 102 (alternatives:
+  FRS 101 for qualifying subs, IFRS for listed / large entities).
+
+  GBP 8,000 materiality ~ $10,000 USD equivalent at 1.28 USD/GBP.
+  UK external-audit practice often dictates a lower benchmark than
+  US peers at comparable scale; the ICAEW conversation usually pins
+  a different number against your turnover.
+
+  VAT control account (2200/2201 in Sage / Xero defaults) is
+  forced_human: HMRC penalties for filed VAT errors above GBP 10K
+  can reach 100% of the unpaid tax under FA 2007 Sch 24, so HITL
+  on every VAT-touching match is cheap insurance. Audit-ready text
+  refers to HMRC and the FRC, not the IRS / SEC / PCAOB.
+
+materiality_threshold_usd: "10000"
+
+account_sensitivity:
+  "1010": null            # Operating cash (UK clearing bank)
+  "1110": null            # Stripe / Adyen receivable
+  "2200": tax_sensitive   # VAT control - HMRC exposure
+  "2201": tax_sensitive   # VAT output - sales VAT
+  "2300": tax_sensitive   # Corporation tax payable (HMRC)
+  "2400": payroll         # PAYE / NI payroll clearing
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above GBP 8,000 (USD 10,000 equivalent), regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the VAT Control account (2200) always require human review due to HMRC penalty exposure under FA 2007 Sch 24."
+  - "Matches involving the VAT Output account (2201) always require human review due to HMRC penalty exposure."
+  - "All exceptions older than 5 BACS business days must be flagged for escalation to the financial controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "2200"
+  - "2201"
+
+entities:
+  - entity_id: uk-parent
+    timezone: "Europe/London"
+    cutoff_time: "23:59"
+    calendar: "UK_BACS"
+    base_currency: "GBP"
+    overrides:
+      materiality_threshold_usd: "10000"   # GBP 8K converted at 1.28
+
+fx_rates:
+  "GBP:USD": "1.28"
+  "USD:GBP": "0.78"
+  "EUR:GBP": "0.86"
+  "GBP:EUR": "1.16"

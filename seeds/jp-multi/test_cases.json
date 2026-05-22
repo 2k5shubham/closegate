@@ -1,0 +1,67 @@
+[
+  {
+    "gl_entry_id": "GL-2026-04-0001",
+    "expected_match_type": "exact_match",
+    "expected_amount_usd": "7891.34",
+    "note": "Generated exact pair (acct 1500-in-sub)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0002",
+    "expected_match_type": "exact_match",
+    "expected_amount_usd": "4727.03",
+    "note": "Generated exact pair (acct 1500-in-sub)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0003",
+    "expected_match_type": "exact_match",
+    "expected_amount_usd": "7638.60",
+    "note": "Generated exact pair (acct JP-1000)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0004",
+    "expected_match_type": "exact_match",
+    "expected_amount_usd": "7461.58",
+    "note": "Generated exact pair (acct JP-1000)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0005",
+    "expected_match_type": "exact_match",
+    "expected_amount_usd": "4311.28",
+    "note": "Generated exact pair (acct 1500-in-sub)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0006",
+    "expected_match_type": "exact_match",
+    "expected_amount_usd": "1785.78",
+    "note": "Generated exact pair (acct IN-2300)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0063",
+    "expected_match_type": "fuzzy_match",
+    "expected_amount_usd": "9387.33",
+    "note": "Generated fuzzy pair (acct JP-4000)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0064",
+    "expected_match_type": "fuzzy_match",
+    "expected_amount_usd": "9632.95",
+    "note": "Generated fuzzy pair (acct JP-1000)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-BATCH-081",
+    "expected_match_type": "multi_to_one",
+    "expected_amount_usd": "6051.66",
+    "note": "Generated multi_to_one batch (3 parts)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-BATCH-082",
+    "expected_match_type": "multi_to_one",
+    "expected_amount_usd": "4060.60",
+    "note": "Generated multi_to_one batch (3 parts)"
+  },
+  {
+    "gl_entry_id": "GL-2026-04-0089",
+    "expected_match_type": "exception",
+    "note": "Generated genuine exception (no SL counterpart)"
+  }
+]

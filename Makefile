@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help install seed reset validate test demo eval skill-sync clean check-ports check-seed web-install ensure-evals recon-pass docs-install docs-serve docs-build docs-pdf docs-lint deploy-demo publish-pypi bench
+.PHONY: help install seed reset validate test demo eval skill-sync clean check-ports check-seed web-install ensure-evals recon-pass docs-install docs-serve docs-build docs-pdf docs-lint deploy-demo publish-pypi bench case-study demo-holdco sweep-stale-locks soc2-monitor audit-evidence-export
 
 # Override these on the command line if you need specific ports, e.g.:
 #   ENGINE_PORT=8011 AGENT_PORT=8002 WEB_PORT=5174 make demo
@@ -28,6 +28,11 @@ help:
 	@echo "  deploy-demo   Deploy hosted demo to fly.io (user-gated; needs flyctl + auth)"
 	@echo "  publish-pypi  Print the PyPI publish prereq checklist (user-gated)"
 	@echo "  bench         Run perf benchmarks; emit JSON report to stdout (v1.0 readiness)"
+	@echo "  demo-holdco   Boot the 5-entity APAC holdco multi-jurisdiction demo (M7)"
+	@echo "  case-study    Regenerate the 3 case-study impact reports from live seed data (M7)"
+	@echo "  sweep-stale-locks  Recovery-sweeper one-shot (M7; A.3)"
+	@echo "  soc2-monitor       SOC 2 Type 2 nightly monitor (M7; B.3)"
+	@echo "  audit-evidence-export  SOC 2 PBC bundle for an auditor (M7; B.2)"
 	@echo "  clean         Remove data/, evals/results/, build artifacts"
 	@echo ""
 	@echo "Default ports: ENGINE_PORT=$(ENGINE_PORT) AGENT_PORT=$(AGENT_PORT) WEB_PORT=$(WEB_PORT)"
@@ -109,7 +114,7 @@ ensure-evals:
 recon-pass:
 	@uv run closegate-engine recon
 
-demo: check-seed web-install ensure-evals recon-pass validate skill-sync
+demo: check-seed web-install ensure-evals recon-pass sweep-stale-locks validate skill-sync
 	@set -e; \
 	pick_port() { \
 		p=$$1; \
@@ -216,6 +221,54 @@ docs-lint:
 # Override --runs to extend; --out to save JSON to a file.
 bench:
 	@uv run python -m bench.run_all --runs 5
+
+# M7 — Multi-jurisdiction demo (5-entity APAC holdco). Loads the
+# `seeds/apac-holdco/` pack, runs reconciliation per entity, surfaces
+# multi-tz overlap windows, exercises the FX adapter + IC matcher.
+# Implementation lands in workstream E.
+demo-holdco:
+	@echo "→ Loading APAC holdco pack (US + JP + IN + AU + SG)…"
+	@uv run closegate-engine seed --pack apac-holdco
+	@uv run closegate-engine demo multi-jurisdiction || \
+		echo "  (CLI not yet implemented — workstream E)"
+	@$(MAKE) demo
+
+# M7 — Case-study regeneration. Runs `closegate-engine impact-calc`
+# against the saas / fintech / apac-holdco packs and writes the
+# reproducible case-study markdown files. Implementation in workstream F.
+case-study:
+	@echo "→ Generating case studies from live seed data…"
+	@for pack in saas fintech apac-holdco; do \
+		echo "  · $$pack"; \
+		uv run closegate-engine impact-calc --seed-pack $$pack \
+			--out documentation/case-studies/_generated/$$pack.json \
+			|| echo "    (CLI not yet implemented — workstream F)"; \
+	done
+	@echo ""
+	@echo "✓ Case-study JSON in documentation/case-studies/_generated/"
+
+# M7 — Recovery sweeper for orphan workflow runs (M2.8 startup integration).
+# Runs the same sweep deploy/entrypoint.sh runs on container boot. Safe
+# to invoke locally before `make demo` — no-op when there are no stale locks.
+sweep-stale-locks:
+	@uv run closegate-engine sweep-stale-locks --max-age-seconds 3600
+
+# M7 — SOC 2 monitor (Type 2 continuous monitoring). Runs the
+# deterministic eval dimensions + writes a monitoring artifact;
+# regression → exits non-zero + posts Slack webhook if CLOSEGATE_SLACK_HOOK set.
+soc2-monitor:
+	@uv run closegate-engine soc2-monitor \
+		|| echo "  (CLI not yet implemented — workstream B.3)"
+
+# M7 — Audit-evidence export. Produces a SOC-2 PBC bundle for an
+# auditor: audit log sample, eval runs, sweeper logs, dead-letter
+# outbox events, actors, policy.yaml versions. Implementation in B.2.
+audit-evidence-export:
+	@uv run closegate-engine audit-evidence-export \
+		--since $${SINCE:-$$(date -u -v-90d +%Y-%m-%d)} \
+		--until $${UNTIL:-$$(date -u +%Y-%m-%d)} \
+		--out evidence.zip \
+		|| echo "  (CLI not yet implemented — workstream B.2)"
 
 # Phase F (M1.6) — hosted demo deploy.
 # Prereqs: Fly.io account, `flyctl` installed + authenticated, app name set

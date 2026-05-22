@@ -1,0 +1,107 @@
+# closegate starter policy: Indian B2B SaaS (Pvt Ltd or LLP, INR)
+#
+# Who this suits:
+#   India-incorporated single-entity B2B SaaS (Private Limited Company
+#   / Pvt Ltd, or LLP for smaller firms). INR base currency with
+#   Indian-numeric grouping (1,23,45,678) at the presentation layer,
+#   IN_NSE exchange calendar (IN_RBI civil calendar as a sibling for
+#   cash settlement), Ind-AS reporting (or Indian GAAP for smaller
+#   firms), GST control-account sensitivity for CBIC exposure.
+#
+# When to fork:
+#   - Switching reporting framework (Ind-AS / Indian GAAP / IFRS).
+#   - Adjusting materiality (default INR 500,000 = INR 5 lakh ~
+#     $6,000 USD).
+#   - Adding state-specific holiday adapters via the `holidays`
+#     library (e.g. Maharashtra Day for Mumbai-headquartered firms).
+#   - Adding fiscal-year-end override (India conventionally uses
+#     April - March).
+#
+# GST sensitivity note (account 2300):
+#   India's GST is the most active VAT regime in the world: monthly
+#   returns (GSTR-1, GSTR-3B), separate central / state / integrated
+#   breakdowns, eligible vs ineligible input credit. The 2300 tax
+#   payable account in this starter rolls up the GST control codes
+#   (2208 input, 2210 CGST, 2211 SGST, 2212 IGST in a typical
+#   Tally / Zoho COA). Tag 2300 tax_sensitive in account_sensitivity
+#   and the constraint rules below force HITL on every GST-touching
+#   match.
+
+version: "1.0"
+
+description: |
+  Your India SaaS Pvt Ltd close-week reconciliation policy. Reviewed
+  by Finance + Statutory Auditor (Big-4 India) on 2026-05-17.
+  Materiality calibrated to ~1% of expected annual revenue and
+  re-reviewed each fiscal year (Apr-Mar). Reporting framework:
+  Ind-AS (alternatives: Indian GAAP for firms below INR 250 crore
+  revenue; IFRS rare in India outside listed equity).
+
+  INR 500,000 = INR 5 lakh ~ $6,000 USD materiality. Indian audit
+  practice often starts lower than US peers at comparable revenue
+  scale; the auditor will pin a different number against your
+  turnover. The materiality_threshold_usd field below is the USD-
+  converted value used by the policy gate for cross-jurisdiction
+  comparison.
+
+  GST (Goods and Services Tax) control accounts are forced_human
+  because India's GST is the most active VAT regime in the world
+  (monthly GSTR-1 + GSTR-3B filings, annual GSTR-9 reconciliation,
+  separate central / state / integrated breakdowns). CBIC penalties
+  for misclassified taxable supplies start at 100% of the underpaid
+  tax for repeat offences under Section 74 of the CGST Act.
+
+  Audit-ready text refers to CBDT (Central Board of Direct Taxes),
+  CBIC (Central Board of Indirect Taxes & Customs), MCA (Ministry
+  of Corporate Affairs), and ICAI (Institute of Chartered
+  Accountants of India). Statutory retention is 8 years under
+  Companies Act 2013 art. 128(5).
+
+materiality_threshold_usd: "6000"
+
+account_sensitivity:
+  "1010": null            # Operating cash (Indian bank / Razorpay)
+  "1110": null            # Customer AR (Stripe India / Razorpay receivable)
+  "1240": pii             # Customer KYC / DPDP Act relevant
+  "2208": tax_sensitive   # Input GST control - eligibility + reversal
+  "2210": tax_sensitive   # Output CGST - central
+  "2211": tax_sensitive   # Output SGST - state
+  "2212": tax_sensitive   # Output IGST - inter-state
+  "2300": tax_sensitive   # GST payable rollup + corporation tax
+  "2400": payroll         # PF / ESI / professional tax clearing
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above INR 500,000 (USD 6,000 equivalent), regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the Input GST account (2208) always require human review due to CBIC exposure."
+  - "Matches involving the Output CGST account (2210) always require human review due to CBIC exposure."
+  - "Matches involving the Output SGST account (2211) always require human review due to CBIC exposure."
+  - "Matches involving the Output IGST account (2212) always require human review due to CBIC exposure."
+  - "Matches involving the GST Payable rollup account (2300) always require human review due to CBIC exposure (Section 74 CGST Act)."
+  - "All exceptions older than 5 RBI business days must be flagged for escalation. Diwali / Holi / Independence Day clusters DO NOT count toward the 5-day clock."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "2208"
+  - "2210"
+  - "2211"
+  - "2212"
+  - "2300"
+
+entities:
+  - entity_id: in-parent
+    timezone: "Asia/Kolkata"
+    cutoff_time: "23:59"
+    calendar: "IN_NSE"
+    base_currency: "INR"
+    overrides:
+      materiality_threshold_usd: "6000"   # INR 5 lakh converted at ~83 INR/USD
+
+fx_rates:
+  "INR:USD": "0.012"
+  "USD:INR": "83.00"
+  "EUR:INR": "91.30"
+  "GBP:INR": "106.24"

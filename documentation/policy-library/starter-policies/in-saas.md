@@ -1,6 +1,6 @@
 ---
 title: Starter policy — Indian B2B SaaS
-description: The starter closegate policy.yaml for an India-incorporated B2B SaaS (Pvt Ltd or LLP) — INR base with Indian numeric grouping, RBI calendar, Ind-AS, GST.
+description: closegate starter policy.yaml for an India-incorporated B2B SaaS Pvt Ltd — INR base, IN_NSE calendar, Ind-AS reporting, ₹500K materiality, GST 2300 tagged.
 ---
 
 # Starter policy: Indian B2B SaaS
@@ -13,6 +13,13 @@ needs INR base currency with Indian-numeric grouping (1,23,45,678), a
 Reserve Bank of India calendar, Ind-AS or Indian GAAP reporting, and
 sensitive-account tagging on GST control accounts.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/in-saas.yaml`](yaml/in-saas.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 Diverges from the [US SaaS
 starter](saas-startup.md) on:
@@ -228,3 +235,5 @@ and apply the table above.
   if the storage format stays as a Decimal string. Always render
   via `Money.format_for_locale("en_IN")` or `"hi_IN"` in adopter
   UIs targeting Indian users.
+
+_As-of: 2026-05_

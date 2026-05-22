@@ -35,8 +35,9 @@ respect that.
 | Per-entity calendar | `IN_RBI` business-day arithmetic doesn't equal `JP_TSE` Golden Week handling. The matcher uses each entity's calendar for its own aged-exception sweeper. |
 | Per-entity timezone | `Europe/Berlin` + 23:59 cutoff = 21:59 UTC; `America/New_York` + 23:59 cutoff = 03:59 next-day UTC. The multi-tz overlap banner makes this explicit. |
 | Per-entity currency | UK in GBP, US in USD, DE in EUR. The matcher uses native currency at storage; FX conversion happens at presentation, not in the gate. |
-| Per-entity policy | Each entity can override materiality threshold, sensitive accounts, SoD rules. The gate reads per-entity overrides before falling back to global. |
-| Intercompany reconciliation | A transfer from `de-sub` to `us-parent` shows on both entities' books; the matcher pairs them via `intercompany_match_id`. Both sides require dual approval. |
+| Per-entity policy | Each entity can override materiality threshold, sensitive accounts, SoD rules. The gate reads per-entity overrides before falling back to global. M7 made `entities[*].overrides.materiality_threshold_usd` enforced (was parsed-but-ignored). |
+| Intercompany reconciliation | A transfer from `de-sub` to `us-parent` shows on both entities' books; the matcher pairs them automatically via [`AccountCodePairMatcher`](../../concepts/intercompany-matching.md) (1500-X ↔ 2500-X) — set `CLOSEGATE_IC_MATCHER=account_code_pair`. Both sides default to T2 HITL. |
+| FX conversion | Cross-currency IC pairs convert via the registered [FX adapter](../../concepts/fx-rates.md). Default `fixed` (policy.yaml table); `CLOSEGATE_FX_ADAPTER=ecb_daily` opts in to ECB live rates. |
 | Audit trail integrity | Every gate decision tags the entity. Per-entity audit-event filtering surfaces "what happened at de-sub on April 30." |
 
 ## The reference entity set
@@ -74,9 +75,25 @@ respect that.
 
 The corresponding `policy.yaml` reads the entity list to build the
 per-entity overlap analysis on workspace load. Adopters extend by
-adding entries for `jp-sub` (Asia/Tokyo, JP_BOJ) or `in-sub`
-(Asia/Kolkata, IN_RBI) without code changes; the framework's M5b
-calendar adapters cover both.
+adding entries for `jp-sub` (Asia/Tokyo, JP_BOJ), `in-sub`
+(Asia/Kolkata, IN_RBI), `au-sub` (Australia/Sydney, AU_ASX), or
+`ca-sub` (America/Toronto, CA_TSX) without code changes; the M5b/M7
+calendar adapters cover all of them.
+
+### M7 — the 5-entity APAC pack
+
+Try the full APAC shape with `make demo-holdco`:
+
+```sh
+make demo-holdco
+# loads seeds/apac-holdco/ (us-parent + jp-sub + in-sub + au-sub + sg-sub)
+# CLOSEGATE_IC_MATCHER=account_code_pair surfaces IC pairs first pass
+```
+
+The bundled `closegate-engine demo multi-jurisdiction` CLI runs the
+full close cycle: per-entity recon, overlap-window detection,
+intercompany matching, per-entity materiality routing. Output is a
+structured JSON report you can pipe into the [ROI calculator](../../for-cfos/roi-calculator.md).
 
 ## The close-overlap reality
 

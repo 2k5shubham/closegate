@@ -1,0 +1,65 @@
+# closegate starter policy: Acme mid-market (US, industry-neutral)
+#
+# Who this suits:
+#   Industry-neutral mid-market US company (~$25M-$200M revenue) in
+#   distribution / manufacturing / professional-services / non-profit.
+#   Single legal entity, USD reporting, large anonymized vendor pool.
+#   The "boring" unopinionated baseline for internal-IT review before
+#   tuning.
+#
+# When to fork:
+#   - Adjusting materiality from the default $10K starting point.
+#   - Replacing intercompany account codes (1500/2500) with yours.
+#   - Adding industry-specific sensitive accounts (e.g. inventory
+#     reserve, deferred revenue, contract liabilities).
+#   - When scaling to multiple entities, move to multi-entity-holdco.yaml.
+
+version: "1.0"
+
+description: |
+  Acme Corp (rename to yours) close-week reconciliation policy.
+  Mid-market US single-entity, USD-only reporting. Industry-neutral
+  baseline: assumes a Sage / NetSuite chart of accounts with
+  intercompany receivable on 1500 and intercompany payable on 2500,
+  tagged tier_override=T2 because eliminations are material to
+  consolidation even at single-entity scale (mergers, parent / sub
+  transitions). Materiality $10K is the conservative starting point;
+  recalibrate to ~0.1% of revenue for larger turnover.
+  Reviewed by Finance + External Audit on 2026-05-15.
+
+materiality_threshold_usd: "10000"
+
+account_sensitivity:
+  "1110": null            # AR - operational; unrestricted
+  "1500": null            # Intercompany receivable - tier_override=T2 via constraint
+  "2300": tax_sensitive   # Tax payable (state + federal)
+  "2400": payroll         # Payroll clearing - W-2 / 1099 reporting risk
+  "2500": null            # Intercompany payable - tier_override=T2 via constraint
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above $10,000, regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the Intercompany Receivable account (1500) always require human review due to consolidation materiality (tier_override=T2)."
+  - "Matches involving the Intercompany Payable account (2500) always require human review due to consolidation materiality (tier_override=T2)."
+  - "All exceptions older than 5 business days must be flagged for escalation to the finance controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "1500"
+  - "2500"
+
+entities:
+  - entity_id: acme-corp
+    timezone: "America/Chicago"
+    cutoff_time: "23:59"
+    calendar: "US_FEDERAL"
+    base_currency: "USD"
+    overrides:
+      materiality_threshold_usd: "10000"
+
+fx_rates:
+  "EUR:USD": "1.10"
+  "GBP:USD": "1.28"

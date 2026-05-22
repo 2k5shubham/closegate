@@ -399,6 +399,406 @@ def sweeper_aged_exception(
     )
 
 
+@sweeper_app.command("recovery")
+def sweeper_recovery(
+    max_age_seconds: int = typer.Option(
+        3600,
+        "--max-age-seconds",
+        help=(
+            "Release advisory locks acquired more than this many seconds "
+            "ago. Default matches the workflow_run FSM timeout (1h)."
+        ),
+    ),
+    outbox_event_type: str | None = typer.Option(
+        None,
+        "--outbox-event",
+        help="Optional outbox event_type to queue per recovered lock.",
+    ),
+) -> None:
+    """Release stale advisory locks left behind by crashed workflows.
+
+    Should run at process startup (the container entrypoint does this
+    in `engine` mode). Idempotent: re-running on a clean DB is a no-op.
+    """
+    from closegate_engine.workers.recovery_sweeper import RecoverySweeper
+
+    settings = load_settings()
+    sweeper = RecoverySweeper(
+        db_path=settings.db_path,
+        stale_threshold_seconds=max_age_seconds,
+        outbox_event_type=outbox_event_type,
+    )
+    counts = sweeper.run()
+    console.print(
+        f"[green]recovery sweep:[/green] "
+        f"scanned={counts.scanned} recovered={counts.recovered}"
+    )
+
+
+@app.command("sweep-stale-locks")
+def sweep_stale_locks(
+    max_age_seconds: int = typer.Option(
+        3600,
+        "--max-age-seconds",
+        help="Same as `sweeper recovery --max-age-seconds`.",
+    ),
+) -> None:
+    """Alias for `sweeper recovery` — one-shot recovery sweep at startup.
+
+    Intended to be wired into container start (`deploy/entrypoint.sh`)
+    or `make demo` before serving traffic.
+    """
+    sweeper_recovery(max_age_seconds=max_age_seconds, outbox_event_type=None)
+
+
+outbox_app = typer.Typer(
+    name="outbox",
+    help="Outbox queue inspection + worker invocation (M7; SOC 2 CC4.2).",
+    no_args_is_help=True,
+)
+app.add_typer(outbox_app, name="outbox")
+
+
+@outbox_app.command("status")
+def outbox_status(
+    limit: int = typer.Option(
+        20,
+        "--limit",
+        "-n",
+        help="Max rows to display in the dead-letter tail.",
+    ),
+) -> None:
+    """Report pending + dead-letter outbox queue depth.
+
+    Output is structured so the SOC 2 nightly monitor can parse it +
+    detect dead-letter accumulation as a CC4.2 deficiency. Non-zero
+    dead-letter count exits with code 2 so cron / CI / soc2-monitor
+    can detect alert state.
+    """
+    from closegate_engine.store import db as dbmod
+    from closegate_engine.workers.outbox import OutboxRepo
+
+    settings = load_settings()
+    cx = dbmod.connect(settings.db_path)
+    try:
+        rows = cx.execute(
+            "SELECT status, COUNT(*) c FROM outbox GROUP BY status"
+        ).fetchall()
+        counts = {r["status"]: r["c"] for r in rows}
+        dead_letter = OutboxRepo.list_dead_letter(cx, limit=limit)
+    finally:
+        cx.close()
+
+    console.print("[bold]Outbox queue status[/bold]")
+    for status in ("PENDING", "PROCESSED", "FAILED", "DEAD_LETTER"):
+        n = counts.get(status, 0)
+        colour = "red" if status == "DEAD_LETTER" and n > 0 else "white"
+        console.print(f"  [{colour}]{status:12s}{n}[/{colour}]")
+
+    if dead_letter:
+        console.print()
+        console.print(f"[red bold]Dead-letter tail (latest {len(dead_letter)}):[/red bold]")
+        for entry in dead_letter:
+            console.print(
+                f"  [red]{entry.id[:8]}…[/red] {entry.event_type!r:30s} "
+                f"attempts={entry.attempts} last_error={entry.last_error}"
+            )
+
+    if counts.get("DEAD_LETTER", 0) > 0:
+        raise typer.Exit(code=2)
+
+
+@outbox_app.command("drain")
+def outbox_drain(
+    once: bool = typer.Option(
+        True,
+        "--once/--forever",
+        help="One-shot drain (default) or run-forever loop.",
+    ),
+    poll_seconds: float = typer.Option(
+        10.0,
+        "--poll-seconds",
+        help="When --forever: poll interval between drain passes.",
+    ),
+) -> None:
+    """Drain the outbox by calling a no-op dispatcher.
+
+    For real deployments, wire your own dispatcher (Slack, webhook, etc.)
+    into a custom `OutboxWorker` instance. This command exists so the
+    SOC 2 monitor can exercise the dead-letter path on demand without a
+    real downstream service.
+    """
+    from closegate_engine.workers.outbox import OutboxWorker
+
+    def _noop_dispatcher(event_type: str, payload: dict) -> None:
+        console.print(f"[dim]dispatched {event_type!r}[/dim]")
+
+    settings = load_settings()
+    worker = OutboxWorker(db_path=settings.db_path, dispatcher=_noop_dispatcher)
+    if once:
+        counts = worker.drain()
+        console.print(f"[green]drained:[/green] {counts}")
+    else:
+        worker.run_forever(poll_interval_seconds=poll_seconds)
+
+
+demo_app = typer.Typer(
+    name="demo",
+    help="Reference workflow demos (M7 multi-jurisdiction, etc.).",
+    no_args_is_help=True,
+)
+app.add_typer(demo_app, name="demo")
+
+
+@demo_app.command("multi-jurisdiction")
+def demo_multi_jurisdiction(
+    pack: str = typer.Option(
+        "apac-holdco",
+        "--pack",
+        help="Multi-entity seed pack to load. apac-holdco is the 5-entity reference.",
+    ),
+    fx_adapter: str = typer.Option(
+        "fixed",
+        "--fx-adapter",
+        help="FxRateAdapter name (fixed | ecb_daily | open_exchange_rates).",
+    ),
+    ic_matcher: str = typer.Option(
+        "account_code_pair",
+        "--ic-matcher",
+        help="IntercompanyMatcher name (none | account_code_pair | json_rules).",
+    ),
+    json_output: bool = typer.Option(
+        False,
+        "--json",
+        help="Emit a machine-readable summary instead of pretty rich output.",
+    ),
+) -> None:
+    """Run an end-to-end multi-jurisdiction reconciliation close.
+
+    Loads the named seed pack, runs the IC matcher first, then the
+    regular reconciliation pipeline, then surfaces multi-tz overlap
+    windows from the entity registry. Output summarises per-entity
+    activity for the case-study + auditor-walkthrough flow.
+    """
+    import json as _json
+    import os as _os
+    from calendar import monthrange as _monthrange
+    from datetime import date as _date
+    from datetime import datetime as _datetime
+    from decimal import Decimal as _Decimal
+
+    from closegate_engine.domain.models import Entry, EntrySide, EntryState
+    from closegate_engine.engine.matchers.intercompany import get_ic_matcher
+    from closegate_engine.store import db as dbmod
+    from closegate_engine.store.seed import load_entries_into_db
+    from closegate_policy.entity_overlap import (
+        detect_overlap_windows,
+        overlap_analysis_to_dict,
+        parse_entities_from_dicts,
+    )
+    from closegate_policy.fx import get_fx_adapter
+
+    pack_dir = Path("seeds") / pack
+    if not pack_dir.is_dir():
+        console.print(
+            f"[red]✗ seed pack directory not found: {pack_dir}[/red]\n"
+            f"  Run `python -m seeds.generator --pack {pack} --seed 42 "
+            f"--out seeds/{pack}` first."
+        )
+        raise typer.Exit(code=1)
+
+    settings = load_settings().model_copy(update={
+        "seed_dir": pack_dir,
+        "fx_adapter_name": fx_adapter,
+        "ic_matcher_name": ic_matcher,
+    })
+
+    # Env-driven resolvers pick up the chosen adapters.
+    _os.environ["CLOSEGATE_FX_ADAPTER"] = fx_adapter
+    _os.environ["CLOSEGATE_IC_MATCHER"] = ic_matcher
+
+    if settings.db_path.exists():
+        settings.db_path.unlink()
+    cx = dbmod.connect(settings.db_path)
+    dbmod.apply_schema(cx)
+    counts = load_entries_into_db(cx, settings)
+
+    fx = get_fx_adapter(fx_adapter)
+    ic = get_ic_matcher(ic_matcher)
+
+    entities_data = []
+    if settings.entities_path.is_file():
+        entities_data = _json.loads(settings.entities_path.read_text())
+
+    # Pull all entries to feed the IC matcher.
+    rows = cx.execute("SELECT * FROM entries").fetchall()
+    entries: list[Entry] = []
+    for r in rows:
+        try:
+            entries.append(Entry(
+                entry_id=r["entry_id"],
+                side=EntrySide(r["side"]),
+                account_code=r["account_code"],
+                account_name=r["account_name"],
+                amount=_Decimal(str(r["amount"])),
+                currency=r["currency"],
+                counterparty=r["counterparty"],
+                reference=r["reference"],
+                ts=_datetime.fromisoformat(r["ts"]),
+                state=EntryState(r["state"]),
+            ))
+        except Exception:
+            continue
+
+    ic_pairs = ic.find_pairs(entries, entities_data)
+
+    by_entity: dict[str, int] = {}
+    for entry in entries:
+        ref = entry.reference or ""
+        owner = ref.split("::", 1)[0] if "::" in ref else "<unattributed>"
+        by_entity[owner] = by_entity.get(owner, 0) + 1
+
+    today = _date.today()
+    period_end = _date(today.year, today.month, _monthrange(today.year, today.month)[1])
+    overlap = overlap_analysis_to_dict(
+        detect_overlap_windows(
+            parse_entities_from_dicts(entities_data) if entities_data else [],
+            period_end,
+        )
+    )
+
+    cx.close()
+
+    summary = {
+        "pack": pack,
+        "seed_dir": str(pack_dir),
+        "entries_loaded": counts,
+        "per_entity_entry_counts": dict(sorted(by_entity.items())),
+        "fx_adapter": {
+            "name": fx.name,
+            "health": {"healthy": fx.health().healthy, "reason": fx.health().reason},
+        },
+        "ic_matcher": {
+            "name": ic.name,
+            "pairs_found": len(ic_pairs),
+            "sample": [
+                {
+                    "from_entity": p.from_entity_id,
+                    "to_entity": p.to_entity_id,
+                    "from_entry": p.from_entry_id,
+                    "to_entry": p.to_entry_id,
+                    "amount": str(p.amount),
+                    "currency_pair": p.currency_pair,
+                }
+                for p in ic_pairs[:5]
+            ],
+        },
+        "multi_tz_overlap": overlap,
+        "period_end": period_end.isoformat(),
+    }
+
+    if json_output:
+        console.print_json(_json.dumps(summary))
+        return
+
+    console.print(f"[bold cyan]Multi-jurisdiction demo: {pack}[/bold cyan]")
+    console.print(f"  Seed:           {pack_dir}")
+    console.print(f"  Entries loaded: {counts['gl']} GL + {counts['sl']} SL")
+    console.print()
+    console.print("[bold]Per-entity entry counts[/bold]")
+    for entity_id, n in sorted(by_entity.items()):
+        console.print(f"  {entity_id:20s} {n} entries")
+    console.print()
+    console.print(
+        f"[bold]FX adapter:[/bold] {fx.name} — "
+        f"{'[green]healthy[/green]' if fx.health().healthy else '[red]unhealthy[/red]'}"
+    )
+    console.print(
+        f"[bold]IC matcher:[/bold] {ic.name} → "
+        f"{len(ic_pairs)} pairs found"
+    )
+    if ic_pairs:
+        for p in ic_pairs[:5]:
+            console.print(
+                f"  [dim]{p.from_entity_id:12s}[/dim] → "
+                f"[dim]{p.to_entity_id:12s}[/dim] "
+                f"[yellow]{p.amount:>12}[/yellow] {p.currency_pair} "
+                f"({p.from_entry_id} ↔ {p.to_entry_id})"
+            )
+        if len(ic_pairs) > 5:
+            console.print(f"  [dim]… +{len(ic_pairs) - 5} more[/dim]")
+    console.print()
+    if overlap.get("has_overlap"):
+        console.print(f"[bold]Multi-tz overlap windows ({period_end}):[/bold]")
+        for w in overlap.get("windows", []):
+            console.print(
+                f"  [magenta]{w.get('start_utc')} → {w.get('end_utc')}[/magenta] "
+                f"(closed: {', '.join(w.get('entities_closed', []))})"
+            )
+    else:
+        console.print("[dim]No multi-tz overlap windows (single-entity or aligned cutoffs)[/dim]")
+
+
+@app.command("impact-calc")
+def impact_calc(
+    seed_pack: str = typer.Option(
+        "saas",
+        "--seed-pack",
+        help="Seed pack to ground the impact calc in (saas|acme|holdco|fintech|jp-multi|apac-holdco).",
+    ),
+    fte_count: int = typer.Option(
+        5,
+        "--fte-count",
+        help="Finance-team FTE count used to spread saved hours.",
+    ),
+    hourly_rate_usd: str = typer.Option(
+        "125",
+        "--hourly-rate-usd",
+        help="Fully-loaded hourly cost per FTE (USD).",
+    ),
+    close_days: int = typer.Option(
+        6,
+        "--close-days",
+        help="Business days the close takes today; used for sensitivity tooling.",
+    ),
+    out: str = typer.Option(
+        "",
+        "--out",
+        help="Path to write the JSON report (omit → stdout).",
+    ),
+) -> None:
+    """Compute the close-cycle impact of closegate against a seed pack.
+
+    Outputs a JSON report with: time savings (hours/year, $/year), cost,
+    ROI%, payback months, the SOC 2 evidence outputs the pack produces,
+    and citation anchors for every number. Reproducible: same inputs →
+    same outputs.
+
+    Powers (a) `make case-study` (regenerates case-study markdown from
+    live runs), (b) the `/api/impact-calc` endpoint that drives the
+    workspace's RoiWidget, and (c) ad-hoc CFO-pitch math.
+    """
+    from decimal import Decimal as _Decimal
+
+    from closegate_engine.impact import ImpactInputs, calculate
+
+    inputs = ImpactInputs(
+        pack=seed_pack,
+        fte_count=fte_count,
+        hourly_rate_usd=_Decimal(hourly_rate_usd),
+        close_days=close_days,
+    )
+    report = calculate(inputs)
+
+    blob = json.dumps(report.to_dict(), indent=2)
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(blob)
+        console.print(f"[green]✓ wrote impact report to {out}[/green]")
+    else:
+        console.print(blob)
+
+
 def _entries_count(cx: sqlite3.Connection) -> int:
     return cx.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
 
@@ -816,6 +1216,99 @@ def mcp_inspect() -> None:
     console.print("\n[bold]Resource templates[/bold]")
     for t in templates:
         console.print(f"  - {t.uriTemplate}")
+
+
+# ---------------------------------------------------------------------------
+# SOC 2 evidence + monitoring (M7 B.2 + B.3)
+# ---------------------------------------------------------------------------
+
+
+@app.command("audit-evidence-export")
+def audit_evidence_export(
+    since: str = typer.Option(..., help="ISO-8601 start of window (inclusive). e.g. 2026-01-01"),
+    until: str = typer.Option(..., help="ISO-8601 end of window (exclusive). e.g. 2026-04-01"),
+    sample_size: int = typer.Option(500, help="Audit-log sample size"),
+    out: Path = typer.Option(Path("evidence.zip"), help="Path to write the zip bundle"),
+) -> None:
+    """Bundle the SOC 2 PBC artifacts for a window into a single zip.
+
+    Reads from the local SQLite (audit_events, outbox_events), git
+    history (policy.yaml versions), and evals/results/. No network
+    access; safe to run during an audit walkthrough.
+
+    The zip contains: audit_events_sample.csv, actors.csv,
+    outbox_dead_letters.csv, policy_yaml_versions.json, eval_runs.json,
+    sweeper_runs.csv, README.md (TSC mapping).
+    """
+    from closegate_engine.soc2 import build_evidence_bundle, write_evidence_zip
+
+    settings = load_settings()
+    db_path = Path(settings.db_path)
+    if not db_path.is_file():
+        console.print(f"[red]✗[/red] database not found at {db_path}")
+        raise typer.Exit(code=1)
+
+    repo_root = Path.cwd()
+    bundle = build_evidence_bundle(
+        db_path=db_path,
+        repo_root=repo_root,
+        since=since,
+        until=until,
+        sample_size=sample_size,
+    )
+    write_evidence_zip(bundle, out)
+    console.print(f"[green]✓[/green] wrote {len(bundle.files)} files to {out}")
+    for name, data in bundle.files.items():
+        console.print(f"    · {name} ({len(data)} bytes)")
+
+
+@app.command("soc2-monitor")
+def soc2_monitor(
+    out: Path = typer.Option(
+        Path("soc2-monitor.json"),
+        help="Path to write the monitor JSON artifact",
+    ),
+    slack_webhook: str | None = typer.Option(
+        None,
+        envvar="CLOSEGATE_SLACK_HOOK",
+        help="Optional Slack webhook URL — posts on regression",
+    ),
+    fail_on_regression: bool = typer.Option(
+        True,
+        help="Exit with code 2 when any deterministic dimension is FAIL/MISSING",
+    ),
+) -> None:
+    """Type 2 continuous-monitoring artifact for SOC 2 CC4.2.
+
+    Reads ``evals/results/latest/summary.json`` + judges the
+    deterministic dimensions (matching_accuracy, policy_enforcement,
+    latency) against thresholds. Writes a JSON artifact + optionally
+    posts to Slack on regression.
+
+    Intended to run nightly via GitHub Actions or cron. Pairs with
+    ``audit-evidence-export`` for the auditor walkthrough.
+    """
+    from closegate_engine.soc2 import evaluate_monitor, post_to_slack
+
+    repo_root = Path.cwd()
+    report = evaluate_monitor(repo_root)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report.to_dict(), indent=2))
+
+    for row in report.deterministic_rows:
+        icon = {"OK": "[green]✓[/green]",
+                "FAIL": "[red]✗[/red]",
+                "MISSING": "[yellow]?[/yellow]",
+                "SKIPPED": "[blue]·[/blue]"}.get(row.status, " ")
+        console.print(f"  {icon} {row.dimension}: {row.status} — {row.headline}")
+
+    if not report.overall_ok and slack_webhook:
+        post_to_slack(slack_webhook, report)
+
+    if not report.overall_ok and fail_on_regression:
+        console.print("[red]→[/red] SOC 2 monitor failed: see {out}".format(out=out))
+        raise typer.Exit(code=2)
+    console.print(f"[green]✓[/green] monitor artifact: {out}")
 
 
 if __name__ == "__main__":

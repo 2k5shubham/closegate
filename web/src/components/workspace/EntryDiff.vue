@@ -30,7 +30,7 @@ const counterpartyMismatch = computed(() => {
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <!-- GL side -->
     <div class="rounded border border-slate-200 bg-slate-50 p-3">
       <div class="text-[10px] uppercase tracking-wide text-slate-500 mb-1">General Ledger</div>

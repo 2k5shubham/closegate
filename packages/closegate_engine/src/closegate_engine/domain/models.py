@@ -45,6 +45,11 @@ class MatchType(str, Enum):
     EXACT = "exact_match"
     FUZZY = "fuzzy_match"
     MULTI_TO_ONE = "multi_to_one"
+    # M7 D — intercompany pairs across entities (e.g. JP-parent 1500 ↔
+    # IN-sub 2500). Discovered by an IntercompanyMatcher in the recon
+    # pipeline's first pass; tier-routed at T2 by default since IC is
+    # SOX-significant.
+    INTERCOMPANY = "intercompany"
 
 
 class MatchSource(str, Enum):

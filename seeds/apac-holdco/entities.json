@@ -1,0 +1,42 @@
+[
+  {
+    "entity_id": "us-parent",
+    "name": "Pacific Rim Holdings, Inc. (US Parent)",
+    "timezone": "America/New_York",
+    "cutoff_time": "23:59",
+    "calendar": "US_FEDERAL",
+    "base_currency": "USD"
+  },
+  {
+    "entity_id": "jp-sub",
+    "name": "Pacific Rim Japan KK",
+    "timezone": "Asia/Tokyo",
+    "cutoff_time": "15:00",
+    "calendar": "JP_TSE",
+    "base_currency": "JPY"
+  },
+  {
+    "entity_id": "in-sub",
+    "name": "Pacific Rim India Pvt Ltd",
+    "timezone": "Asia/Kolkata",
+    "cutoff_time": "18:30",
+    "calendar": "IN_NSE",
+    "base_currency": "INR"
+  },
+  {
+    "entity_id": "au-sub",
+    "name": "Pacific Rim Australia Pty Ltd",
+    "timezone": "Australia/Sydney",
+    "cutoff_time": "17:00",
+    "calendar": "AU_ASX",
+    "base_currency": "AUD"
+  },
+  {
+    "entity_id": "sg-sub",
+    "name": "Pacific Rim Singapore Pte Ltd",
+    "timezone": "Asia/Singapore",
+    "cutoff_time": "17:00",
+    "calendar": "CIVIL_US",
+    "base_currency": "SGD"
+  }
+]

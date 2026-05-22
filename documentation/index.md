@@ -83,10 +83,13 @@ Control mapping to SOC 2 / NIST AI RMF / PCAOB / SOX 404, sample PBC list,
 | **MCP tools shipped** | 18, tier-routed T0–T3 |
 | **State machines** | 7 (match, approval, workflow run, agent session, ingestion job, exception, period close) |
 | **Vendor adapters** | 7 (Stripe, Plaid, Mercury, QuickBooks, NetSuite, Codat, Merge) + CSV + BYO |
-| **Calendars** | US Federal / NYSE / SIFMA, EU TARGET2, UK BACS, JP TSE / BoJ, IN NSE / BSE / RBI |
+| **Calendars** | US Federal / NYSE / SIFMA, EU TARGET2, UK BACS, JP TSE / BoJ, IN NSE / BSE, **AU ASX, CA TSX** (M7) |
+| **FX adapters** | `fixed` (policy.yaml table), `ecb_daily` (ECB free feed), `open_exchange_rates` scaffold — pluggable via `CLOSEGATE_FX_ADAPTER` (M7) |
+| **Intercompany matcher** | `none`, `account_code_pair`, `json_rules` — pluggable via `CLOSEGATE_IC_MATCHER` (M7) |
+| **Seed packs** | 6 — `saas`, `acme`, `holdco`, `fintech`, `jp-multi`, `apac-holdco` (M7) |
 | **Eval harness** | 4 dimensions — matching accuracy, policy enforcement, adversarial robustness, latency |
-| **Test suite** | 847 tests passing |
-| **Status** | Alpha — pre-1.0; see [versioning + deprecation policy](about/versioning-and-deprecation.md) |
+| **Test suite** | **986** tests passing |
+| **Status** | Alpha — pre-1.0; M7 (SOC 2 Type 2 monitoring, jurisdictions, FX/IC matcher, ROI widget) shipped 2026-05. See [versioning + deprecation policy](about/versioning-and-deprecation.md) |
 
 ## Why this exists
 

@@ -105,14 +105,14 @@ onMounted(refreshAll);
 </script>
 
 <template>
-  <div class="px-4 lg:px-6 py-4 space-y-4">
-    <div class="flex items-baseline justify-between">
-      <h2 class="text-lg font-semibold text-slate-900">
+  <div class="px-3 sm:px-4 lg:px-6 py-4 space-y-4">
+    <div class="flex items-baseline justify-between gap-2 flex-wrap">
+      <h2 class="text-base sm:text-lg font-semibold text-slate-900">
         AP 3-way match
         <span class="text-xs font-normal text-slate-500 ml-2">M3 alpha · workflow</span>
       </h2>
       <button
-        class="text-xs px-2 py-1 rounded bg-white border border-slate-200 hover:bg-slate-50"
+        class="text-xs px-3 py-2 sm:py-1 rounded bg-white border border-slate-200 hover:bg-slate-50 min-h-[40px] sm:min-h-0"
         @click="refreshAll"
       >
         Refresh

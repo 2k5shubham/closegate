@@ -13,6 +13,19 @@ defaults below match a typical Series A B2B SaaS team; edit them to match yours,
 the sensitivity analysis at the bottom before sharing the output with your board.
 </div>
 
+!!! tip "Prefer the live calculator?"
+
+    Running closegate locally? The Advanced tab in the workspace ships a
+    [ROI widget](../about/soc2-self-attestation.md) that calls
+    `closegate-engine impact-calc` against your actual seed pack — every
+    figure is reproducible from the CLI. The static calculator on this
+    page is for readers without a local install; the live widget is the
+    one to cite to your audit committee.
+
+    Reproduce any figure from the live widget on the command line:
+    `closegate-engine impact-calc --seed-pack <pack> --fte-count N
+    --hourly-rate-usd X --close-days N`. Returns deterministic JSON.
+
 <form id="roi-calc" style="background: var(--md-default-bg-color); padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--md-default-fg-color--lightest); margin: 1rem 0;">
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
     <label style="grid-column: 1 / -1;">

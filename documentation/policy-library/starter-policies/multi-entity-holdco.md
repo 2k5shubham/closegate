@@ -1,6 +1,6 @@
 ---
 title: Starter policy — multi-entity holdco
-description: The starter closegate policy.yaml for a multi-entity holdco with cross-jurisdiction subsidiaries — multi-currency, multi-tz cutoffs, intercompany recon.
+description: closegate starter policy.yaml for a US-parent + UK + DE multi-entity holdco — per-entity timezones, multi-currency, intercompany 1500/2500 forced-human.
 ---
 
 # Starter policy: multi-entity holdco
@@ -14,6 +14,13 @@ exposure (USD/GBP/EUR or similar), and multi-tz close cutoffs that
 need explicit reconciliation. Built around the `seeds/holdco/`
 synthetic pack (US-parent + UK-sub + DE-sub).
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/multi-entity-holdco.yaml`](yaml/multi-entity-holdco.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 ## When to fork this
 
@@ -173,3 +180,5 @@ watch the gate route both sides to HITL.
 - [Multi-tz close overlap](../../reference/timezone-and-calendar.md#per-entity-policy) — how to read the dashboard banner
 - [Period close FSM](../../concepts/state-machines.md) — the reopen lifecycle for closed periods
 - [policy.yaml reference](../../reference/policy-yaml-reference.md) — every field documented
+
+_As-of: 2026-05_

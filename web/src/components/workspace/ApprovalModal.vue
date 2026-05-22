@@ -110,14 +110,14 @@ function close() {
     @click.self="close"
   >
     <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-      <header class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-semibold">{{ title }}</h2>
-          <div class="text-xs text-slate-500 mt-0.5 font-mono">{{ match.id }}</div>
+      <header class="px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200 flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg font-semibold">{{ title }}</h2>
+          <div class="text-xs text-slate-500 mt-0.5 font-mono truncate">{{ match.id }}</div>
         </div>
-        <div class="text-right">
+        <div class="text-right shrink-0">
           <div
-            class="text-2xl font-semibold tabular-nums"
+            class="text-xl sm:text-2xl font-semibold tabular-nums"
             :class="aboveThreshold ? 'text-amber-700' : 'text-slate-900'"
           >
             {{ fmtUsd(match.amount_usd) }}
@@ -172,16 +172,16 @@ function close() {
         {{ error }}
       </section>
 
-      <footer class="px-5 py-3 border-t border-slate-200 flex items-center justify-end gap-2">
+      <footer class="px-4 sm:px-5 py-3 border-t border-slate-200 flex items-center justify-end gap-2 sticky bottom-0 bg-white">
         <button
-          class="px-3 py-1.5 rounded-md text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 min-h-[40px]"
           @click="close"
           :disabled="submitting"
         >
           Cancel
         </button>
         <button
-          class="px-3 py-1.5 rounded-md text-sm font-medium text-white disabled:opacity-50"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm font-medium text-white disabled:opacity-50 min-h-[40px]"
           :class="isReject ? 'bg-rose-700 hover:bg-rose-600' : 'bg-slate-900 hover:bg-slate-800'"
           @click="submit"
           :disabled="submitting"

@@ -1,6 +1,6 @@
 ---
 title: Starter policy — fintech / payments processor
-description: The starter closegate policy.yaml for a US payments processor with segregated customer funds — multi-currency, daily card-network settlement, FX tolerance.
+description: closegate starter policy.yaml for a US payments processor with segregated customer funds — USD base, $25K materiality, multi-currency FX buffer narrative.
 ---
 
 # Starter policy: fintech / payments processor
@@ -14,6 +14,13 @@ settles daily across card networks / bank rails, has multi-currency
 exposure, and needs higher fuzzy-match tolerance for FX skew. Built
 around the `seeds/fintech/` synthetic pack.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/fintech-payments.yaml`](yaml/fintech-payments.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 ## When to fork this
 
@@ -158,3 +165,5 @@ strategies:
 - [Currency and rounding](../../reference/currency-and-rounding.md) — multi-currency precision
 - [Timezone and calendar](../../reference/timezone-and-calendar.md) — settlement cutoff timing
 - [policy.yaml reference](../../reference/policy-yaml-reference.md) — every field documented
+
+_As-of: 2026-05_

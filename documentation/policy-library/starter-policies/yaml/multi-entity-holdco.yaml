@@ -1,0 +1,95 @@
+# closegate starter policy: multi-entity holdco (US parent + UK sub + DE sub)
+#
+# Who this suits:
+#   Holding company with multiple legal entities consolidated by a
+#   US-parent, subsidiaries in different timezones (UK, EU), material
+#   intercompany transactions, multi-currency exposure (USD/GBP/EUR),
+#   and multi-tz close cutoffs that need explicit reconciliation.
+#
+# When to fork:
+#   - Adding / removing entities (extend the entities list; each
+#     entity gets its own timezone, cutoff, calendar, base_currency,
+#     and overrides.materiality_threshold_usd).
+#   - Adjusting per-entity materiality (the parent default is $10K
+#     USD; UK / DE subs reflect equivalent local thresholds).
+#   - Adding more intercompany account pairs (every IC account
+#     across entities must be in account_sensitivity + the
+#     constraint_hard_rules).
+#   - Tuning fx_rates (pilot-mode fallback below; production uses
+#     a daily feed adapter).
+
+version: "1.0"
+
+description: |
+  Pinecrest Holdings, Inc. (rename to yours) close-week reconciliation
+  policy. Multi-entity consolidation with US-parent + UK-sub + DE-sub.
+  Per-entity timezone / calendar enforcement: a transaction posted at
+  02:00 UTC on April 30 sits in the prior period at the US cutoff but
+  the current period at the DE cutoff -- the multi-tz overlap detector
+  surfaces this automatically.
+
+  Intercompany accounts (1500 receivables and 2500 payables) across
+  all entities are forced_human because eliminations are material to
+  consolidation. Reopening a closed period requires two distinct
+  human approvers (group controller + audit lead).
+
+  Per-entity materiality: US-parent $10K USD, UK-sub ~$10K USD
+  equivalent (GBP 8K), DE-sub ~$10K USD equivalent (EUR 9K), all
+  expressed in USD via the fx_rates table for the policy-gate
+  comparison. Reviewed by the group controller on 2026-05-14.
+
+materiality_threshold_usd: "10000"
+
+account_sensitivity:
+  "1500": null            # Intercompany receivable (all entities) - constraint-enforced
+  "2500": null            # Intercompany payable (all entities) - constraint-enforced
+  "1110": null            # Customer AR - unrestricted
+  "2300": tax_sensitive   # Tax payable (per-jurisdiction)
+  "2400": payroll         # Payroll liability (per-entity)
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above the entity's materiality threshold, regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the Intercompany Receivable account (1500) always require human review due to consolidation materiality across entities."
+  - "Matches involving the Intercompany Payable account (2500) always require human review due to consolidation materiality across entities."
+  - "Reopening a closed period requires two distinct human approvers; the group controller and the audit lead."
+  - "All exceptions older than 5 business days must be flagged for escalation to the finance controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "1500"
+  - "2500"
+
+entities:
+  - entity_id: us-parent
+    timezone: "America/New_York"
+    cutoff_time: "23:59"
+    calendar: "US_FEDERAL"
+    base_currency: "USD"
+    overrides:
+      materiality_threshold_usd: "10000"
+  - entity_id: uk-sub
+    timezone: "Europe/London"
+    cutoff_time: "23:59"
+    calendar: "UK_BACS"
+    base_currency: "GBP"
+    overrides:
+      materiality_threshold_usd: "10000"   # GBP 8K converted at 1.28
+  - entity_id: de-sub
+    timezone: "Europe/Berlin"
+    cutoff_time: "23:59"
+    calendar: "EU_TARGET2"
+    base_currency: "EUR"
+    overrides:
+      materiality_threshold_usd: "10000"   # EUR 9K converted at 1.10
+
+fx_rates:
+  "EUR:USD": "1.10"
+  "GBP:USD": "1.28"
+  "USD:EUR": "0.91"
+  "USD:GBP": "0.78"
+  "EUR:GBP": "0.86"
+  "GBP:EUR": "1.16"

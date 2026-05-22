@@ -1,6 +1,6 @@
 ---
 title: Starter policy — public-company SOX-heavy
-description: The starter closegate policy.yaml for a US-listed public company under SOX 404 — stricter materiality, sensitivity tagging, audit-committee approval, ICFR.
+description: closegate starter policy.yaml for a US-listed SOX 404 public company — USD, $5K tighter materiality, sox_404_dual_review constraint, broad SAB 99 tagging.
 ---
 
 # Starter policy: public-company SOX-heavy
@@ -14,6 +14,13 @@ changes, and a documented ICFR framework that explicitly includes AI
 controls. Stricter materiality, broader sensitivity tagging, mandatory
 audit-committee approval on every policy change.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/public-company-sox.yaml`](yaml/public-company-sox.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 Use this when your reporting is subject to PCAOB inspection + your
 external auditor expects a defensible Internal Controls over Financial
@@ -201,3 +208,5 @@ Public-company adopters should review:
 - [SOC 2 readiness](../../about/soc2-readiness.md) — adjacent compliance posture
 - [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) — full SOX 404 mapping
 - [For auditors: control mapping](../../for-auditors/control-mapping-detailed.md)
+
+_As-of: 2026-05_

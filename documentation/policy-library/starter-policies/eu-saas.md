@@ -1,6 +1,6 @@
 ---
 title: Starter policy — EU B2B SaaS
-description: The starter closegate policy.yaml for an EU-incorporated B2B SaaS company (German GmbH or Irish Ltd default) — EUR base, TARGET2, IFRS-for-SMEs, OSS VAT.
+description: closegate starter policy.yaml for an EU-incorporated B2B SaaS (DE GmbH default) — EUR base, EU_TARGET2, IFRS, €9K materiality, GDPR Art. 22 HITL framing.
 ---
 
 # Starter policy: EU B2B SaaS
@@ -13,6 +13,13 @@ settlement, per-country civil calendars, IFRS-for-SMEs / HGB
 reporting, OSS one-stop-shop VAT handling, and GDPR Article 22
 auditable HITL on automated decisions producing legal effects.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/eu-saas.yaml`](yaml/eu-saas.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 Diverges from
 the [US SaaS starter](saas-startup.md) on:
@@ -157,3 +164,5 @@ The full per-country control-mapping docs ship in M5b. Until then, your
 DPO + statutory auditor can read the
 [US `COMPLIANCE.md`](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
 and apply the table above.
+
+_As-of: 2026-05_

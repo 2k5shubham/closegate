@@ -14,6 +14,33 @@ business days under Big-4 / SOC 2 Type 2 scrutiny. The numbers below
 are illustrative; the patterns are real.
 </div>
 
+## Reproduce these numbers
+
+As-of: **2026-05-20**. All ROI figures here come from
+`closegate-engine impact-calc --seed-pack fintech --fte-count 12
+--hourly-rate-usd 180 --close-days 7`. Re-run it to verify.
+
+| Figure | Value | Source |
+|---|---|---|
+| Pack entries (GL + SL) | 311 | seed pack fact |
+| Exceptions per close | 31 | 10% exception fraction |
+| Manual hours / close | 6.2 hrs | 31 × 12 min ([FloQast 2024](https://floqast.com/the-close-process-2024)) |
+| Hours saved / year | 29.76 hrs | 12 closes × 40% automatable |
+| Annual $ saved | **$5,357** | 29.76 hrs × $180 senior-controller rate |
+| Annual cost | $305.40 | $0.45/close × 12 + $25/month infra |
+| **First-year ROI** | **1,754%** | ($5,357 − $305) / $305 × 100 |
+| **Payback** | **0.7 months** | ≈ 3 weeks |
+| Fraud-loss avoidance (1 prevented event / yr) | $145,000 | [ACFE 2024 RTTN](https://acfepublic.s3.us-west-2.amazonaws.com/2024-Report-to-the-Nations.pdf) |
+
+The fraud-loss row deserves a footnote: even one prevented late-discovered
+fraud event per year (median $145K per ACFE 2024) dwarfs the automation
+savings. closegate's SoD + audit trail is in scope for this; the
+calculator doesn't claim it, but the board case-study deck should.
+
+> **Try it interactively.** The
+> [ROI calculator](../for-cfos/roi-calculator.md) lets you slide FTE
+> count, hourly rate, and close-days against the same model.
+
 ## The company
 
 - Series B payments processor; ~200 people; $40M ARR; ~5M

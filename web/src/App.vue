@@ -31,45 +31,45 @@ const userLabel = computed(() => {
     <!-- Sticky header — stays at the top while the page scrolls. z-30 keeps
          it under the chat drawer (z-40) and the modal (z-50). -->
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div class="px-4 lg:px-6 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded bg-slate-900 text-white grid place-items-center text-sm font-bold">cg</div>
-          <h1 class="text-lg font-semibold">closegate</h1>
-          <span class="text-xs text-slate-500">v0.1 · demo</span>
+      <div class="px-3 sm:px-4 lg:px-6 py-2 sm:py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div class="w-8 h-8 rounded bg-slate-900 text-white grid place-items-center text-sm font-bold shrink-0">cg</div>
+          <h1 class="text-base sm:text-lg font-semibold">closegate</h1>
+          <span class="hidden sm:inline text-xs text-slate-500">v0.1 · demo</span>
         </div>
-        <nav class="flex items-center gap-3 text-sm">
-          <div class="flex gap-1">
+        <nav class="flex items-center gap-1 sm:gap-3 text-sm">
+          <div class="flex gap-0.5 sm:gap-1">
             <button
-              class="px-3 py-1.5 rounded-md transition"
+              class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-md transition min-h-[40px] sm:min-h-0 text-xs sm:text-sm"
               :class="tab === 'workspace' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
               @click="tab = 'workspace'"
             >
               Workspace
             </button>
             <button
-              class="px-3 py-1.5 rounded-md transition"
+              class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-md transition min-h-[40px] sm:min-h-0 text-xs sm:text-sm"
               :class="tab === 'ap' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
               @click="tab = 'ap'"
             >
-              AP 3-way <span class="text-[10px] uppercase ml-1 opacity-70">alpha</span>
+              AP<span class="hidden sm:inline"> 3-way</span> <span class="text-[10px] uppercase ml-1 opacity-70">alpha</span>
             </button>
             <button
-              class="px-3 py-1.5 rounded-md transition"
+              class="px-2 sm:px-3 py-2 sm:py-1.5 rounded-md transition min-h-[40px] sm:min-h-0 text-xs sm:text-sm"
               :class="tab === 'advanced' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
               @click="tab = 'advanced'"
             >
-              Advanced
+              <span class="hidden sm:inline">Advanced</span><span class="sm:hidden">More</span>
             </button>
           </div>
           <!-- User widget -->
           <div v-if="userVisible" class="relative">
             <button
               type="button"
-              class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition"
+              class="flex items-center gap-2 pl-1 pr-1 sm:pr-2 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition min-h-[40px] min-w-[40px]"
               :aria-expanded="userMenuOpen"
               @click="userMenuOpen = !userMenuOpen"
             >
-              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 grid place-items-center text-xs font-semibold">
+              <span class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 grid place-items-center text-xs font-semibold">
                 {{ userInitial }}
               </span>
               <span class="hidden md:inline text-xs">{{ userLabel }}</span>
@@ -88,7 +88,7 @@ const userLabel = computed(() => {
               </div>
               <button
                 type="button"
-                class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                class="w-full text-left px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50 min-h-[40px]"
                 @click="signOut()"
               >
                 Sign out

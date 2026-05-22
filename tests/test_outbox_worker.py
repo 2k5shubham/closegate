@@ -251,3 +251,86 @@ def test_worker_atomic_outbox_decimal_payload_round_trips(db_path):
     worker.drain()
 
     assert received == [{"amount_usd": "12345.67"}]
+
+
+# --- Dead-letter audit emission (M7 A.4 / SOC 2 CC4.2) ----------------------
+
+
+def test_dead_letter_emits_audit_event(db_path):
+    """When a row dead-letters, an OUTBOX_DEAD_LETTER audit row is written.
+
+    SOC 2 CC4.2 / CC7.2 evidence: undelivered side-effects must surface
+    through the same monitoring channel as gate decisions (the audit log).
+    """
+    from closegate_engine.workers.outbox import (
+        DEAD_LETTER_ACTOR_ID,
+        DEAD_LETTER_EVENT_TYPE,
+        DispatcherFailed,
+    )
+    import json
+
+    _seed_outbox(db_path, n=1)
+
+    def always_fail(event_type: str, payload: dict) -> None:
+        raise DispatcherFailed("downstream unreachable")
+
+    worker = OutboxWorker(
+        db_path=db_path, dispatcher=always_fail, max_attempts=2,
+        backoff_base_seconds=0.0,
+    )
+    # First drain: attempt 1 fails (FAILED, not yet dead).
+    counts1 = worker.drain()
+    assert counts1["failed"] == 1
+    assert counts1["dead_letter"] == 0
+
+    # Second drain: attempt 2 hits max_attempts → DEAD_LETTER + audit.
+    counts2 = worker.drain()
+    assert counts2["dead_letter"] == 1
+
+    cx = dbmod.connect(db_path)
+    try:
+        rows = cx.execute(
+            "SELECT actor_id, rationale, payload_json FROM audit_events "
+            "WHERE event_type = ?",
+            (DEAD_LETTER_EVENT_TYPE,),
+        ).fetchall()
+    finally:
+        cx.close()
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["actor_id"] == DEAD_LETTER_ACTOR_ID
+    assert "test.event" in row["rationale"]
+    assert "downstream unreachable" in row["rationale"]
+    payload = json.loads(row["payload_json"])
+    assert payload["event_type"] == "test.event"
+    assert payload["attempts"] == 2
+    assert "downstream unreachable" in payload["last_error"]
+
+
+def test_no_audit_event_when_not_dead_letter(db_path):
+    """Below max_attempts, failures don't emit OUTBOX_DEAD_LETTER."""
+    from closegate_engine.workers.outbox import (
+        DEAD_LETTER_EVENT_TYPE,
+        DispatcherFailed,
+    )
+
+    _seed_outbox(db_path, n=1)
+
+    def always_fail(event_type: str, payload: dict) -> None:
+        raise DispatcherFailed("recoverable")
+
+    worker = OutboxWorker(
+        db_path=db_path, dispatcher=always_fail, max_attempts=5,
+        backoff_base_seconds=0.0,
+    )
+    worker.drain()  # one failure, attempts=1 of 5
+
+    cx = dbmod.connect(db_path)
+    try:
+        n = cx.execute(
+            "SELECT COUNT(*) FROM audit_events WHERE event_type = ?",
+            (DEAD_LETTER_EVENT_TYPE,),
+        ).fetchone()[0]
+    finally:
+        cx.close()
+    assert n == 0

@@ -53,7 +53,7 @@ onUnmounted(() => recon.stopPolling());
 
 <template>
   <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
-    <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+    <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
       <div class="flex items-baseline justify-between">
         <div class="text-xs text-slate-500 uppercase tracking-wide">Confirmed</div>
         <KpiSparkline
@@ -63,9 +63,9 @@ onUnmounted(() => recon.stopPolling());
           color-class="text-emerald-500"
         />
       </div>
-      <div class="text-2xl font-semibold tabular-nums text-emerald-700">{{ confirmed }}</div>
+      <div class="text-xl sm:text-2xl font-semibold tabular-nums text-emerald-700">{{ confirmed }}</div>
     </div>
-    <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+    <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
       <div class="flex items-baseline justify-between">
         <div class="text-xs text-slate-500 uppercase tracking-wide">Awaiting review</div>
         <KpiSparkline
@@ -75,18 +75,18 @@ onUnmounted(() => recon.stopPolling());
           color-class="text-amber-500"
         />
       </div>
-      <div class="text-2xl font-semibold tabular-nums text-amber-700">{{ proposed }}</div>
+      <div class="text-xl sm:text-2xl font-semibold tabular-nums text-amber-700">{{ proposed }}</div>
       <div v-if="aboveThreshold > 0" class="text-xs text-amber-700 mt-0.5">
         {{ aboveThreshold }} above threshold
       </div>
     </div>
-    <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+    <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
       <div class="text-xs text-slate-500 uppercase tracking-wide">Unmatched</div>
-      <div class="text-2xl font-semibold tabular-nums text-slate-700">{{ unmatched }}</div>
+      <div class="text-xl sm:text-2xl font-semibold tabular-nums text-slate-700">{{ unmatched }}</div>
     </div>
-    <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+    <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
       <div class="text-xs text-slate-500 uppercase tracking-wide">Exceptions</div>
-      <div class="text-2xl font-semibold tabular-nums text-rose-700">{{ exceptions }}</div>
+      <div class="text-xl sm:text-2xl font-semibold tabular-nums text-rose-700">{{ exceptions }}</div>
     </div>
     <div class="rounded-lg bg-white border border-slate-200 px-4 py-3 col-span-2">
       <div class="flex items-baseline justify-between">
@@ -98,7 +98,7 @@ onUnmounted(() => recon.stopPolling());
           color-class="text-slate-500"
         />
       </div>
-      <div class="text-2xl font-semibold tabular-nums text-slate-900">
+      <div class="text-xl sm:text-2xl font-semibold tabular-nums text-slate-900">
         {{ fmtUsd(exposure, { compact: true }) }}
       </div>
       <div class="text-xs text-slate-400 tabular-nums mt-0.5">

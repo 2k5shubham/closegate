@@ -53,7 +53,7 @@ onMounted(() => {
   <div class="space-y-3">
     <!-- Top strip: headline counts mirroring recon shape -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="flex items-baseline justify-between">
           <div class="text-xs text-slate-500 uppercase tracking-wide">Invoices</div>
           <KpiSparkline
@@ -63,11 +63,11 @@ onMounted(() => {
             color-class="text-slate-500"
           />
         </div>
-        <div class="text-2xl font-semibold tabular-nums text-slate-900">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-slate-900">
           {{ latest?.invoice_count ?? 0 }}
         </div>
       </div>
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="flex items-baseline justify-between">
           <div class="text-xs text-slate-500 uppercase tracking-wide">Pending approval</div>
           <KpiSparkline
@@ -77,11 +77,11 @@ onMounted(() => {
             color-class="text-amber-500"
           />
         </div>
-        <div class="text-2xl font-semibold tabular-nums text-amber-700">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-amber-700">
           {{ latest?.pending_approvals ?? 0 }}
         </div>
       </div>
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="flex items-baseline justify-between">
           <div class="text-xs text-slate-500 uppercase tracking-wide">Exceptions</div>
           <KpiSparkline
@@ -91,11 +91,11 @@ onMounted(() => {
             color-class="text-rose-500"
           />
         </div>
-        <div class="text-2xl font-semibold tabular-nums text-rose-700">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-rose-700">
           {{ latest?.exceptions ?? 0 }}
         </div>
       </div>
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="flex items-baseline justify-between">
           <div class="text-xs text-slate-500 uppercase tracking-wide">Unpaid exposure</div>
           <KpiSparkline
@@ -105,7 +105,7 @@ onMounted(() => {
             color-class="text-slate-500"
           />
         </div>
-        <div class="text-2xl font-semibold tabular-nums text-slate-900">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-slate-900">
           {{ fmtUsd(exposure, { compact: true }) }}
         </div>
         <div class="text-xs text-slate-400 tabular-nums mt-0.5">
@@ -116,27 +116,27 @@ onMounted(() => {
 
     <!-- Second row: aging buckets + DPO (AP-native metrics) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="text-xs text-slate-500 uppercase tracking-wide">Aging 0–30</div>
-        <div class="text-2xl font-semibold tabular-nums text-emerald-700">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-emerald-700">
           {{ aging030 }}
         </div>
       </div>
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="text-xs text-slate-500 uppercase tracking-wide">Aging 30–60</div>
-        <div class="text-2xl font-semibold tabular-nums text-amber-700">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-amber-700">
           {{ aging3060 }}
         </div>
       </div>
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="text-xs text-slate-500 uppercase tracking-wide">Aging 60+</div>
-        <div class="text-2xl font-semibold tabular-nums text-rose-700">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-rose-700">
           {{ aging60plus }}
         </div>
       </div>
-      <div class="rounded-lg bg-white border border-slate-200 px-4 py-3">
+      <div class="rounded-lg bg-white border border-slate-200 px-3 sm:px-4 py-3">
         <div class="text-xs text-slate-500 uppercase tracking-wide">DPO (days)</div>
-        <div class="text-2xl font-semibold tabular-nums text-slate-900">
+        <div class="text-xl sm:text-2xl font-semibold tabular-nums text-slate-900">
           <span v-if="dpo != null">{{ dpo.toFixed(1) }}</span>
           <span v-else class="text-slate-400">—</span>
         </div>

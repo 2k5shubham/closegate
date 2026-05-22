@@ -1,0 +1,98 @@
+# closegate starter policy: Canadian B2B SaaS (CCPC or Inc., CAD)
+#
+# Who this suits:
+#   Canada-incorporated single-entity B2B SaaS (federal Inc. or
+#   provincial Ltd / Inc.; many SaaS shops use the Canadian-Controlled
+#   Private Corporation / CCPC structure for SR&ED tax credit access).
+#   CAD base currency, CA_TSX exchange calendar (assumed to be added
+#   in a future codebase revision; reference it now), IFRS or ASPE
+#   reporting per CPA Canada, CRA + provincial tax framing.
+#
+# When to fork:
+#   - Switching reporting framework (IFRS for public / ASPE for
+#     private / ASNPO for not-for-profit).
+#   - Adjusting materiality (default CAD 10,000 ~ $7,300 USD).
+#   - Adding province-specific sales-tax handling (HST in ON/NB/NS/
+#     NL/PE, QST in QC, separate GST + PST in BC/SK/MB).
+#   - Adding fiscal-year-end override (CCPCs commonly use a non-
+#     calendar fiscal year; Dec 31 is most common but not assumed).
+#
+# Calendar note (CA_TSX):
+#   This identifier references a calendar adapter that does not yet
+#   exist in the codebase as of policy-library scaffold. Treat
+#   CA_TSX as a forward-looking declaration: the policy file is
+#   authoritative; the engine will resolve CA_TSX to the Toronto
+#   Stock Exchange trading-day adapter once shipped. Until then,
+#   fall back to a generic CA calendar via the `holidays` library
+#   with `country="CA"` (optionally `subdiv="ON"` for Ontario
+#   provincial holidays).
+
+version: "1.0"
+
+description: |
+  Your Canada SaaS Inc. close-week reconciliation policy. Reviewed
+  by Finance + External Audit (CPA Canada-registered) on 2026-05-17.
+  Materiality calibrated to ~1% of expected annual revenue and
+  re-reviewed each fiscal year (CCPCs commonly use a non-calendar
+  fiscal year; this starter assumes Jan-Dec but does not enforce).
+  Reporting framework: IFRS for public-interest entities; ASPE
+  (Accounting Standards for Private Enterprises) for the typical
+  private-Inc / CCPC.
+
+  CAD 10,000 ~ $7,300 USD at 2026 rates. Audit framing references
+  the CRA (Canada Revenue Agency), CPA Canada (the professional
+  accounting body), and the relevant provincial securities
+  commission (OSC in Ontario, AMF in Quebec, BCSC in British
+  Columbia). The materiality_threshold_usd field below is the USD-
+  converted value used by the policy gate for cross-jurisdiction
+  comparison.
+
+  GST/HST (federal Goods and Services Tax / harmonized provincial
+  sales tax) plus QST (Quebec) and PST (BC/SK/MB) are filed
+  quarterly or annually depending on revenue threshold. The GST/HST
+  control account (2300) is tax_sensitive and forced_human via the
+  constraint rules below; CRA gross-negligence penalties under
+  ETA s.285 apply at 25% of the underpaid net tax.
+
+  Statutory retention: CRA requires 6 years on records under ETA
+  s.286 + ITA s.230; some practitioners keep 7 years to align with
+  US-cross-border conventions.
+
+materiality_threshold_usd: "7300"
+
+account_sensitivity:
+  "1010": null            # Operating cash (Canadian chartered bank)
+  "1110": null            # Customer AR (Stripe Canada / Moneris)
+  "1240": pii             # Customer escrow / PIPEDA relevant
+  "2300": tax_sensitive   # GST/HST/QST/PST + corporation tax (CRA)
+  "2400": payroll         # CPP / EI / income-tax withholding clearing
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above CAD 10,000 (USD 7,300 equivalent), regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the GST/HST Control / Corporation Tax account (2300) always require human review due to CRA exposure under ETA s.285."
+  - "Matches involving the Payroll / CPP / EI Clearing account (2400) always require human review due to CRA source-deduction exposure."
+  - "All exceptions older than 5 TSX business days must be flagged for escalation to the financial controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "2300"
+  - "2400"
+
+entities:
+  - entity_id: ca-parent
+    timezone: "America/Toronto"
+    cutoff_time: "23:59"
+    calendar: "CA_TSX"
+    base_currency: "CAD"
+    overrides:
+      materiality_threshold_usd: "7300"   # CAD 10K converted at ~0.73 USD/CAD
+
+fx_rates:
+  "CAD:USD": "0.73"
+  "USD:CAD": "1.37"
+  "EUR:CAD": "1.51"
+  "GBP:CAD": "1.76"

@@ -1,0 +1,50 @@
+[
+  {
+    "code": "JP-1000",
+    "name": "JP Operating Cash",
+    "currency": "JPY",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "1500-in-sub",
+    "name": "Intercompany Receivable from IN",
+    "currency": "JPY",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "JP-4000",
+    "name": "JP Subscription Revenue",
+    "currency": "JPY",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "JP-2200",
+    "name": "Consumption Tax Payable (shohi-zei)",
+    "currency": "JPY",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "IN-1000",
+    "name": "IN Operating Cash",
+    "currency": "INR",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "2500-jp-parent",
+    "name": "Intercompany Payable to JP",
+    "currency": "INR",
+    "sensitivity": "forced_human"
+  },
+  {
+    "code": "IN-4000",
+    "name": "IN Services Revenue",
+    "currency": "INR",
+    "sensitivity": "normal"
+  },
+  {
+    "code": "IN-2300",
+    "name": "GST Payable",
+    "currency": "INR",
+    "sensitivity": "forced_human"
+  }
+]

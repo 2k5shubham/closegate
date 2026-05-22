@@ -18,6 +18,32 @@ May year-end audit. They piloted closegate in Q1 2026.
 > represented; all numbers and names are synthetic. The shape of the
 > experience is what's worth reading.
 
+## Reproduce these numbers
+
+As-of: **2026-05-20**. All ROI figures in this case study come from
+`closegate-engine impact-calc --seed-pack saas --fte-count 4
+--hourly-rate-usd 125 --close-days 6`. Re-run it to verify.
+
+| Figure | Value | Source |
+|---|---|---|
+| Exceptions per close | 31 (of 310 entries) | seed pack fact + 10% exception fraction |
+| Manual hours / close (pre-closegate) | 6.2 hrs | 31 × 12 min ([FloQast 2024](https://floqast.com/the-close-process-2024)) |
+| Hours automatable / close | 2.48 hrs | 40% × manual hours ([Numeric 2024](https://www.numeric.io/)) |
+| Hours saved / year | 29.76 hrs | 12 closes × 2.48 |
+| Annual $ saved | **$3,720** | hours × $125 fully-loaded controller cost |
+| Annual cost (LLM + infra) | $305.40 | $0.45/close × 12 + $25/month infra |
+| **First-year ROI** | **1,218%** | ($3,720 − $305) / $305 × 100 |
+| **Payback** | **1.0 month** | annual cost ÷ monthly savings |
+
+These figures assume only the automation-of-exceptions effect. The
+case study below describes additional value (caught errors, audit-prep
+time, training effect on junior staff) that the calculator doesn't
+attempt to quantify.
+
+> **Try it interactively.** The
+> [ROI calculator](../for-cfos/roi-calculator.md) lets you slide FTE
+> count, hourly rate, and close-days against the same model.
+
 ## The starting point
 
 **Team:** 4 — VP Finance, controller, 2 senior accountants

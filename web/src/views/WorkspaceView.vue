@@ -241,7 +241,7 @@ onUnmounted(() => {
 
 <template>
   <!-- Use the full viewport width; two equal columns under the timeline. -->
-  <div class="px-4 lg:px-6 py-4 space-y-4">
+  <div class="px-3 sm:px-4 lg:px-6 py-4 space-y-4">
     <MultiTzOverlapBanner />
     <OperationsTimeline />
 
@@ -273,19 +273,20 @@ onUnmounted(() => {
               v-model="searchQuery"
               type="text"
               placeholder="Filter by id, GL/SL, type, actor…"
-              class="w-full text-xs px-3 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-slate-400 pr-8"
+              class="w-full text-sm sm:text-xs px-3 py-2 sm:py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-slate-400 pr-10"
             />
             <button
               v-if="searchQuery"
-              class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs"
+              class="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs w-8 h-8 grid place-items-center"
               @click="searchQuery = ''"
+              aria-label="Clear search"
             >✕</button>
           </div>
           <div class="flex flex-wrap gap-1 text-xs">
             <button
               v-for="opt in quickFilterOptions"
               :key="opt.id"
-              class="px-2 py-0.5 rounded-full border transition tabular-nums"
+              class="px-2.5 py-1.5 sm:py-0.5 rounded-full border transition tabular-nums"
               :class="quickFilter === opt.id
                 ? 'bg-slate-900 text-white border-slate-900'
                 : 'border-slate-300 text-slate-600 hover:bg-slate-100'"

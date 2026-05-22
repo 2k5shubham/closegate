@@ -216,6 +216,7 @@ nav:
     - One-pager: for-auditors/one-pager.md
     - Control mapping (detailed): for-auditors/control-mapping-detailed.md
     - Audit evidence package: for-auditors/audit-evidence-package.md
+    - Type 2 evidence package: for-auditors/type-2-evidence-package.md
     - Sample PBC list: for-auditors/sample-pbc-list.md
     - Walkthrough script (60 min): for-auditors/walkthrough-script.md
   - Concepts:
@@ -317,6 +318,7 @@ nav:
     - Why open source: about/why-open-source.md
     - Roadmap: about/roadmap.md
     - SOC 2 readiness: about/soc2-readiness.md
+    - SOC 2 self-attestation template: about/soc2-self-attestation.md
     - Versioning + deprecation: about/versioning-and-deprecation.md
     - Internationalization: about/internationalization.md
     - Community: about/community.md

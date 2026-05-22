@@ -104,17 +104,49 @@ class HeaderTrustBackend:
     Cloudflare Access, AWS ALB with IAM) that validates an OIDC
     session and injects the actor id on the way in.
 
+    Two env vars tune this without subclassing:
+
+    - ``CLOSEGATE_HEADER_TRUST_HEADER`` — which HTTP header carries
+      the actor identity. Default ``x-actor-id``. Override when fronted
+      by Cloudflare Access (``cf-access-authenticated-user-email``),
+      oauth2-proxy (``x-auth-request-email``), or an ingress that uses
+      a different convention.
+    - ``CLOSEGATE_HEADER_TRUST_PREFIX`` — when the upstream header
+      carries a bare value (e.g. an email) instead of a prefixed actor
+      id, this prefix is prepended. Default ``human:proxy``. Set to
+      empty string to disable auto-prefixing and require an explicit
+      ``human:*``/``llm:*``/``engine:*`` prefix in the header.
+
     **Security**: if you deploy this backend with the agent service
-    exposed directly to the open internet, anyone can set the
-    ``X-Actor-Id`` header to anything and you have **no
-    authentication at all**. See SECURITY.md for the deployment
-    topology guidance.
+    exposed directly to the open internet, anyone can set these
+    headers and you have **no authentication at all**. See SECURITY.md
+    for the deployment topology guidance.
     """
 
     name = "header-trust"
 
-    def __init__(self, *, header: str = "x-actor-id"):
-        self.header = header.lower()
+    # Known actor-id prefixes. The SoD model classifies actors by these.
+    _KNOWN_PREFIXES = frozenset({"human", "llm", "engine"})
+
+    def __init__(
+        self,
+        *,
+        header: str | None = None,
+        auto_prefix: str | None = None,
+    ):
+        import os
+        # Header name: explicit arg → env var → default.
+        resolved_header = header or os.environ.get(
+            "CLOSEGATE_HEADER_TRUST_HEADER", "x-actor-id"
+        )
+        self.header = resolved_header.lower()
+        # Auto-prefix for bare values (Cloudflare Access etc. send
+        # bare emails). None → read env; empty string disables.
+        if auto_prefix is None:
+            auto_prefix = os.environ.get(
+                "CLOSEGATE_HEADER_TRUST_PREFIX", "human:proxy"
+            )
+        self.auto_prefix = auto_prefix
 
     def resolve(self, request_headers: dict[str, str]) -> AuthResult:
         # Headers come in case-insensitive from FastAPI; normalize lookup.
@@ -126,12 +158,32 @@ class HeaderTrustBackend:
                 "https://docs.closegate.dev/about/security-review/ for the "
                 "expected deployment topology"
             )
-        if not actor_id.split(":", 1)[0] in {"human", "llm", "engine"}:
+        # If the value already carries a recognised prefix, accept as-is.
+        # If it has a colon but the segment isn't `human`/`llm`/`engine`,
+        # the upstream auth layer is malformed — refuse rather than
+        # silently re-prefix, since that would hide bugs.
+        # Only auto-prefix truly "bare" values (no colon): emails from
+        # Cloudflare Access (`Cf-Access-Authenticated-User-Email`),
+        # oauth2-proxy (`X-Auth-Request-Email`), or plain UID headers.
+        first_segment = actor_id.split(":", 1)[0]
+        if first_segment in self._KNOWN_PREFIXES:
+            return AuthResult(actor_id=actor_id, display_name=actor_id)
+        if ":" in actor_id:
             raise AuthError(
                 f"actor_id {actor_id!r} has no recognised prefix; expected "
-                "human:* / llm:* / engine:*"
+                "human:* / llm:* / engine:*. (Bare upstream values like "
+                "emails are auto-prefixed; this value already carries a "
+                "colon-separated structure that doesn't match the SoD "
+                "model — fix the upstream auth layer.)"
             )
-        return AuthResult(actor_id=actor_id, display_name=actor_id)
+        if not self.auto_prefix:
+            raise AuthError(
+                f"actor_id {actor_id!r} has no recognised prefix; expected "
+                "human:* / llm:* / engine:*. To accept bare upstream values, "
+                "set CLOSEGATE_HEADER_TRUST_PREFIX (default 'human:proxy')."
+            )
+        prefixed = f"{self.auto_prefix}:{actor_id}"
+        return AuthResult(actor_id=prefixed, display_name=actor_id)
 
 
 # ---------------------------------------------------------------------------
@@ -208,8 +260,12 @@ class OIDCBackend:
 
 
 _BACKENDS: dict[str, Any] = {
-    "header-trust": HeaderTrustBackend(),
-    # OIDC isn't pre-instantiated because it needs issuer / audience /
+    # header-trust intentionally NOT pre-instantiated — it reads env vars
+    # (CLOSEGATE_HEADER_TRUST_HEADER, CLOSEGATE_HEADER_TRUST_PREFIX) at
+    # construction time, and we want late binding so docker-compose /
+    # tests can change them after import. See `get_auth_backend()`.
+    #
+    # OIDC also isn't pre-instantiated — it needs issuer / audience /
     # jwks_url; adopters instantiate explicitly via subclassing.
 }
 
@@ -224,14 +280,21 @@ def get_auth_backend(name: str | None = None) -> AuthBackend:
 
     If ``name`` is None, reads ``CLOSEGATE_AUTH_BACKEND`` from the
     environment, defaulting to ``header-trust`` (the current default).
+
+    `header-trust` is constructed fresh on each call so env-driven
+    config (`CLOSEGATE_HEADER_TRUST_HEADER` etc.) takes effect at
+    request time, not at import time. Other backends remain singletons
+    once registered via :func:`register_auth_backend`.
     """
     import os
 
     resolved = name or os.environ.get("CLOSEGATE_AUTH_BACKEND", "header-trust")
+    if resolved == "header-trust":
+        return HeaderTrustBackend()  # fresh each time; reads env in __init__
     if resolved not in _BACKENDS:
         raise KeyError(
             f"Unknown auth backend {resolved!r}. "
-            f"Registered: {sorted(_BACKENDS)}. "
+            f"Registered: {sorted(['header-trust', *_BACKENDS])}. "
             f"Adopters subclass + register via register_auth_backend()."
         )
     return _BACKENDS[resolved]

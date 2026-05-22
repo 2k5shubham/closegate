@@ -76,7 +76,7 @@ async function submit() {
     v-if="total > 0 && action === null"
     class="fixed bottom-0 inset-x-0 z-30 border-t border-slate-300 bg-white shadow-lg"
   >
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
       <div class="text-sm text-slate-800">
         <span class="font-semibold tabular-nums">{{ total }}</span> selected
         <span class="text-slate-500"> · {{ fmtUsd(totalAmount, { compact: true }) }} total </span>
@@ -87,21 +87,21 @@ async function submit() {
           ⚠ {{ aboveCount }} above materiality
         </span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap justify-end">
         <button
-          class="text-xs text-slate-500 hover:text-slate-900 underline px-2 py-1"
+          class="text-xs text-slate-500 hover:text-slate-900 underline px-2 py-2 min-h-[40px]"
           @click="recon.clearSelection()"
         >
           Clear
         </button>
         <button
-          class="px-3 py-1.5 rounded-md text-sm border border-slate-300 text-rose-700 hover:bg-rose-50"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm border border-slate-300 text-rose-700 hover:bg-rose-50 min-h-[40px]"
           @click="openReject"
         >
           Reject all
         </button>
         <button
-          class="px-3 py-1.5 rounded-md text-sm font-medium bg-slate-900 text-white hover:bg-slate-800"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 min-h-[40px]"
           @click="openConfirm"
         >
           Approve all
@@ -116,7 +116,7 @@ async function submit() {
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
     @click.self="cancel"
   >
-    <div class="bg-white rounded-lg shadow-xl max-w-lg w-full">
+    <div class="bg-white rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
       <header class="px-5 py-4 border-b border-slate-200">
         <h2 class="text-lg font-semibold">
           {{ action === 'confirm' ? 'Approve' : 'Reject' }}
@@ -160,14 +160,14 @@ async function submit() {
 
       <footer class="px-5 py-3 border-t border-slate-200 flex items-center justify-end gap-2">
         <button
-          class="px-3 py-1.5 rounded-md text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 min-h-[40px]"
           @click="cancel"
           :disabled="submitting"
         >
           Cancel
         </button>
         <button
-          class="px-3 py-1.5 rounded-md text-sm font-medium text-white disabled:opacity-50"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm font-medium text-white disabled:opacity-50 min-h-[40px]"
           :class="action === 'reject' ? 'bg-rose-700 hover:bg-rose-600' : 'bg-slate-900 hover:bg-slate-800'"
           @click="submit"
           :disabled="submitting"

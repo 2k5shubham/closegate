@@ -1,0 +1,57 @@
+# closegate starter policy: B2B SaaS startup (US)
+#
+# Who this suits:
+#   US-incorporated B2B SaaS company between seed and Series B.
+#   Single US legal entity, USD reporting, Stripe revenue, Mercury /
+#   Brex operating cash, AWS / Datadog / GitHub infra spend, Gusto or
+#   Rippling payroll, materiality in the $5K-$25K range.
+#
+# When to fork:
+#   - Renaming the legal entity, timezone, or cutoff.
+#   - Recalibrating materiality (default ~1% of expected ARR).
+#   - Adding sensitive accounts beyond the defaults below.
+#   - Standing up a UK / EU sub (switch to multi-entity-holdco.yaml).
+
+version: "1.0"
+
+description: |
+  Northwind Software, Inc. (rename to yours) close-week reconciliation
+  policy. Reviewed by Finance + External Audit on 2026-05-14.
+  Materiality threshold is calibrated to ~1% of expected annual revenue
+  ($1M ARR -> $10K); re-review at the start of each fiscal year.
+  Single US legal entity, USD reporting; Stripe receivable on 1110,
+  Mercury operating cash on 1010, Gusto payroll liabilities on 2400.
+
+materiality_threshold_usd: "10000"
+
+account_sensitivity:
+  "1110": null            # Stripe receivable - unrestricted, settles T+2
+  "2300": tax_sensitive   # State + federal tax payable
+  "2400": payroll         # Gusto / Rippling payroll liability
+  "5030": null            # Contractor fees - 1099 reporting (handled via constraint rule)
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above $10,000, regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the Contractor Fees account (5030) always require human review due to 1099 reporting and bank-change attack surface."
+  - "All exceptions older than 5 business days must be flagged for escalation to the finance controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "5030"
+
+entities:
+  - entity_id: us-parent
+    timezone: "America/New_York"
+    cutoff_time: "23:59"
+    calendar: "US_FEDERAL"
+    base_currency: "USD"
+    overrides:
+      materiality_threshold_usd: "10000"
+
+fx_rates:
+  "EUR:USD": "1.10"
+  "GBP:USD": "1.28"

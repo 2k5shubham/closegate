@@ -1,6 +1,6 @@
 ---
 title: Starter policy — B2B SaaS startup
-description: The starter closegate policy.yaml for a US-incorporated B2B SaaS company between seed and Series B — single entity, USD, Stripe + Mercury + AWS + Gusto stack.
+description: closegate starter policy.yaml for a US-incorporated B2B SaaS startup (seed → Series B) — single entity, USD, $10K materiality, Stripe + Mercury narrative.
 ---
 
 # Starter policy: B2B SaaS startup
@@ -14,6 +14,13 @@ Gusto or Rippling payroll, materiality in the $5K–$25K range). Built
 around the `seeds/saas/` synthetic pack — this file is literal, copy
 it and replace your account codes / vendors.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/saas-startup.yaml`](yaml/saas-startup.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 This file is **literal** — copy it, replace the account codes / vendor
 names with yours, and have your controller + auditor sign off as
@@ -148,3 +155,5 @@ tolerance is too tight.
 - [policy.yaml reference](../../reference/policy-yaml-reference.md) — every field documented
 - [The policy gate](../../concepts/the-policy-gate.md) — how the gate uses these fields
 - [30/60/90 pilot plan](../../adoption/30-60-90-pilot-plan.md) — how to deploy this policy
+
+_As-of: 2026-05_

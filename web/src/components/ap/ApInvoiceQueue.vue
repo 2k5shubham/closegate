@@ -63,7 +63,7 @@ function outcomeLabel(item: ApInvoiceQueueItem): string {
         v-for="item in sorted"
         :key="item.invoice_id"
         :class="[
-          'px-4 py-3 cursor-pointer transition flex items-start gap-3',
+          'px-3 sm:px-4 py-3 cursor-pointer transition flex items-start gap-3 min-h-[56px]',
           props.selectedInvoiceId === item.invoice_id
             ? 'bg-slate-100'
             : 'hover:bg-slate-50',
@@ -72,7 +72,7 @@ function outcomeLabel(item: ApInvoiceQueueItem): string {
       >
         <input
           type="checkbox"
-          class="mt-1 cursor-pointer"
+          class="mt-1 cursor-pointer w-5 h-5 shrink-0"
           :checked="multiSelectedIds.has(item.invoice_id)"
           @click.stop
           @change="(ev) => emit('toggle-multi', item.invoice_id, (ev.target as HTMLInputElement).checked)"

@@ -109,9 +109,9 @@ const failures = computed(() => props.results.filter(r => !r.ok));
         </p>
       </section>
 
-      <footer class="px-5 py-3 border-t border-slate-200 flex justify-end">
+      <footer class="px-5 py-3 border-t border-slate-200 flex justify-end sticky bottom-0 bg-white">
         <button
-          class="px-3 py-1.5 rounded-md text-sm font-medium bg-slate-900 text-white hover:bg-slate-800"
+          class="px-3 py-2 sm:py-1.5 rounded-md text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 min-h-[40px]"
           @click="emit('close')"
         >
           Done

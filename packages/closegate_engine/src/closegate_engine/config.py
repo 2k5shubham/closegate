@@ -178,7 +178,15 @@ class EngineSettings(BaseSettings):
     seed_dir: Path = Path("./seed")
     demo_human_actor: str = "human:demo-user"
     # FX rate is Decimal — constructed from string at load via Pydantic.
+    # Retained for back-compat with M0–M6 code paths that still pass
+    # a single EUR/USD rate around; the M7 FxRateAdapter pattern
+    # (closegate_policy.fx) is the new canonical surface.
     fixed_fx_eur_usd: Decimal = Decimal("1.10")
+    # M7 — extensible FX + IC adapters. Read at engine boot to populate
+    # the closegate_policy.fx + closegate_engine.engine.matchers.intercompany
+    # registries. Default values preserve M0–M6 behaviour.
+    fx_adapter_name: str = "fixed"
+    ic_matcher_name: str = "none"
 
     @property
     def matching_spec_path(self) -> Path:

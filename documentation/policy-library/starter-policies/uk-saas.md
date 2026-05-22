@@ -1,6 +1,6 @@
 ---
 title: Starter policy — UK B2B SaaS
-description: The starter closegate policy.yaml for a UK-incorporated B2B SaaS company — GBP base, BACS calendar, FRS 102 reporting, HMRC / FRC audit text.
+description: closegate starter policy.yaml for a UK-incorporated B2B SaaS Ltd — GBP base, UK_BACS calendar, FRS 102 reporting, £8K materiality, HMRC / ICAEW framing.
 ---
 
 # Starter policy: UK B2B SaaS
@@ -13,6 +13,13 @@ Wales bank holidays (with Scotland / NI siblings), FRS 102 reporting
 (or full IFRS above £36m turnover), sensitive-account tagging on the
 VAT control account, and audit text that refers to HMRC and FRC.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/uk-saas.yaml`](yaml/uk-saas.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 Diverges from the [US SaaS starter](saas-startup.md) on six
 specific knobs:
@@ -164,3 +171,5 @@ maps to the UK as follows:
 The full UK control-mapping doc ships in M5b. Until then, your auditor
 can read the [US `COMPLIANCE.md`](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
 and apply the table above.
+
+_As-of: 2026-05_

@@ -590,6 +590,32 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
             "mcp_pool": mcp_client.pool_stats(),
         }
 
+    # ---- Impact calculator (M7 F.3) ----
+    #
+    # Powers the workspace's RoiWidget in the Advanced tab. Pure
+    # computation — no engine state changes; safe to expose to
+    # authenticated browser users.
+    @app.get("/impact-calc")
+    def impact_calc(
+        pack: str = "saas",
+        fte_count: int = 5,
+        hourly_rate_usd: str = "125",
+        close_days: int = 6,
+    ):
+        from decimal import Decimal as _Decimal
+        from closegate_engine.impact import ImpactInputs, calculate
+
+        try:
+            inputs = ImpactInputs(
+                pack=pack,
+                fte_count=fte_count,
+                hourly_rate_usd=_Decimal(hourly_rate_usd),
+                close_days=close_days,
+            )
+            return calculate(inputs).to_dict()
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
     # ---- Eval results (Advanced tab) ----
 
     EVAL_RESULTS_DIR = Path("evals/results")

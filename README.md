@@ -79,10 +79,14 @@ finance teams can build their own agents and pilot them safely against real
 policies.
 
 > **Status:** alpha. The reconciliation reference workflow is end-to-end
-> functional with 847 passing tests; the policy + money + calendar + FSM
+> functional with **986 passing tests**; the policy + money + calendar + FSM
 > primitives ship as `pip install closegate-policy`; the docs site
-> (`documentation/`) is live at [docs.closegate.dev](https://docs.closegate.dev)
-> (see [ROADMAP.md](./ROADMAP.md) for the v1.0 path).
+> (`documentation/`) is live at [docs.closegate.dev](https://docs.closegate.dev).
+> The M7 milestone closed the SOC 2 Type 2 monitoring loop, shipped
+> extensible FX + intercompany-matcher adapters, added 6 jurisdictions
+> (UK / EU / JP / IN / AU / CA) as executable YAML policies, and wired a
+> live ROI calculator into the workspace. See [ROADMAP.md](./ROADMAP.md)
+> for the full M7 → v1.0 path.
 
 ---
 
@@ -152,7 +156,7 @@ make seed                  # loads seed/*.json into data/recon.db
 make validate              # asserts schema, append-only triggers, spec parses
 
 # 3. Tests
-make test                  # 876 passing, 2 skipped
+make test                  # 986 passing, 2 skipped
 
 # 4. Local demo (Workspace + Advanced UI, full agent loop)
 make demo                  # opens http://127.0.0.1:5173
@@ -209,23 +213,27 @@ web image.
 
 ## Synthetic seed packs
 
-closegate ships four deterministically-generated synthetic data packs so you
+closegate ships six deterministically-generated synthetic data packs so you
 can pilot against a company persona that resembles your own without exposing
 real financial data:
 
 ```sh
-python -m seeds.generator --pack saas --seed 42       # B2B SaaS (Northwind Software)
-python -m seeds.generator --pack acme --seed 42       # Generic mid-market (Acme Corp)
-python -m seeds.generator --pack holdco --seed 42     # 3-entity holdco (Pinecrest US/UK/DE)
-python -m seeds.generator --pack fintech --seed 42    # Payments processor (Lumen Pay)
+python -m seeds.generator --pack saas --seed 42         # B2B SaaS (Northwind Software)
+python -m seeds.generator --pack acme --seed 42         # Generic mid-market (Acme Corp)
+python -m seeds.generator --pack holdco --seed 42       # 3-entity holdco (Pinecrest US/UK/DE)
+python -m seeds.generator --pack fintech --seed 42      # Payments processor (Lumen Pay)
+python -m seeds.generator --pack jp-multi --seed 42     # JP-parent + IN-sub (M7)
+python -m seeds.generator --pack apac-holdco --seed 42  # 5-entity APAC holdco (M7)
 ```
 
 Each pack outputs GL + SL entries, a `policy.yaml`-shaped `matching_spec.json`,
 chart of accounts, entity-level timezone+calendar policy, and 12 hand-designed
 adversarial anomalies (above-materiality matches, vendor bank-change attempts,
-fat-finger amounts, multi-tz close-window overlaps, etc.). All amounts are
-written as JSON strings and parsed via `decimal.Decimal` end-to-end — never
-float.
+fat-finger amounts, multi-tz close-window overlaps, etc.). The multi-entity
+packs (`holdco`, `jp-multi`, `apac-holdco`) include real intercompany pairs
+in 1500-X ↔ 2500-X form so the `AccountCodePairMatcher` can match them as a
+first pass. All amounts are written as JSON strings and parsed via
+`decimal.Decimal` end-to-end — never float.
 
 ## Money + time + jurisdiction correctness
 
@@ -365,6 +373,14 @@ closegate-engine ap seed | status | match-all  # AP 3-way match (M3 alpha)
 closegate-engine mcp serve --transport http  # MCP HTTP server (default :8001)
 closegate-engine mcp inspect                 # list tools + resources
 
+# M7 additions
+closegate-engine sweep-stale-locks --max-age-seconds 600  # one-shot recovery sweep
+closegate-engine outbox status | drain                    # outbox dead-letter ops
+closegate-engine demo multi-jurisdiction                  # 5-entity APAC close cycle
+closegate-engine impact-calc --seed-pack <pack> --out report.json  # ROI calculator
+closegate-engine audit-evidence-export --since <iso> --until <iso> --out evidence.zip  # SOC 2 PBC bundle
+closegate-engine soc2-monitor --out soc2-monitor.json     # Type 2 monitoring artifact
+
 # Agent service
 closegate-agent doctor                       # pre-flight checks
 closegate-agent serve [--port 8000]          # FastAPI service
@@ -391,33 +407,53 @@ closegate-agent eval report --latest         # print latest report
 | [docs/07-phases-and-tradeoffs.md](docs/07-phases-and-tradeoffs.md) | What was built · what was cut · what would change for production |
 | [docs/08-outcomes.md](docs/08-outcomes.md) | What this changes for a close cycle |
 | [docs/adr/](docs/adr/) | Architecture decisions |
+| [docs/SOC2_OPERATING_PROCEDURES.md](docs/SOC2_OPERATING_PROCEDURES.md) | M7 — alerting, retention, day-in-the-life runbook |
 
-A finance-team-facing documentation site (mkdocs Material in `documentation/`)
-is on the roadmap (M1.5).
+A finance-team-facing documentation site (mkdocs Material in
+`documentation/`) is live at [docs.closegate.dev](https://docs.closegate.dev).
+M7 added:
+
+- [Concepts — FX rates](https://docs.closegate.dev/concepts/fx-rates/) +
+  [reference](https://docs.closegate.dev/reference/fx-adapters/) — pluggable
+  Protocol + 3 shipped adapters (`fixed`, `ecb_daily`, `open_exchange_rates`).
+- [Concepts — intercompany matching](https://docs.closegate.dev/concepts/intercompany-matching/) +
+  [reference](https://docs.closegate.dev/reference/intercompany-adapters/) —
+  same shape (`none`, `account_code_pair`, `json_rules`).
+- [11 starter `policy.yaml` files](https://docs.closegate.dev/policy-library/starter-policies/)
+  covering US / UK / EU / JP / IN / AU / CA / holdco / SOX / fintech / SaaS.
+- [SOC 2 self-attestation template](https://docs.closegate.dev/about/soc2-self-attestation/)
+  + [Type 2 evidence package guide](https://docs.closegate.dev/for-auditors/type-2-evidence-package/).
 
 ## Layout
 
 ```
 closegate/
 ├── packages/
-│   ├── closegate_policy/        # NEW — pip-installable headline package
+│   ├── closegate_policy/        # pip-installable headline package
 │   │   src/closegate_policy/
 │   │     money.py               # Decimal + py-moneyed-style Money + currency registry
 │   │     calendar.py            # Calendar enum + holidays + pandas_market_calendars + TARGET2
+│   │                            # M7: ASX (AU) + TSX (CA) market calendars + civil fallbacks
 │   │     clock.py               # gate_now_utc() + fake_now()
 │   │     tiers.py               # Tier T0/T1/T2/T3 + register_tool decorator
+│   │     fx.py                  # M7 — FxRateAdapter Protocol + Fixed/ECB/OpenExchangeRates
+│   │     gate.py                # M7 — per-entity policy overrides
 │   │     fsm/                   # 7 declarative FSMs
-│   ├── closegate_engine/        # engine + MCP server (was kraken_recon_engine)
+│   ├── closegate_engine/        # engine + MCP server
 │   │   src/closegate_engine/
 │   │     config.py              # parses matching_spec.json into typed model
-│   │     domain/                # pydantic models, errors
+│   │     impact.py              # M7 — ImpactReport / calculate() for ROI widget + case studies
+│   │     soc2.py                # M7 — audit-evidence-export + soc2-monitor implementation
+│   │     domain/                # pydantic models, errors (+ MatchType.INTERCOMPANY)
 │   │     engine/
 │   │       policy.py            # the policy chokepoint
 │   │       service.py           # only public mutation API
-│   │       matchers/            # exact, fuzzy, multi_to_one (Decimal arithmetic)
+│   │       matchers/            # exact, fuzzy, multi_to_one (Decimal)
+│   │         intercompany.py    # M7 — IC matcher Protocol + NoOp/AccountCodePair/JsonRules
 │   │       pipeline.py
 │   │       state_machine.py
-│   │     ingest/                # NEW — IngestionAdapter contract + reference adapters
+│   │     ingest/                # IngestionAdapter contract + reference adapters
+│   │     workers/outbox.py      # outbox worker with DEAD_LETTER transition (M7)
 │   │     mcp_server/            # tools, resources, transport, auth
 │   │     store/                 # schema, db connection, repos, seed loader
 │   │     cli.py                 # closegate-engine
@@ -430,10 +466,12 @@ closegate/
 │         main.py                # FastAPI app
 │         cli.py                 # closegate-agent
 ├── eval/                        # 4 dimensions
-├── seeds/                       # NEW — synthetic seed generator + 4 packs
-│   ├── generator.py
+├── seeds/                       # synthetic seed generator + 6 packs
+│   ├── generator.py             # multi-entity-aware (entity_id::ref prefixes)
 │   ├── saas/  acme/  holdco/  fintech/
-├── tests/                       # 249 passing
+│   ├── jp-multi/                # M7 — JP-parent + IN-sub
+│   └── apac-holdco/             # M7 — 5-entity APAC (US/JP/IN/AU/SG)
+├── tests/                       # 986 passing
 ├── web/                         # Vue 3 + TS + Pinia + Tailwind
 ├── seed/                        # legacy reference seed (used by tests)
 ├── data/                        # gitignored — recon.db, agent.db

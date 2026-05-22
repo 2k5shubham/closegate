@@ -426,6 +426,76 @@ export interface ApBatchResult {
   error?: string;
 }
 
+// ===========================================================================
+// Impact / ROI calculator (M7 — F.3)
+//
+// Mirrors `closegate_engine.impact.ImpactReport.to_dict()`. Decimal-valued
+// figures are strings on the wire (use Number() only for display).
+// ===========================================================================
+
+export interface ImpactCitation {
+  key?: string;
+  claim: string;
+  source: string;
+  url?: string | null;
+  publication_date?: string | null;
+}
+
+export interface ImpactInputs {
+  pack: string;
+  fte_count: number;
+  hourly_rate_usd: string;
+  close_days: number;
+  manual_minutes_per_exception: number;
+  automatable_fraction: number;
+}
+
+export interface ImpactPackFacts {
+  gl_count: number;
+  sl_count: number;
+  total_entries: number;
+  entity_count: number;
+  entities: string[];
+  currencies: string[];
+}
+
+export interface ImpactTimeSavings {
+  exception_count_per_close: number;
+  manual_hours_per_close: string;
+  automatable_hours_per_close: string;
+  hours_saved_per_year: string;
+  hours_saved_per_fte_per_month: string;
+}
+
+export interface ImpactCost {
+  llm_cost_per_year_usd: string;
+  infra_cost_per_year_usd: string;
+  total_cost_per_year_usd: string;
+}
+
+export interface ImpactRoi {
+  annual_dollars_saved: string;
+  roi_pct: string;
+  payback_months: string;
+}
+
+export interface ImpactSoc2Evidence {
+  audit_events_per_close_estimate: number;
+  sweeper_runs_per_year: number;
+  eval_runs_per_year: number;
+  policy_yaml_versions_min: number;
+}
+
+export interface ImpactReport {
+  inputs: ImpactInputs;
+  pack_facts: ImpactPackFacts;
+  time_savings: ImpactTimeSavings;
+  cost: ImpactCost;
+  roi: ImpactRoi;
+  soc2_evidence: ImpactSoc2Evidence;
+  citations: ImpactCitation[];
+}
+
 export interface PolicySpec {
   version: string;
   description: string;

@@ -46,12 +46,16 @@ class Calendar(str, Enum):
     IN_NSE = "IN_NSE"          # National Stock Exchange of India trading days (M5b)
     IN_BSE = "IN_BSE"          # Bombay Stock Exchange trading days (M5b)
     IN_RBI = "IN_RBI"          # Reserve Bank of India bank business days (M5b)
+    AU_ASX = "AU_ASX"          # Australian Securities Exchange trading days (M7)
+    CA_TSX = "CA_TSX"          # Toronto Stock Exchange trading days (M7)
     CIVIL_US = "CIVIL_US"      # US civil/federal holidays via `holidays`
     CIVIL_GB = "CIVIL_GB"      # UK civil holidays via `holidays`
     CIVIL_DE = "CIVIL_DE"      # Germany civil holidays via `holidays`
     CIVIL_FR = "CIVIL_FR"      # France civil holidays via `holidays`
     CIVIL_JP = "CIVIL_JP"      # Japan civil holidays via `holidays`
     CIVIL_IN = "CIVIL_IN"      # India civil holidays via `holidays`
+    CIVIL_AU = "CIVIL_AU"      # Australia civil holidays via `holidays` (M7)
+    CIVIL_CA = "CIVIL_CA"      # Canada civil holidays via `holidays` (M7)
 
 
 class CalendarAdapter(Protocol):
@@ -270,6 +274,17 @@ def _build_default(calendar: Calendar | str) -> CalendarAdapter:
         # needs should register a custom adapter with subdiv="MH" (Maharashtra),
         # etc.
         return HolidaysAdapter(name=name, country="IN")
+    if name == "AU_ASX":
+        # Australian Securities Exchange — observes the ASX trading calendar
+        # which honours national public holidays + ANZAC Day + Australia Day.
+        # State-specific holidays (e.g. NSW Bank Holiday) are NOT ASX closures.
+        # `pandas_market_calendars` exposes the ASX as code 'ASX'.
+        return MarketCalendarAdapter(name=name, market="ASX")
+    if name == "CA_TSX":
+        # Toronto Stock Exchange. Observes Family Day (3rd Mon Feb), Victoria
+        # Day, Canada Day, Civic Holiday (1st Mon Aug), Labour Day, etc.
+        # `pandas_market_calendars` exposes the TSX as code 'TSX'.
+        return MarketCalendarAdapter(name=name, market="TSX")
     if name.startswith("CIVIL_"):
         country = name.removeprefix("CIVIL_")
         return HolidaysAdapter(name=name, country=country)

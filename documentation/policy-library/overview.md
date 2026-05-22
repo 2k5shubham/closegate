@@ -28,6 +28,26 @@ The full reference is in [policy.yaml reference](../reference/policy-yaml-refere
 These ship in the repo at `seeds/<pack>/matching_spec.json` (legacy
 shape; M0.4 converges on YAML at `policy/policy.yaml`).
 
+### M7 — 11 executable `policy.yaml` starters
+
+Available at [`documentation/policy-library/starter-policies/yaml/`](starter-policies/) — fork
+the closest match, validate with
+`closegate-engine policy validate <path-to.yaml>`:
+
+| YAML | Locale | Notes |
+|---|---|---|
+| `saas-startup.yaml` | US | Single-entity B2B SaaS |
+| `acme-mid-market.yaml` | US | Generic mid-market |
+| `fintech-payments.yaml` | US | Segregated customer funds |
+| `multi-entity-holdco.yaml` | US + UK + DE | 3-entity holdco; intercompany |
+| `public-company-sox.yaml` | US | SOX-flavored, public company |
+| `uk-saas.yaml` | UK | GBP; BACS calendar |
+| `eu-saas.yaml` | EU | EUR; TARGET2 calendar |
+| `jp-saas.yaml` | JP | JPY; JP TSE calendar; 15:00 JST cutoff |
+| `in-saas.yaml` | IN | INR; NSE/BSE calendar; 18:30 IST cutoff |
+| `au-saas.yaml` | AU | AUD; ASX calendar (M7 — new) |
+| `ca-saas.yaml` | CA | CAD; TSX calendar (M7 — new) |
+
 ## What to change first
 
 Whichever starter you fork, change these four things before going live:
@@ -122,3 +142,5 @@ auditor walkthrough. Not a multi-month implementation.
 - [Starter: fintech / payments](starter-policies/fintech-payments.md) — full annotated fintech policy
 - [Starter: multi-entity holdco](starter-policies/multi-entity-holdco.md) — full annotated holdco policy
 - [Concepts: the policy gate](../concepts/the-policy-gate.md) — what the gate does with this file
+- [Concepts: FX rates](../concepts/fx-rates.md) — how `fx_rates:` and `CLOSEGATE_FX_ADAPTER` interact
+- [Concepts: intercompany matching](../concepts/intercompany-matching.md) — how `intercompany_rules:` fires

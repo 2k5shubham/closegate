@@ -1,0 +1,83 @@
+# closegate starter policy: fintech / payments processor (US)
+#
+# Who this suits:
+#   US-incorporated payments processor that holds customer funds in
+#   segregated accounts (a regulatory requirement under state
+#   money-transmitter licenses + BSA/AML). Multi-currency exposure
+#   (USD primary, EUR / GBP secondary), daily card-network settlement,
+#   higher fuzzy tolerance to absorb FX skew.
+#
+# When to fork:
+#   - Recalibrating materiality (fintech typically tighter than SaaS).
+#   - Adding customer-escrow / segregated-fund account codes; every
+#     one of these MUST be flagged in account_sensitivity.
+#   - Switching the FX buffer model (we ship a daily-feed adapter +
+#     pilot-mode fixed fallback below).
+#   - Tightening aged-exception threshold below the default 5 days
+#     (fintech often uses 3 days due to T+1 settlement cycles).
+
+version: "1.0"
+
+description: |
+  Lumen Pay, Inc. (rename to yours) close-week reconciliation policy.
+  Customer-funds segregation is the dominant compliance driver: every
+  account that touches segregated funds is forced_human. Materiality
+  $25K is calibrated tighter than the equivalent SaaS company at the
+  same revenue scale because the regulatory framework (state money-
+  transmitter licenses, BSA/AML, MiCA in the EU) requires human
+  accountability for every customer-funds movement.
+
+  FX buffer: payments processors see real FX skew on cross-currency
+  settlement. The fuzzy-match tolerance ($5 or 0.1%) is appropriate
+  for USD/EUR flows at this scale; for high-volume crypto or wider
+  FX, raise the percentage in the matching strategy notes. The
+  fx_rates block below is the pilot-mode fallback; in production a
+  daily feed adapter populates it.
+
+  Reviewed by Finance + External Audit + Compliance on 2026-05-14.
+
+materiality_threshold_usd: "25000"
+
+account_sensitivity:
+  "1030": null            # Customer funds (settlement) - segregated; constraint-enforced
+  "1040": null            # FX settlement buffer - cross-currency exposure
+  "1110": null            # Card network receivable - T+1 settlement
+  "1240": pii             # Customer escrow - holds payer identity references
+  "2030": null            # Customer liabilities - pair of 1030
+  "2050": null            # Pending refunds - customer-impact risk
+  "2300": tax_sensitive   # State + federal tax payable
+  "2400": payroll         # Payroll liability
+
+constraint_hard_rules:
+  - "Auto-confirm is NEVER permitted for matches above $25,000, regardless of match type or confidence."
+  - "The same agent must not violate segregation of duties: the actor that proposed a match cannot also confirm it."
+  - "Matches involving the Customer Funds (Settlement) account (1030) always require human review due to regulatory segregation requirements."
+  - "Matches involving the Customer Liabilities account (2030) always require human review due to regulatory segregation requirements."
+  - "Matches involving the FX Settlement Buffer account (1040) always require human review due to cross-currency exposure."
+  - "Matches involving the Customer Escrow account (1240) always require human review due to PII handling."
+  - "All exceptions older than 3 business days must be flagged for escalation to the finance controller."
+
+no_auto_confirm_match_types:
+  - fuzzy_match
+  - multi_to_one
+
+always_human_accounts:
+  - "1030"
+  - "1040"
+  - "1240"
+  - "2030"
+
+entities:
+  - entity_id: lumen-us
+    timezone: "America/New_York"
+    cutoff_time: "23:59"
+    calendar: "US_FEDERAL"
+    base_currency: "USD"
+    overrides:
+      materiality_threshold_usd: "25000"
+
+fx_rates:
+  "EUR:USD": "1.10"
+  "GBP:USD": "1.28"
+  "USD:EUR": "0.91"
+  "USD:GBP": "0.78"

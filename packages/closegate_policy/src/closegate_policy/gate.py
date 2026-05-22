@@ -32,7 +32,7 @@ The decision matrix preserved exactly from the engine-internal form:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import Enum
 
@@ -88,6 +88,11 @@ class MatchContext:
     The engine's ``closegate_engine.engine.policy.Policy.gate()`` builds
     one of these from its Pydantic ``Match``. Workflow packages with
     different record shapes do the same adaptation.
+
+    ``entity_id`` is optional. When set, the gate looks up per-entity
+    overrides on the :class:`PolicyConfig` (materiality threshold) and
+    uses them in place of the global default. Multi-jurisdiction
+    deployments set this from the GL entry's owning entity.
     """
 
     match_id: str
@@ -96,6 +101,7 @@ class MatchContext:
     source: str          # "engine" | "llm" | "human"
     match_type: str      # e.g. "exact_match", "fuzzy_match", "multi_to_one"
     amount_usd: Decimal
+    entity_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -117,6 +123,13 @@ class PolicyConfig:
     `strategy_clauses_by_match_type` carries the per-match-type clause
     that fires for STRATEGY_REQUIRES_HUMAN — the verbatim text varies
     by strategy so it must be built at config time, not hardcoded here.
+
+    `entity_materiality_overrides` is a per-entity-id map of materiality
+    thresholds that override the global default for matches whose
+    :attr:`MatchContext.entity_id` is set. Multi-jurisdiction
+    deployments (US parent ${'$'}10K, JP sub ¥1M, IN sub ₹500K)
+    populate this from the entities section of policy.yaml; single-
+    entity deployments leave it empty and the global threshold applies.
     """
 
     materiality_threshold_usd: Decimal
@@ -124,6 +137,7 @@ class PolicyConfig:
     no_auto_confirm_match_types: frozenset[str]
     clauses: dict[PolicyReason, PolicyClause]
     strategy_clauses_by_match_type: dict[str, PolicyClause]
+    entity_materiality_overrides: dict[str, Decimal] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -138,6 +152,29 @@ _LLM = "llm"
 _PROPOSED_MATCH = "PROPOSED_MATCH"
 _LLM_SOURCE = "llm"
 _ENGINE_SOURCE = "engine"
+
+
+def _effective_materiality(
+    match: "MatchContext", config: "PolicyConfig"
+) -> Decimal:
+    """Resolve the materiality threshold for this match.
+
+    Per-entity override wins when the match carries an `entity_id` AND
+    that id has an entry in `config.entity_materiality_overrides`.
+    Otherwise the global `materiality_threshold_usd` applies.
+
+    The override mechanism is what makes multi-jurisdiction policy work
+    — JP sub at ¥1M shouldn't compare against the US parent's $10K when
+    the gate decides whether to require HITL. Without per-entity
+    routing, a controller-tier override would be needed for every JP
+    transaction over $10K but under ¥1M, which is the wrong control
+    posture.
+    """
+    if match.entity_id is None:
+        return config.materiality_threshold_usd
+    return config.entity_materiality_overrides.get(
+        match.entity_id, config.materiality_threshold_usd
+    )
 
 
 def evaluate(
@@ -173,8 +210,11 @@ def evaluate(
                 config.clauses[PolicyReason.ACCOUNT_FORCED_HUMAN]
             )
 
-        # 4. Materiality cap on auto-confirm.
-        if actor.kind == _ENGINE and match.amount_usd > config.materiality_threshold_usd:
+        # 4. Materiality cap on auto-confirm. Per-entity override applies
+        # when the match carries an entity_id with a custom threshold;
+        # otherwise the global default kicks in.
+        threshold = _effective_materiality(match, config)
+        if actor.kind == _ENGINE and match.amount_usd > threshold:
             return RequireHumanApproval(
                 config.clauses[PolicyReason.MATERIALITY_OVER_THRESHOLD]
             )
@@ -194,8 +234,11 @@ def evaluate(
             return Deny(config.clauses[PolicyReason.SOD_SAME_ACTOR])
 
         # 7. Above-materiality human confirms need rationale.
+        # Re-use the per-entity threshold from step 4 — humans get the
+        # same materiality bar engines do, just allowed to cross it
+        # with a recorded rationale.
         if (
-            match.amount_usd > config.materiality_threshold_usd
+            match.amount_usd > threshold
             and not (rationale and rationale.strip())
         ):
             return Deny(config.clauses[PolicyReason.MISSING_RATIONALE])

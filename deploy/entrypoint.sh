@@ -53,8 +53,15 @@ maybe_seed() {
 
 start_engine() {
     maybe_seed
-    echo "[entrypoint] starting engine MCP on :$CLOSEGATE_ENGINE_PORT (env=$CLOSEGATE_ENV)"
+    # M2.8 — release stale advisory locks left behind by crashed workflows
+    # on previous boots before serving MCP traffic. Idempotent; no-op on
+    # a clean DB. Threshold tunable via CLOSEGATE_STALE_LOCK_SECONDS.
+    local stale_threshold="${CLOSEGATE_STALE_LOCK_SECONDS:-3600}"
+    echo "[entrypoint] sweeping stale advisory locks (threshold=${stale_threshold}s)"
     cd /app
+    uv run closegate-engine sweep-stale-locks \
+        --max-age-seconds "$stale_threshold" || true
+    echo "[entrypoint] starting engine MCP on :$CLOSEGATE_ENGINE_PORT (env=$CLOSEGATE_ENV)"
     exec uv run closegate-engine mcp serve \
         --transport http \
         --port "$CLOSEGATE_ENGINE_PORT"
@@ -76,8 +83,13 @@ start_web() {
 
 start_demo() {
     maybe_seed
-    echo "[entrypoint] running consolidated demo (engine + agent + web) via make demo"
+    # Release stale locks before the consolidated demo brings up engine + agent + web.
+    local stale_threshold="${CLOSEGATE_STALE_LOCK_SECONDS:-3600}"
+    echo "[entrypoint] sweeping stale advisory locks (threshold=${stale_threshold}s)"
     cd /app
+    uv run closegate-engine sweep-stale-locks \
+        --max-age-seconds "$stale_threshold" || true
+    echo "[entrypoint] running consolidated demo (engine + agent + web) via make demo"
     exec make demo
 }
 

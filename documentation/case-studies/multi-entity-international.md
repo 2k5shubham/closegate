@@ -18,6 +18,39 @@ through what changed.
 > **Disclaimer.** Every detail below is illustrative. No real company is
 > represented; all numbers and names are synthetic.
 
+## Reproduce these numbers
+
+As-of: **2026-05-20**. ROI figures come from the new
+`apac-holdco` seed pack (5 entities, USD/JPY/INR/AUD/SGD) which extends
+the original US+UK+DE pilot pack with two APAC subs:
+`closegate-engine impact-calc --seed-pack apac-holdco --fte-count 18
+--hourly-rate-usd 160 --close-days 8`.
+
+| Figure | Value | Source |
+|---|---|---|
+| Pack entries (GL + SL) | 432 | seed pack fact (5 entities) |
+| Currencies in play | 5 (USD, JPY, INR, AUD, SGD) | seed pack `currencies` |
+| Exceptions per close | 43 | 10% exception fraction |
+| Manual hours / close | 8.6 hrs | 43 × 12 min ([FloQast 2024](https://floqast.com/the-close-process-2024)) |
+| Hours automatable / close | 3.44 hrs | 40% × manual ([Numeric 2024](https://www.numeric.io/)) |
+| Hours saved / year | 41.28 hrs | 12 closes × 3.44 |
+| Annual $ saved | **$6,605** | 41.28 hrs × $160 group-controller rate |
+| Annual cost | $305.40 | $0.45/close × 12 + $25/month infra |
+| **First-year ROI** | **2,163%** | ($6,605 − $305) / $305 × 100 |
+| **Payback** | **0.6 months** | ≈ 18 days |
+| Intercompany pairs surfaced | per `closegate-engine demo multi-jurisdiction` | [`AccountCodePairMatcher`](../concepts/intercompany-matching.md) |
+| Multi-tz overlap windows / close | 1–3 | [`entity_overlap` module](../concepts/multi-tz-close-overlap.md) |
+
+The headline savings ($6.6K/yr) understate the value for multi-entity
+adopters — the binding constraint isn't accountant-hours, it's group
+controller's weekend time chasing intercompany. The case study below
+quantifies that separately.
+
+> **Try it interactively.** The
+> [ROI calculator](../for-cfos/roi-calculator.md) lets you slide FTE
+> count, hourly rate, close-days, and seed pack against the same model.
+> Pick "APAC holdco" to reproduce these figures live.
+
 ## The starting point
 
 **Structure:**

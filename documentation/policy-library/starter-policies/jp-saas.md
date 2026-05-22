@@ -1,6 +1,6 @@
 ---
 title: Starter policy — Japanese B2B SaaS
-description: The starter closegate policy.yaml for a Japan-incorporated B2B SaaS (KK or GK) — zero-decimal JPY, BOJ + JPX calendars, J-GAAP / JMIS / IFRS.
+description: closegate starter policy.yaml for a Japan-incorporated B2B SaaS KK/GK — zero-decimal JPY, JP_TSE calendar, J-GAAP reporting, ¥1M materiality, NTA framing.
 ---
 
 # Starter policy: Japanese B2B SaaS
@@ -13,6 +13,13 @@ JPY currency handling, `JP_BOJ` and `JP_TSE` calendars (Golden Week +
 year-end multi-day closures), and J-GAAP / JMIS / IFRS reporting. It
 diverges from the US SaaS starter on six specific knobs.
 </div>
+
+## Run this policy
+
+Executable `policy.yaml` lives at
+[`starter-policies/yaml/jp-saas.yaml`](yaml/jp-saas.yaml). Fork the
+file into your project's `policy/policy.yaml` and customize from
+there; do not edit the bundled copy.
 
 Diverges from the [US SaaS starter](saas-startup.md) on six knobs:
 
@@ -199,3 +206,5 @@ expectations.
 - **Fiscal year** in Japan is conventionally April – March, not
   January – December. closegate doesn't assume calendar-year close;
   `entities[].fiscal_year_end` is the field to set.
+
+_As-of: 2026-05_

@@ -10,6 +10,9 @@ data/
 evals/results/
 evals/.cache/
 
+# Generated case-study artifacts — produced by `make case-study`.
+documentation/case-studies/_generated/
+
 # Env
 .env
 .env.local

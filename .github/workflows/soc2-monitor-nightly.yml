@@ -1,0 +1,66 @@
+name: SOC 2 Type 2 monitor (nightly)
+
+# M7 B.3 — Type 2 continuous-monitoring loop.
+#
+# Runs the deterministic eval dimensions every night and writes a JSON
+# monitoring artifact. The artifact is the canonical evidence record
+# auditors ask for under CC4.2 ("the entity selects and develops
+# control activities … to evaluate whether the system of internal
+# control is functioning").
+#
+# This workflow is forkable: adopters who want LLM-dependent dimensions
+# (matching_accuracy with real model calls, adversarial_robustness) fork
+# the repo and add their own ANTHROPIC_API_KEY secret + a separate weekly
+# job. The default nightly run uses only deterministic checks so it can
+# run without API spend.
+
+on:
+  schedule:
+    # 06:00 UTC — after the cheapest off-peak window in most regions.
+    # GH Actions cron is best-effort; adopters who need strict timing
+    # should run this from their own scheduler.
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install project
+        run: uv sync --all-extras
+
+      - name: Run deterministic eval dimensions
+        run: |
+          # `make eval` runs the full eval harness. With no ANTHROPIC_API_KEY
+          # the LLM-dependent dimensions surface as SKIPPED; the
+          # deterministic dimensions still produce real signal.
+          uv run make eval || true
+
+      - name: Run SOC 2 monitor
+        run: |
+          uv run closegate-engine soc2-monitor \
+            --out soc2-monitor.json \
+            --fail-on-regression
+        env:
+          # Optional — adopters set this in repo secrets to get Slack alerts.
+          CLOSEGATE_SLACK_HOOK: ${{ secrets.CLOSEGATE_SLACK_HOOK }}
+
+      - name: Upload monitor artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soc2-monitor-${{ github.run_number }}
+          path: soc2-monitor.json
+          retention-days: 365

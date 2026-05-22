@@ -17,6 +17,7 @@ import type {
   EntityRegistryResponse,
   Entry,
   HealthResponse,
+  ImpactReport,
   KpiHistoryResponse,
   Match,
   MatchDetail,
@@ -397,3 +398,23 @@ export interface EvalReport {
 
 export const getEvalLatest = () => api<EvalReport>('/eval/latest');
 export const getEvalRuns = () => api<{ runs: string[] }>('/eval/runs');
+
+// Impact / ROI calculator (M7 — F.3). The endpoint runs deterministic
+// impact-calc under the hood and is cached server-side; safe to call on
+// every slider tick.
+export interface ImpactCalcQuery {
+  pack: string;
+  fte_count: number;
+  hourly_rate_usd: number | string;
+  close_days: number;
+}
+
+export const getImpactCalc = (q: ImpactCalcQuery) => {
+  const params = new URLSearchParams({
+    pack: q.pack,
+    fte_count: String(q.fte_count),
+    hourly_rate_usd: String(q.hourly_rate_usd),
+    close_days: String(q.close_days),
+  });
+  return api<ImpactReport>(`/impact-calc?${params.toString()}`);
+};
