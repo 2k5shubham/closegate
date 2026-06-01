@@ -74,7 +74,7 @@ days to get your own dollar number.
 - closegate runs on our own infrastructure. SQLite for the
   reference workflow; Postgres-compatible for production scale.
 - No new vendor relationship. Open source under
-  [Apache-2.0](https://github.com/closegate/closegate/blob/main/LICENSE);
+  [Apache-2.0](https://github.com/neul-labs/closegate/blob/main/LICENSE);
   the framework is pip-installable.
 - Engineering touch: one engineer week of setup, then ~1 hour/week
   of ongoing for upgrades + on-call.
@@ -91,7 +91,7 @@ days to get your own dollar number.
   single account can't approve + payment-submit in the AP flow —
   the gate rejects.
 - Threat model in
-  [`SECURITY.md`](https://github.com/closegate/closegate/blob/main/SECURITY.md).
+  [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
   Pre-pilot review by the security team is on the
   [30/60/90 pilot plan](30-60-90-pilot-plan.md) at week 1.
 

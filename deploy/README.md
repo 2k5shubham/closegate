@@ -6,11 +6,41 @@ for adopters who want to host closegate themselves.
 
 | File | Purpose |
 |---|---|
-| `Dockerfile` | Single shared image. Branches by `SERVICE` env var (`engine` / `agent` / `web` / `demo`). Auto-seeds on empty DB (controlled by `CLOSEGATE_SEED_PACK`). |
+| `Dockerfile` | Multi-stage build that produces four images (`engine` / `agent` / `web` / `demo`). The single-image `SERVICE` env branch is preserved for backward compat. |
 | `entrypoint.sh` | Container entrypoint installed at `/usr/local/bin/closegate-entrypoint`. Owns the per-service launch + auto-seed logic. |
 | `fly.toml` | fly.io deployment config for the consolidated `demo` mode (one container, three processes). Edit `app = "closegate-demo-CHANGEME"` before deploying. |
 
 The primary deployment path is `docker compose` at the repo root.
+
+## Published images
+
+`.github/workflows/docker-publish.yml` publishes four multi-arch images
+(`linux/amd64` + `linux/arm64`) to GHCR (primary) and Docker Hub (mirror)
+on every `v*` git tag:
+
+| Image | Tags | Use case |
+|---|---|---|
+| `ghcr.io/neul-labs/closegate-engine` | `0.1.0`, `0.1`, `latest` | MCP server. The canonical artifact referenced in `mcp/server.json`. Drop into Claude Desktop / Cursor / OpenAI Apps SDK via `docker run`. |
+| `ghcr.io/neul-labs/closegate-agent`  | `0.1.0`, `0.1`, `latest` | FastAPI agent loop + HITL approval API + OIDC SSO. |
+| `ghcr.io/neul-labs/closegate-web`    | `0.1.0`, `0.1`, `latest` | Built Vue workspace, served via `vite preview`. Proxies `/api/*` to the agent container. |
+| `ghcr.io/neul-labs/closegate-demo`   | `0.1.0`, `0.1`, `latest` | All three in one container — fly.io / Render / Railway one-click. |
+
+Docker Hub mirrors (after the Docker-Sponsored Open Source application
+is accepted): `docker.io/closegate/closegate-engine`, etc.
+
+### Build a single image locally
+
+```sh
+docker build -t closegate-engine -f deploy/Dockerfile --target engine .
+docker build -t closegate-demo   -f deploy/Dockerfile --target demo   .
+```
+
+### Pull a published image
+
+```sh
+docker pull ghcr.io/neul-labs/closegate-engine:0.1.0
+docker pull ghcr.io/neul-labs/closegate-demo:0.1.0
+```
 
 ## Quickstart: docker compose (recommended)
 

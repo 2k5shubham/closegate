@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
-  "name": "io.github.closegate/closegate-engine",
+  "name": "io.github.neul-labs/closegate-engine",
   "description": "The policy chokepoint for finance AI agents — a policy gate, audit log, HITL approval envelopes, and reference workflows (reconciliation + AP 3-way match) for finance teams who want to put AI agents in front of close, reconciliation, and AP cycles without losing the controls auditors depend on.",
   "version": "0.1.0",
   "status": "alpha",
   "repository": {
-    "url": "https://github.com/closegate/closegate",
+    "url": "https://github.com/neul-labs/closegate",
     "source": "github"
   },
-  "homepage": "https://docs.closegate.dev",
-  "documentation": "https://docs.closegate.dev",
+  "homepage": "https://closegate.neullabs.com",
+  "documentation": "https://closegate.neullabs.com",
   "license": {
     "id": "Apache-2.0",
-    "url": "https://github.com/closegate/closegate/blob/main/LICENSE"
+    "url": "https://github.com/neul-labs/closegate/blob/main/LICENSE"
   },
   "categories": [
     "finance",
@@ -36,10 +36,10 @@
     "decimal",
     "py-moneyed"
   ],
-  "icon": "https://docs.closegate.dev/assets/closegate-mark.svg",
+  "icon": "https://closegate.neullabs.com/assets/closegate-mark.svg",
   "author": {
     "name": "closegate contributors",
-    "url": "https://github.com/closegate"
+    "url": "https://github.com/neul-labs/closegate"
   },
   "packages": [
     {
@@ -90,7 +90,7 @@
     },
     {
       "registryName": "docker",
-      "name": "ghcr.io/closegate/closegate-engine",
+      "name": "ghcr.io/neul-labs/closegate-engine",
       "version": "0.1.0",
       "transport": {
         "type": "stdio"
@@ -101,7 +101,7 @@
         "-v", "${HOME}/.closegate:/data",
         "-e", "CLOSEGATE_ACTOR_ID",
         "-e", "CLOSEGATE_DB_PATH=/data/recon.db",
-        "ghcr.io/closegate/closegate-engine:0.1.0",
+        "ghcr.io/neul-labs/closegate-engine:0.1.0",
         "closegate-engine", "mcp", "serve", "--transport", "stdio"
       ],
       "environmentVariables": [

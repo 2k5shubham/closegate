@@ -68,7 +68,7 @@ When a public API needs to break:
 
 Pre-1.0 we may compress this timeline if the deprecated API is unsafe
 (security issue, gate-bypass risk). Such cases are announced via the
-disclosure channel in [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md).
+disclosure channel in [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
 
 ## What 1.0 promises
 
@@ -131,7 +131,7 @@ not a post-deploy surprise.
 
 We aim for monthly minor releases (`0.X.0` → `0.X+1.0`) and patch
 releases as needed. Releases are tagged `v0.X.Y` in git; see
-[ROADMAP.md](https://github.com/closegate/closegate/blob/main/ROADMAP.md)
+[ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md)
 for the milestone-to-version mapping.
 
 | Release | Target | Headlines |
@@ -145,7 +145,7 @@ for the milestone-to-version mapping.
 | **v1.0** | TBD | LTS commitment; SOC 2 readiness mapping certified |
 
 The mapping above is aspirational — we don't ship dates pre-1.0,
-we ship readiness. Track [ROADMAP.md](https://github.com/closegate/closegate/blob/main/ROADMAP.md)
+we ship readiness. Track [ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md)
 for the actual sequence.
 
 ## Where to go next
@@ -153,4 +153,4 @@ for the actual sequence.
 - [SOC 2 readiness mapping](soc2-readiness.md) — the compliance side
 - [Roadmap](roadmap.md) — what's shipping next
 - [Why open source](why-open-source.md) — why we ship under this model
-- [ROADMAP.md (repo)](https://github.com/closegate/closegate/blob/main/ROADMAP.md) — the engineering milestone breakdown
+- [ROADMAP.md (repo)](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md) — the engineering milestone breakdown

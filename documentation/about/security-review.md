@@ -15,7 +15,7 @@ in-scope / out-of-scope threat model, supply-chain commitments
 the v1.0 release-readiness criteria.
 </div>
 
-The top-level [`SECURITY.md`](https://github.com/closegate/closegate/blob/main/SECURITY.md)
+The top-level [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
 covers vulnerability disclosure + the threat model overview. This
 page is the **operational security guidance** — deployment
 topologies, trust boundaries, supply-chain posture, audit-log
@@ -205,9 +205,9 @@ else is the adopter's existing security investment.
 
 ## See also
 
-- [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md)
+- [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
   — vulnerability-disclosure policy + 90-day embargo
-- [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
+- [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
   — SOC 2 / SOX 404 / NIST AI RMF mapping
 - [API stability](../reference/api-stability.md) — what's frozen at v1.0
 - [v1.0 launch checklist](v1-launch-checklist.md)

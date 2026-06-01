@@ -42,7 +42,7 @@ the [US SaaS starter](saas-startup.md) on:
 > **Status: scaffold (M5b alpha).** Full per-country starter packs
 > (`de-saas.md`, `fr-saas.md`, `ie-saas.md`, `nl-saas.md`) are on the
 > M5b roadmap. File requests at
-> <https://github.com/closegate/closegate/discussions>.
+> <https://github.com/neul-labs/closegate/discussions>.
 
 ## When to fork this
 
@@ -162,7 +162,7 @@ approval_envelope:
 
 The full per-country control-mapping docs ship in M5b. Until then, your
 DPO + statutory auditor can read the
-[US `COMPLIANCE.md`](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
+[US `COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
 and apply the table above.
 
 _As-of: 2026-05_

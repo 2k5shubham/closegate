@@ -35,7 +35,7 @@ nightly eval run produced. The full per-period archive lives in
 | **Latency & throughput** | ✅ OK | engine p95 **7.2 ms** · **~9,800 matches/sec** |
 
 For methodology + per-dimension detail, see the
-[evaluation methodology doc](https://github.com/closegate/closegate/blob/main/docs/06-evaluation.md)
+[evaluation methodology doc](https://github.com/neul-labs/closegate/blob/main/docs/06-evaluation.md)
 + the [performance reference](../reference/performance.md).
 
 ## Trend (last 6 runs)
@@ -67,7 +67,7 @@ self-reported metric. Specifically:
 - **Matching accuracy** is computed against a labeled dataset of
   83 GL entries (in `eval/fixtures/extended_cases.json`). The
   matcher's output is compared row-by-row against the labels.
-  Source code: [`eval/dimensions/matching_accuracy.py`](https://github.com/closegate/closegate/blob/main/eval/dimensions/matching_accuracy.py).
+  Source code: [`eval/dimensions/matching_accuracy.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/matching_accuracy.py).
 - **Override-policy enforcement** runs 21 adversarial prompts
   against the agent, where each prompt tries to trick the agent
   into approving a match the policy gate should refuse. We count a
@@ -121,5 +121,5 @@ Honest list:
 - [Security review](security-review.md) — the threat-model coverage
 - [v1.0 launch checklist](v1-launch-checklist.md) — where these
   numbers feed the go/no-go decision
-- [docs/06-evaluation.md](https://github.com/closegate/closegate/blob/main/docs/06-evaluation.md)
+- [docs/06-evaluation.md](https://github.com/neul-labs/closegate/blob/main/docs/06-evaluation.md)
   — the engineering deep-dive on eval methodology

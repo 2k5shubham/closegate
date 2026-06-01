@@ -15,7 +15,7 @@ likely to fail under audit. This page is the walkthrough.
 
 The walkthrough assumes you've run `make demo` against the `saas`
 synthetic pack at least once. If you haven't, see the
-[quickstart](https://github.com/closegate/closegate/blob/main/README.md#quick-start).
+[quickstart](https://github.com/neul-labs/closegate/blob/main/README.md#quick-start).
 
 ## What reconciliation actually is
 

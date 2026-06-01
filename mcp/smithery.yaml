@@ -10,8 +10,8 @@ description: |
   AI agents in front of close, reconciliation, and AP cycles without
   losing the controls auditors depend on.
 
-repository: https://github.com/closegate/closegate
-homepage: https://docs.closegate.dev
+repository: https://github.com/neul-labs/closegate
+homepage: https://closegate.neullabs.com
 license: Apache-2.0
 version: 0.1.0
 
@@ -20,7 +20,7 @@ categories:
   - compliance
   - automation
 
-icon: https://docs.closegate.dev/assets/closegate-mark.svg
+icon: https://closegate.neullabs.com/assets/closegate-mark.svg
 
 # Smithery launches the server via stdio with these args
 startCommand:

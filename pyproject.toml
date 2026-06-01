@@ -1,14 +1,50 @@
 [project]
 name = "closegate"
 version = "0.1.0"
-description = "AI-powered Finance reconciliation — vertical slice (engine + MCP + agent + evals)"
+description = "The policy chokepoint for finance AI agents — umbrella install for closegate-policy, closegate-engine, and closegate-agent."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "closegate contributors" }]
+keywords = [
+    "finance",
+    "close",
+    "reconciliation",
+    "ap-three-way-match",
+    "policy-gate",
+    "sox",
+    "soc2",
+    "hitl",
+    "audit-log",
+    "agentic",
+    "mcp",
+    "anthropic",
+    "claude",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Typing :: Typed",
+]
 dependencies = [
     "closegate-policy",
     "closegate-engine",
     "closegate-agent",
 ]
+
+[project.urls]
+Homepage = "https://closegate.neullabs.com"
+Documentation = "https://closegate.neullabs.com"
+Repository = "https://github.com/neul-labs/closegate"
+Issues = "https://github.com/neul-labs/closegate/issues"
+Changelog = "https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -46,6 +82,21 @@ docs = [
     "mkdocs-redirects>=1.2",
     "mkdocs-git-revision-date-localized-plugin>=1.4",
 ]
+
+# The umbrella `closegate` is a metapackage — no Python code of its own,
+# just pinning the three workspace siblings as dependencies. `python -m build`
+# produces a valid wheel via hatchling's `bypass-package-check`. uv treats
+# the repo root as a workspace anchor only (package = false), so contributors
+# never accidentally install closegate from the workspace.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.sdist]
+only-include = ["README.md", "LICENSE", "CHANGELOG.md", "pyproject.toml"]
 
 [tool.uv]
 package = false

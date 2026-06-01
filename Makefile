@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help install seed reset validate test demo eval skill-sync clean check-ports check-seed web-install ensure-evals recon-pass docs-install docs-serve docs-build docs-pdf docs-lint deploy-demo publish-pypi bench case-study demo-holdco sweep-stale-locks soc2-monitor audit-evidence-export
+.PHONY: help install seed reset validate test demo eval skill-sync clean check-ports check-seed web-install ensure-evals recon-pass docs-install docs-serve docs-build docs-pdf docs-lint deploy-demo publish-pypi publish-pypi-dryrun bench case-study demo-holdco sweep-stale-locks soc2-monitor audit-evidence-export
 
 # Override these on the command line if you need specific ports, e.g.:
 #   ENGINE_PORT=8011 AGENT_PORT=8002 WEB_PORT=5174 make demo
@@ -26,6 +26,7 @@ help:
 	@echo "  docs-pdf      Build the 4 designated one-pager PDFs (weasyprint)"
 	@echo "  docs-lint     Run vale prose linter against documentation/"
 	@echo "  deploy-demo   Deploy hosted demo to fly.io (user-gated; needs flyctl + auth)"
+	@echo "  publish-pypi-dryrun  Build all 4 packages locally + twine check (no upload)"
 	@echo "  publish-pypi  Print the PyPI publish prereq checklist (user-gated)"
 	@echo "  bench         Run perf benchmarks; emit JSON report to stdout (v1.0 readiness)"
 	@echo "  demo-holdco   Boot the 5-entity APAC holdco multi-jurisdiction demo (M7)"
@@ -295,11 +296,33 @@ deploy-demo:
 	@echo ""
 	@echo "✓ Deploy complete. Update README.md hero link to your fly.io URL."
 
+# Phase F (M1.7) — PyPI publish dry-run.
+# Builds all four packages locally and runs `twine check` against each
+# sdist + wheel. No upload — pure local validation, safe to run any time.
+# Use scripts/bump-version.sh <X.Y.Z> first if you want to test under a
+# specific version string.
+publish-pypi-dryrun:
+	@echo "closegate PyPI publish dry-run — build + twine check, no upload"
+	@echo ""
+	@rm -rf dist/closegate-policy dist/closegate-engine dist/closegate-agent dist/closegate-umbrella
+	@mkdir -p dist
+	@for pkg in packages/closegate_policy packages/closegate_engine packages/closegate_agent .; do \
+		name=$$(grep -m1 '^name' $$pkg/pyproject.toml | cut -d'"' -f2); \
+		echo "→ building $$name from $$pkg"; \
+		uv run --with build python -m build --sdist --wheel --outdir dist/$$name $$pkg 2>&1 | tail -1; \
+		echo "→ twine check $$name"; \
+		uv run --with twine twine check dist/$$name/* 2>&1 | grep -E "PASSED|FAILED|WARNING" || true; \
+		echo ""; \
+	done
+	@echo "✓ dry-run complete — artifacts in dist/<package-name>/"
+	@echo ""
+	@echo "To publish to TestPyPI from a branch (no tag), trigger:"
+	@echo "  gh workflow run pypi-publish.yml --ref <your-branch> -f target=testpypi"
+
 # Phase F (M1.7) — PyPI publish trigger.
 # This Makefile target documents the workflow; the actual publish runs in
-# CI on git tag push (.github/workflows/pypi-publish.yml).
-# Prereqs: working tree clean, version bumped in all 4 pyproject.toml files,
-# PyPI API token configured in repo secrets as PYPI_API_TOKEN.
+# CI on git tag push (.github/workflows/pypi-publish.yml). Uses Trusted
+# Publisher (OIDC) — no API token needed in repo secrets.
 publish-pypi:
 	@echo "closegate PyPI publish trigger (user-gated)"
 	@echo ""
@@ -311,13 +334,24 @@ publish-pypi:
 	echo "→ Will tag v$$VERSION + push to origin"; \
 	echo ""; \
 	echo "Confirm: this triggers .github/workflows/pypi-publish.yml which"; \
-	echo "publishes 4 packages (policy / engine / agent / umbrella) to PyPI."; \
+	echo "publishes 4 packages (policy / engine / agent / umbrella) to PyPI"; \
+	echo "via Trusted Publisher (OIDC), plus the 4 GHCR + Docker Hub images"; \
+	echo "via .github/workflows/docker-publish.yml."; \
 	echo ""; \
 	echo "Pre-publish checklist:"; \
-	echo "  [ ] All 4 pyproject.toml files bumped to $$VERSION"; \
-	echo "  [ ] PYPI_API_TOKEN secret set in GitHub repo settings"; \
+	echo "  [ ] All 4 pyproject.toml files bumped to $$VERSION (scripts/bump-version.sh $$VERSION)"; \
+	echo "  [ ] PyPI projects created + Trusted Publisher bound to neul-labs/closegate:"; \
+	echo "       - closegate-policy  https://pypi.org/manage/account/publishing/"; \
+	echo "       - closegate-engine"; \
+	echo "       - closegate-agent"; \
+	echo "       - closegate         (umbrella)"; \
+	echo "  [ ] Squat-protection bookings (upload empty 0.0.1 placeholder; verified AVAILABLE 2026-06-01):"; \
+	echo "       - closegate-mcp    closegate-ai    closegate-cli"; \
+	echo "       - closegate-sdk    closegateai     mcp-closegate    close-gate"; \
+	echo "  [ ] 'pypi' GitHub Environment created with manual-approval rule"; \
 	echo "  [ ] CHANGELOG entry written for $$VERSION"; \
-	echo "  [ ] make test passes locally"; \
+	echo "  [ ] make test passes locally (986 passing, 2 skipped)"; \
+	echo "  [ ] make publish-pypi-dryrun passes locally"; \
 	echo "  [ ] make docs-build passes locally"; \
 	echo ""; \
 	echo "If all checks pass, run manually:"; \

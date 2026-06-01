@@ -127,7 +127,7 @@ a benchmark-step.
 
 ## See also
 
-- [`bench/run_all.py`](https://github.com/closegate/closegate/blob/main/bench/run_all.py)
+- [`bench/run_all.py`](https://github.com/neul-labs/closegate/blob/main/bench/run_all.py)
   — the source of truth for the benchmarks
 - [Eval harness results](../about/roadmap.md) — the broader
   quality + latency dashboard

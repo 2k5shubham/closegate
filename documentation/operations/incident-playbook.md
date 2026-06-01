@@ -61,7 +61,7 @@ rationale on above-materiality, sensitive-account confirm by non-human.
 ### Within 1 hour
 
 5. **Escalate to the maintainer.** Email the contact in
-   [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md).
+   [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
    Subject: "SEV-1 closegate gate bypass". Include the bypass-row IDs +
    your closegate version.
 6. **Brief your CISO + controller.** This is a control failure; legal
@@ -268,4 +268,4 @@ Postmortems are blameless — focus on what to change, not who to blame.
 - [Monthly close runbook](monthly-close.md) — the close-week procedure
 - [Concurrency model](../for-engineers/concurrency-model.md) —
   technical primitives the playbook relies on
-- [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md) — disclosure policy
+- [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) — disclosure policy

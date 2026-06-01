@@ -190,7 +190,7 @@ be refreshed:
 - [Pitch deck](pitch-deck.md) — the higher-level CFO story
 - [Total cost of ownership](total-cost-of-ownership.md) — the budget
   side of the conversation
-- [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md) — the full control mapping
-- [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md) — the threat model
+- [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) — the full control mapping
+- [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) — the threat model
 - [For auditors: one-pager](../for-auditors/one-pager.md) — the
   artifact to hand to external auditors

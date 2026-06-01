@@ -62,7 +62,7 @@ for a non-technical reader who needs to evaluate, pilot, or adopt closegate.
 
 | Sub | Item | Status |
 |---|---|---|
-| M1.5.1 | mkdocs Material infrastructure + GH Actions Pages deploy + custom domain `docs.closegate.dev` | **Done** — `mkdocs.yml` + `.github/workflows/documentation-deploy.yml` shipped |
+| M1.5.1 | mkdocs Material infrastructure + GH Actions Pages deploy + custom domain `closegate.neullabs.com` | **Done** — `mkdocs.yml` + `.github/workflows/documentation-deploy.yml` shipped |
 | M1.5.2..10 | ~36 Tier 1 markdown pages: for-finance-teams, for-cfos (incl. ROI calculator), for-auditors, concepts, workflows/reconciliation, adoption (30-60-90 pilot plan), policy-library, tutorials, for-engineers (developer hooks), integrations, reference, about | **Done** — 112 markdown pages across all sections; de/fr/ja locale scaffolds present under `site/` |
 
 ## M2 — UX upgrade for HITL

@@ -183,7 +183,7 @@ controls layer should be tighter than your team thinks they need.
 - [ ] External auditor walkthrough completed (per
       [audit evidence package](../../for-auditors/audit-evidence-package.md))
 - [ ] AI risk register entry approved by audit committee
-- [ ] CISO sign-off on the [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md) threat model
+- [ ] CISO sign-off on the [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) threat model
 - [ ] Backup pipeline writes to immutable cold storage with 7-year
       retention (SEC 17 CFR 240.17a-4)
 - [ ] Eval harness scheduled nightly + alerts to the on-call rotation
@@ -206,7 +206,7 @@ Public-company adopters should review:
 
 - [policy.yaml reference](../../reference/policy-yaml-reference.md) — every field documented
 - [SOC 2 readiness](../../about/soc2-readiness.md) — adjacent compliance posture
-- [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) — full SOX 404 mapping
+- [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) — full SOX 404 mapping
 - [For auditors: control mapping](../../for-auditors/control-mapping-detailed.md)
 
 _As-of: 2026-05_

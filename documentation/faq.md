@@ -24,7 +24,7 @@ more time on judgment work and less on eyeballing.
 ### Will my external auditor accept this?
 
 Yes, if you brief them early. Walk them through
-[COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
+[COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
 and the [auditor one-pager](for-auditors/one-pager.md) before they're
 testing your controls. Most auditors are positively impressed by the
 verbatim-rule-text discipline — it's better evidence than spreadsheet-
@@ -108,7 +108,7 @@ server-side regardless of LLM output. See
 ### Can my CISO approve this?
 
 Yes if you walk them through the threat model. Each of T1–T6 in
-[SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md)
+[SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
 has a specific mitigation. Most CISOs are more comfortable with closegate
 than with their existing closed-source SaaS reconciliation vendor because
 they can audit the source.
@@ -236,7 +236,7 @@ logical key (workflow, period, entity).
 
 Pre-1.0: pin minor versions (`closegate-policy==0.X.Y`); minor releases
 may contain breaking changes. v1.0 stabilizes API; LTS branch promised
-at 1.0. See [ROADMAP.md](https://github.com/closegate/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10).
+at 1.0. See [ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10).
 
 ---
 
@@ -266,19 +266,19 @@ your due diligence and your auditor walkthrough are reviewable. See
 
 Currently solo-maintained. A formal maintainer organization forms at
 v1.0. RFC process bootstraps once external integrators arrive. See
-[ROADMAP.md](https://github.com/closegate/closegate/blob/main/ROADMAP.md).
+[ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md).
 
 ### How do I contribute?
 
 Issue first, PR second. Small fixes (typos, docs, lint) are always
 welcome via direct PR; larger changes need an issue discussion. See
-[CONTRIBUTING.md](https://github.com/closegate/closegate/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/neul-labs/closegate/blob/main/CONTRIBUTING.md).
 
 ### How do I report a security issue?
 
 Email the maintainer privately (contact in `SECURITY.md`); do not open a
 public GitHub issue. See
-[SECURITY.md disclosure timeline](https://github.com/closegate/closegate/blob/main/SECURITY.md#disclosure-timeline-policy).
+[SECURITY.md disclosure timeline](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#disclosure-timeline-policy).
 
 ---
 

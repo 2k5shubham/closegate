@@ -16,9 +16,9 @@ drift-guard test.
 </div>
 
 The manifests already exist at
-[`mcp/server.json`](https://github.com/closegate/closegate/blob/main/mcp/server.json)
+[`mcp/server.json`](https://github.com/neul-labs/closegate/blob/main/mcp/server.json)
 and
-[`mcp/smithery.yaml`](https://github.com/closegate/closegate/blob/main/mcp/smithery.yaml).
+[`mcp/smithery.yaml`](https://github.com/neul-labs/closegate/blob/main/mcp/smithery.yaml).
 What's left is the submission itself, which requires repo-write
 access on the target registries — that's why the maintainer (not a
 GitHub Action) drives this.
@@ -96,7 +96,7 @@ Smithery accepts listings via the web UI at <https://smithery.ai/new>
 
 1. Sign in with GitHub.
 2. Click *Add Server*.
-3. Point at `https://github.com/closegate/closegate` and select
+3. Point at `https://github.com/neul-labs/closegate` and select
    `mcp/smithery.yaml` as the manifest path.
 4. Smithery's CI runs the listing's `configSchema` against a fresh
    sandbox to confirm install works. This typically takes ~2 min.
@@ -109,7 +109,7 @@ After both submissions succeed:
 
 - [ ] Update `README.md` to point Smithery install commands at the
   live listing.
-- [ ] Update [`mcp/README.md`](https://github.com/closegate/closegate/blob/main/mcp/README.md)
+- [ ] Update [`mcp/README.md`](https://github.com/neul-labs/closegate/blob/main/mcp/README.md)
   to remove "(scheduled)" language.
 - [ ] Add the registry badges to README hero:
   ```markdown
@@ -153,11 +153,11 @@ unlock weeks of adopter time.
 
 ## See also
 
-- [`mcp/server.json`](https://github.com/closegate/closegate/blob/main/mcp/server.json)
+- [`mcp/server.json`](https://github.com/neul-labs/closegate/blob/main/mcp/server.json)
   — the canonical registry manifest
-- [`mcp/smithery.yaml`](https://github.com/closegate/closegate/blob/main/mcp/smithery.yaml)
+- [`mcp/smithery.yaml`](https://github.com/neul-labs/closegate/blob/main/mcp/smithery.yaml)
   — the Smithery listing
-- [`mcp/README.md`](https://github.com/closegate/closegate/blob/main/mcp/README.md)
+- [`mcp/README.md`](https://github.com/neul-labs/closegate/blob/main/mcp/README.md)
   — adopter-facing install paths
 - [Launch announcement](launch-announcement.md) — post-submission
   community outreach templates

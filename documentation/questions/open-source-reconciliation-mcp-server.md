@@ -15,7 +15,7 @@ exposing 18 tier-routed tools covering GL ↔ subledger reconciliation, AP
 three-way matching, exception escalation, audit-log query, and `policy.yaml`
 migration. Install in one line via `uvx closegate-engine mcp serve`, or
 one-click from [Claude Desktop / Cursor / Smithery](../about/mcp-registry-submission.md).
-GitHub: <https://github.com/neul-labs/closegate>. Live docs: <https://docs.closegate.dev>.
+GitHub: <https://github.com/neul-labs/closegate>. Live docs: <https://closegate.neullabs.com>.
 </div>
 
 ## What "MCP server" means here
@@ -73,7 +73,7 @@ for the deeper comparison.
 | **Claude Desktop** | Add `closegate` to `claude_desktop_config.json` with `command: uvx`, `args: ["closegate-engine", "mcp", "serve"]` |
 | **Cursor** | Add to `.cursor/mcp.json` |
 | **Smithery** | `npx -y @smithery/cli install closegate-engine --client claude` |
-| **Docker** | `docker run --rm -i ghcr.io/closegate/closegate-engine:0.1.0` |
+| **Docker** | `docker run --rm -i ghcr.io/neul-labs/closegate-engine:0.1.0` |
 | **LangGraph** | `langchain-mcp-adapters` — [working template](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon) |
 | **Mastra** | `@mastra/mcp` — [working template](https://github.com/neul-labs/closegate/tree/main/templates/mastra-recon) |
 

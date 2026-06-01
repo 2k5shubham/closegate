@@ -180,5 +180,5 @@ team accepts security-only PRs but does not actively triage.
 - [v1.0 launch checklist](../about/v1-launch-checklist.md) — the
   go/no-go for cutting v1.0
 - [Roadmap](../about/roadmap.md) — the broader release schedule
-- [RFC 0001](https://github.com/closegate/closegate/blob/main/docs/rfcs/0001-policy-yaml-schema.md)
+- [RFC 0001](https://github.com/neul-labs/closegate/blob/main/docs/rfcs/0001-policy-yaml-schema.md)
   — schema versioning + migration contract (cross-references this page)

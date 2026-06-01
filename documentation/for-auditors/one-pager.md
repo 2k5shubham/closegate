@@ -73,10 +73,10 @@ in M0 (M3 ships payment-run tools, which are T3).
 
 | Framework | Citation | Where to look |
 |---|---|---|
-| **SOC 2** | CC6.1, CC4.1, CC7.2 | [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md#soc-2-trust-services-criteria) |
-| **NIST AI RMF Agentic Profile** | Reversibility tier, per-agent identity, tamper-evident logging | [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md#nist-ai-risk-management-framework--agentic-profile-csa-2026) |
-| **PCAOB AS 1215** | Audit documentation, reconstruction | [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md#pcaob-audit-standard-1215--audit-documentation) |
-| **SOX 404 (ICFR)** | SoD, materiality, sensitive accounts, period reopen | [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) |
+| **SOC 2** | CC6.1, CC4.1, CC7.2 | [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#soc-2-trust-services-criteria) |
+| **NIST AI RMF Agentic Profile** | Reversibility tier, per-agent identity, tamper-evident logging | [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#nist-ai-risk-management-framework--agentic-profile-csa-2026) |
+| **PCAOB AS 1215** | Audit documentation, reconstruction | [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#pcaob-audit-standard-1215--audit-documentation) |
+| **SOX 404 (ICFR)** | SoD, materiality, sensitive accounts, period reopen | [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) |
 
 ## Questions an auditor typically asks
 
@@ -103,7 +103,7 @@ is 7 years per SEC 17 CFR 240.17a-4.
 
 **"Has this been pen-tested?"**
 The framework's threat model is documented in
-[SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
 Adopters are responsible for pen-testing their deployment.
 
 ## What this one-pager is *not*

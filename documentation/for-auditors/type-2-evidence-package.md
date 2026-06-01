@@ -195,5 +195,5 @@ Use them in sequence:
   artifacts described above.
 
 For the underlying control mapping (TSC → code path), the canonical
-reference is [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md);
+reference is [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md);
 every claim there is cited to a `file:line` an auditor can grep.

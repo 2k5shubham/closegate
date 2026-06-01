@@ -242,7 +242,7 @@ Per [overview](overview.md), this walkthrough demonstrates the
 
 All four are tracked on the
 [roadmap](../../about/roadmap.md). File requests at
-<https://github.com/closegate/closegate/discussions>.
+<https://github.com/neul-labs/closegate/discussions>.
 
 ## See also
 

@@ -153,7 +153,7 @@ $500-$1500/month after the first quarter.
 ### Pre-1.0 framework risk
 
 closegate is pre-1.0. Breaking changes happen between minor
-versions (per the [versioning policy](https://github.com/closegate/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10)).
+versions (per the [versioning policy](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10)).
 You'll spend time on upgrades — typically 2-4 hours per minor-
 version bump for the first few. The v1.0 release stabilizes this;
 until then, treat closegate like any other pre-1.0 dependency.

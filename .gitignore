@@ -5,6 +5,10 @@ __pycache__/
 .venv/
 .uv-cache/
 
+# Python build artifacts (sdist + wheel output from `make publish-pypi-dryrun`)
+/dist/
+packages/*/dist/
+
 # Data + state
 data/
 evals/results/

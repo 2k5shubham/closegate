@@ -57,7 +57,7 @@ Diverges from the [US SaaS starter](saas-startup.md) on six knobs:
 > + JP-specific anomaly cases + Japanese-language translation of
 > the policy comments + a full J-GAAP equivalent of `COMPLIANCE.md`
 > are scheduled. File requests at
-> <https://github.com/closegate/closegate/discussions>.
+> <https://github.com/neul-labs/closegate/discussions>.
 
 ## When to fork this
 
@@ -184,7 +184,7 @@ audit_retention:
 
 The full JP control-mapping doc ships in M5b follow-up. Until
 then, your audit team can read the
-[US `COMPLIANCE.md`](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
+[US `COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
 and apply the table above. The closegate audit log + the verbatim
 `rule_text` framing aligns cleanly with J-SOX's narrative
 expectations.

@@ -12,9 +12,9 @@
 #   - entities[]                  (add UK/EU subs if multi-entity)
 #
 # See:
-#   - https://docs.closegate.dev/policy-library/overview/  (starter policies)
-#   - https://docs.closegate.dev/reference/policy-yaml-reference/  (every field)
-#   - https://docs.closegate.dev/concepts/materiality/  (calibration framing)
+#   - https://closegate.neullabs.com/policy-library/overview/  (starter policies)
+#   - https://closegate.neullabs.com/reference/policy-yaml-reference/  (every field)
+#   - https://closegate.neullabs.com/concepts/materiality/  (calibration framing)
 
 version: "1.0"
 

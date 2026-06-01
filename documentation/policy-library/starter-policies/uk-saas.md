@@ -46,7 +46,7 @@ specific knobs:
 > tested seed data, jurisdiction-specific anomaly cases, and a UK
 > equivalent of `COMPLIANCE.md` mapped to ISA (UK) standards — is on the
 > M5b roadmap. File requests at
-> <https://github.com/closegate/closegate/discussions>.
+> <https://github.com/neul-labs/closegate/discussions>.
 
 ## When to fork this
 
@@ -169,7 +169,7 @@ maps to the UK as follows:
 | NIST AI RMF Agentic Profile | UK AI White Paper (cross-sector principles); ICO AI guidance |
 
 The full UK control-mapping doc ships in M5b. Until then, your auditor
-can read the [US `COMPLIANCE.md`](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md)
+can read the [US `COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
 and apply the table above.
 
 _As-of: 2026-05_

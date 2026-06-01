@@ -2,7 +2,37 @@
 name = "closegate-agent"
 version = "0.1.0"
 description = "FastAPI + Claude Agent SDK service for natural-language recon interaction"
+readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "closegate contributors" }]
+keywords = [
+    "finance",
+    "close",
+    "reconciliation",
+    "claude",
+    "anthropic",
+    "agentic",
+    "hitl",
+    "mcp",
+    "fastapi",
+    "oidc",
+    "sso",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Typing :: Typed",
+]
 dependencies = [
     "closegate-policy",
     "closegate-engine",
@@ -22,6 +52,13 @@ dependencies = [
     "authlib>=1.3",
     "itsdangerous>=2.2",
 ]
+
+[project.urls]
+Homepage = "https://closegate.neullabs.com"
+Documentation = "https://closegate.neullabs.com"
+Repository = "https://github.com/neul-labs/closegate"
+Issues = "https://github.com/neul-labs/closegate/issues"
+Changelog = "https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md"
 
 [project.scripts]
 closegate-agent = "closegate_agent.cli:app"

@@ -68,7 +68,7 @@ docker run --rm -i \
   -v $HOME/.closegate:/data \
   -e CLOSEGATE_ACTOR_ID="human:your-name" \
   -e CLOSEGATE_DB_PATH=/data/recon.db \
-  ghcr.io/closegate/closegate-engine:0.1.0 \
+  ghcr.io/neul-labs/closegate-engine:0.1.0 \
   closegate-engine mcp serve --transport stdio
 ```
 

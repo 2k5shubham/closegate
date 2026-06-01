@@ -1,6 +1,6 @@
 # closegate hosted-demo — fly.io deployment
 #
-# This is the deployment config for docs.closegate.dev's "Try the demo"
+# This is the deployment config for closegate.neullabs.com's "Try the demo"
 # button. It runs the same Dockerfile that lives next to this file.
 #
 # To deploy from your account:

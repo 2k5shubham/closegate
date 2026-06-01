@@ -2,7 +2,39 @@
 name = "closegate-engine"
 version = "0.1.0"
 description = "Reconciliation engine + MCP server for finance close workflows — the closegate engine."
+readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "closegate contributors" }]
+keywords = [
+    "finance",
+    "close",
+    "reconciliation",
+    "ap-three-way-match",
+    "policy-gate",
+    "sox",
+    "soc2",
+    "hitl",
+    "audit-log",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "agentic",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Typing :: Typed",
+]
 dependencies = [
     "closegate-policy",
     "pydantic>=2.9",
@@ -16,6 +48,13 @@ dependencies = [
     # peer dep of fastapi / starlette anyway in real deployments.
     "httpx>=0.27",
 ]
+
+[project.urls]
+Homepage = "https://closegate.neullabs.com"
+Documentation = "https://closegate.neullabs.com"
+Repository = "https://github.com/neul-labs/closegate"
+Issues = "https://github.com/neul-labs/closegate/issues"
+Changelog = "https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md"
 
 [project.scripts]
 closegate-engine = "closegate_engine.cli:app"

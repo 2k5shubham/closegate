@@ -1,7 +1,7 @@
 site_name: closegate
 site_description: The policy chokepoint for finance AI agents. Open-source reference architecture for finance teams who want to put AI agents in front of close, reconciliation, and AP cycles without losing the controls auditors depend on.
 site_author: closegate contributors
-site_url: https://docs.closegate.dev
+site_url: https://closegate.neullabs.com
 repo_url: https://github.com/neul-labs/closegate
 repo_name: neul-labs/closegate
 edit_uri: edit/main/documentation/
@@ -322,6 +322,8 @@ nav:
     - Versioning + deprecation: about/versioning-and-deprecation.md
     - Internationalization: about/internationalization.md
     - Community: about/community.md
+    - FINOS positioning: about/finos.md
+    - PyPI + GHCR publishing playbook: about/pypi-publishing.md
     - MCP registry submission: about/mcp-registry-submission.md
     - 3-minute demo script: about/demo-script.md
     - Launch announcement: about/launch-announcement.md
@@ -333,4 +335,4 @@ extra:
   generator: false
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/closegate/closegate
+      link: https://github.com/neul-labs/closegate

@@ -20,6 +20,15 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Publish target — pick testpypi to dry-run from a branch without cutting a tag.'
+        type: choice
+        required: true
+        default: 'testpypi'
+        options:
+          - testpypi
+          - pypi
 
 # Required for PyPI Trusted Publishers (OIDC).
 permissions:
@@ -29,7 +38,10 @@ permissions:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    environment: pypi
+    # Tag pushes always publish to PyPI prod. workflow_dispatch picks via input.
+    # The `pypi` and `testpypi` Environments each gate publishing with their
+    # own manual-approval rule (configured per .github/workflows/pypi-publish.yml:11-16).
+    environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.target) || 'pypi' }}
     strategy:
       fail-fast: false
       matrix:
@@ -58,9 +70,18 @@ jobs:
         working-directory: ${{ matrix.package.dir }}
         run: twine check dist/*
 
+      - name: Publish to TestPyPI (trusted publisher / OIDC)
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: ${{ matrix.package.dir }}/dist
+          repository-url: https://test.pypi.org/legacy/
+          # Allow re-publishing the same version on testpypi during dry-runs.
+          skip-existing: true
+
       - name: Publish to PyPI (trusted publisher / OIDC)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: ${{ matrix.package.dir }}/dist
           # No `password:` — Trusted Publisher uses OIDC instead of long-lived tokens.
-          # Set `repository-url` to https://test.pypi.org/legacy/ for dry runs.

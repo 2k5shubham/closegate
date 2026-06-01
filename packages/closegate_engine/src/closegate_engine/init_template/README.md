@@ -52,12 +52,12 @@ ${PROJECT_NAME}/
 
 ## Next steps
 
-- Read the [policy library overview](https://docs.closegate.dev/policy-library/overview/)
+- Read the [policy library overview](https://closegate.neullabs.com/policy-library/overview/)
   to pick the right starter policy for your company shape.
-- Walk through the [30/60/90 pilot plan](https://docs.closegate.dev/adoption/30-60-90-pilot-plan/)
+- Walk through the [30/60/90 pilot plan](https://closegate.neullabs.com/adoption/30-60-90-pilot-plan/)
   for a defensible deployment sequence.
-- Brief your auditor early — see the [auditor one-pager](https://docs.closegate.dev/for-auditors/one-pager/).
-- Review the [SECURITY.md threat model](https://github.com/closegate/closegate/blob/main/SECURITY.md)
+- Brief your auditor early — see the [auditor one-pager](https://closegate.neullabs.com/for-auditors/one-pager/).
+- Review the [SECURITY.md threat model](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
   before pointing closegate at real production data.
 
 ## Production checklist
@@ -75,11 +75,11 @@ Before going live:
 - [ ] Incident playbook reviewed by on-call + audit
 - [ ] AI risk register entry approved by CISO + audit committee
 
-See [SECURITY.md](https://github.com/closegate/closegate/blob/main/SECURITY.md)
+See [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
 for the full go-live checklist.
 
 ## Support
 
 closegate is open-source software (alpha). For framework issues, file at
-<https://github.com/closegate/closegate/issues>. For security issues, see
-[SECURITY.md disclosure policy](https://github.com/closegate/closegate/blob/main/SECURITY.md#reporting-a-vulnerability).
+<https://github.com/neul-labs/closegate/issues>. For security issues, see
+[SECURITY.md disclosure policy](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#reporting-a-vulnerability).

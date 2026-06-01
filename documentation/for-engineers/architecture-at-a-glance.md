@@ -65,7 +65,7 @@ ownership:
 
 This means an engineer hardening security can isolate the engine on a
 separate host without changing application code.
-([ADR 0004](https://github.com/closegate/closegate/blob/main/docs/adr/0004-two-databases-mcp-boundary.md))
+([ADR 0004](https://github.com/neul-labs/closegate/blob/main/docs/adr/0004-two-databases-mcp-boundary.md))
 
 ### 2. Identity is bound to the transport
 
@@ -76,7 +76,7 @@ human actor (`human:<userid>`).
 
 The LLM cannot impersonate the human. The HTTP transport sets the
 header; the LLM has no tool that touches the transport.
-([ADR 0003](https://github.com/closegate/closegate/blob/main/docs/adr/0003-llm-actor-identity.md))
+([ADR 0003](https://github.com/neul-labs/closegate/blob/main/docs/adr/0003-llm-actor-identity.md))
 
 ### 3. One policy chokepoint
 
@@ -87,8 +87,8 @@ source.
 
 The gate reads its rules from `policy.yaml` at load time. The LLM has
 no tool that writes to `policy.yaml`.
-([ADR 0002](https://github.com/closegate/closegate/blob/main/docs/adr/0002-policy-chokepoint.md) ·
-[ADR 0006](https://github.com/closegate/closegate/blob/main/docs/adr/0006-verbatim-spec-text.md))
+([ADR 0002](https://github.com/neul-labs/closegate/blob/main/docs/adr/0002-policy-chokepoint.md) ·
+[ADR 0006](https://github.com/neul-labs/closegate/blob/main/docs/adr/0006-verbatim-spec-text.md))
 
 ## How to extend closegate (the developer hook table)
 

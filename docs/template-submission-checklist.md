@@ -13,7 +13,7 @@ checklist for getting them accepted into the respective galleries.
       (no editable install).
 - [ ] Both templates run green against the SaaS seed pack on a fresh
       checkout: `uv run main.py` / `npm run demo` exit 0.
-- [ ] README in each template links back to <https://docs.closegate.dev>
+- [ ] README in each template links back to <https://closegate.neullabs.com>
       and the LICENSE matches the gallery's accepted licenses
       (Apache-2.0 is fine for both).
 - [ ] `.env.example` files do NOT contain real keys (`grep -i

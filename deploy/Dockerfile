@@ -1,29 +1,50 @@
-# closegate container image
+# closegate container images
 #
-# Single image, three services. The container's role is picked by the
-# SERVICE env var (engine | agent | web | demo) and the auto-seed
-# behavior is controlled by CLOSEGATE_SEED_PACK. See deploy/entrypoint.sh
-# for the full branching logic.
+# This Dockerfile produces four published images via multi-stage targets:
 #
-# Build:
-#   docker build -t closegate -f deploy/Dockerfile .
+#   --target engine  → ghcr.io/neul-labs/closegate-engine  (MCP server)
+#   --target agent   → ghcr.io/neul-labs/closegate-agent   (FastAPI + Claude Agent SDK)
+#   --target web     → ghcr.io/neul-labs/closegate-web     (built Vue workspace)
+#   --target demo    → ghcr.io/neul-labs/closegate-demo    (all three in one)
 #
-# Run as a consolidated demo (engine + agent + web in one container,
-# the fly.io / Render / Railway one-click path):
-#   docker run --rm -p 8000:8000 -p 8001:8001 -p 5173:5173 closegate
+# Build a specific image locally:
+#   docker build -t closegate-engine -f deploy/Dockerfile --target engine .
+#   docker build -t closegate-demo   -f deploy/Dockerfile --target demo   .
 #
-# Run as part of docker-compose (three services, one image each):
+# Run as MCP server (the headline use case from mcp/server.json):
+#   docker run --rm -i \
+#     -v $HOME/.closegate:/data \
+#     -e CLOSEGATE_ACTOR_ID="human:you" \
+#     -e CLOSEGATE_DB_PATH=/data/recon.db \
+#     ghcr.io/neul-labs/closegate-engine:0.1.0 \
+#     closegate-engine mcp serve --transport stdio
+#
+# Run as consolidated demo (fly.io / Render / Railway one-click):
+#   docker run --rm -p 8000:8000 -p 8001:8001 -p 5173:5173 \
+#     ghcr.io/neul-labs/closegate-demo:0.1.0
+#
+# Run via compose (three separate containers, recommended for self-hosting):
 #   docker compose up
-# (see docker-compose.yml at the repo root)
+#
+# CI publishing happens in .github/workflows/docker-publish.yml — multi-arch
+# (linux/amd64 + linux/arm64) on `v*` tag push, pushed to both GHCR and
+# Docker Hub. The same SERVICE env branch in entrypoint.sh is preserved
+# (set per stage below) so existing compose workflows keep working.
 
+# ---------------------------------------------------------------------------
+# Stage: base — Python 3.12 + uv. Shared by every Python-running stage.
+# ---------------------------------------------------------------------------
 FROM python:3.12-slim AS base
 
-# uv for the Python workspace, Node for the Vue UI build, sqlite3 for the
-# auto-seed empty-DB probe in entrypoint.sh.
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    UV_LINK_MODE=copy
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
-        nodejs npm \
         sqlite3 \
+        ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && curl -LsSf https://astral.sh/uv/install.sh | sh \
     && mv /root/.local/bin/uv /usr/local/bin/uv
@@ -32,44 +53,148 @@ WORKDIR /app
 
 # Copy lockfile + workspace pyprojects first for layer caching.
 COPY pyproject.toml uv.lock README.md ./
-COPY packages/closegate_policy/pyproject.toml ./packages/closegate_policy/
-COPY packages/closegate_engine/pyproject.toml ./packages/closegate_engine/
-COPY packages/closegate_agent/pyproject.toml ./packages/closegate_agent/
-COPY web/package.json web/package-lock.json ./web/
+COPY packages/closegate_policy/pyproject.toml packages/closegate_policy/README.md ./packages/closegate_policy/
+COPY packages/closegate_engine/pyproject.toml packages/closegate_engine/README.md ./packages/closegate_engine/
+COPY packages/closegate_agent/pyproject.toml packages/closegate_agent/README.md ./packages/closegate_agent/
 
-# Install workspace dependencies (no source code yet — fast rebuild on code changes).
+# Install workspace dependencies (no source yet — fast rebuild on code changes).
 RUN uv sync --frozen --no-install-workspace
-RUN cd web && npm ci
 
-# Now copy the rest of the source.
-COPY . .
+# Copy the rest of the Python source.
+COPY packages/ ./packages/
+COPY Makefile ./Makefile
 
-# Install the workspace itself (now that source is present).
+# Install the workspace itself now that source is present.
 RUN uv sync --frozen
 
-# Build the web UI ahead of time so the runtime container is fast.
-RUN cd web && npm run build
+# Entrypoint shared by every stage; per-stage `ENV SERVICE=...` selects which
+# branch fires by default. `docker run -e SERVICE=...` still overrides.
+COPY deploy/entrypoint.sh /usr/local/bin/closegate-entrypoint
+RUN chmod +x /usr/local/bin/closegate-entrypoint
 
-# Defaults — overridable at run time via -e or docker-compose env.
-ENV CLOSEGATE_DB_PATH=/app/data/recon.db
-ENV CLOSEGATE_SEED_DIR=/app/seed
-ENV CLOSEGATE_SEED_PACK=saas
-ENV CLOSEGATE_LIVE_LLM=0
-ENV CLOSEGATE_ENV=dev
-ENV CLOSEGATE_AGENT_PORT=8000
-ENV CLOSEGATE_ENGINE_PORT=8001
-ENV CLOSEGATE_WEB_PORT=5173
-ENV SERVICE=demo
+# ---------------------------------------------------------------------------
+# Stage: web-build — Node 20 + the built Vue workspace under /web-dist.
+# Kept separate so the `web` and `demo` stages can copy the built assets
+# without dragging Python/uv into a Node-only build layer.
+# ---------------------------------------------------------------------------
+FROM node:20-slim AS web-build
 
-EXPOSE 8000 8001 5173
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
 
-# Healthcheck probes the agent service. Adjust internal port if changed.
+COPY web/ ./
+RUN npm run build
+
+# ---------------------------------------------------------------------------
+# Stage: engine — MCP server + policy gate. No Node, no Vue.
+# This is the canonical artifact referenced in mcp/server.json.
+# ---------------------------------------------------------------------------
+FROM base AS engine
+
+ENV SERVICE=engine \
+    CLOSEGATE_DB_PATH=/data/recon.db \
+    CLOSEGATE_SEED_DIR=/app/seed \
+    CLOSEGATE_SEED_PACK=saas \
+    CLOSEGATE_ENV=dev \
+    CLOSEGATE_ENGINE_PORT=8001 \
+    CLOSEGATE_MCP_TRANSPORT=http
+
+COPY seed/ /app/seed/
+
+VOLUME ["/data"]
+EXPOSE 8001
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl --fail "http://127.0.0.1:${CLOSEGATE_ENGINE_PORT}/healthz" || exit 1
+
+ENTRYPOINT ["closegate-entrypoint"]
+
+# ---------------------------------------------------------------------------
+# Stage: agent — FastAPI agent loop + HITL API + OIDC SSO. No Node, no Vue.
+# ---------------------------------------------------------------------------
+FROM base AS agent
+
+ENV SERVICE=agent \
+    CLOSEGATE_AGENT_DB_PATH=/data/agent.db \
+    CLOSEGATE_ENV=dev \
+    CLOSEGATE_AGENT_PORT=8000 \
+    CLOSEGATE_LIVE_LLM=0 \
+    CLOSEGATE_AUTH_BACKEND=header-trust
+
+VOLUME ["/data"]
+EXPOSE 8000
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl --fail "http://127.0.0.1:${CLOSEGATE_AGENT_PORT}/healthz" || exit 1
 
-# Install the entrypoint and branch on SERVICE env var. Auto-seeds on first
-# start when the DB is empty (controlled by CLOSEGATE_SEED_PACK).
-COPY deploy/entrypoint.sh /usr/local/bin/closegate-entrypoint
-RUN chmod +x /usr/local/bin/closegate-entrypoint
+ENTRYPOINT ["closegate-entrypoint"]
+
+# ---------------------------------------------------------------------------
+# Stage: web — built Vue workspace served via `vite preview`. No Python.
+# /api/* is proxied to the agent container (compose wires this via
+# VITE_AGENT_HOST + VITE_AGENT_PORT env vars; see web/vite.config.ts).
+# ---------------------------------------------------------------------------
+FROM node:20-slim AS web
+
+ENV SERVICE=web \
+    CLOSEGATE_ENV=dev \
+    CLOSEGATE_WEB_PORT=5173 \
+    VITE_AGENT_HOST=agent \
+    VITE_AGENT_PORT=8000
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app/web
+
+# Copy only what `vite preview` needs at runtime: the build output, the
+# config (for the /api proxy), package.json, and the vite preview package.
+COPY --from=web-build /web/dist ./dist
+COPY --from=web-build /web/node_modules ./node_modules
+COPY --from=web-build /web/package.json ./package.json
+COPY --from=web-build /web/vite.config.ts ./vite.config.ts
+COPY --from=web-build /web/tsconfig.json ./tsconfig.json
+
+EXPOSE 5173
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl --fail "http://127.0.0.1:${CLOSEGATE_WEB_PORT}/" || exit 1
+
+CMD ["sh", "-c", "npx vite preview --host 0.0.0.0 --port ${CLOSEGATE_WEB_PORT}"]
+
+# ---------------------------------------------------------------------------
+# Stage: demo — engine + agent + web in one container. The fly.io / Render /
+# Railway one-click path. Bigger image; preserves the SERVICE=demo branch in
+# entrypoint.sh that delegates to `make demo`.
+# ---------------------------------------------------------------------------
+FROM base AS demo
+
+# Need Node for the bundled web/ runtime.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nodejs npm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pull in the built web assets + the rest of the repo demo needs (seed,
+# eval data for `make demo`). data/ is created at runtime by entrypoint.sh
+# (mkdir -p) — never bake user data into the image.
+COPY --from=web-build /web /app/web
+COPY seed/ /app/seed/
+COPY eval/ /app/eval/
+
+ENV SERVICE=demo \
+    CLOSEGATE_DB_PATH=/app/data/recon.db \
+    CLOSEGATE_SEED_DIR=/app/seed \
+    CLOSEGATE_SEED_PACK=saas \
+    CLOSEGATE_LIVE_LLM=0 \
+    CLOSEGATE_ENV=dev \
+    CLOSEGATE_AGENT_PORT=8000 \
+    CLOSEGATE_ENGINE_PORT=8001 \
+    CLOSEGATE_WEB_PORT=5173
+
+EXPOSE 8000 8001 5173
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl --fail "http://127.0.0.1:${CLOSEGATE_AGENT_PORT}/healthz" || exit 1
 
 ENTRYPOINT ["closegate-entrypoint"]

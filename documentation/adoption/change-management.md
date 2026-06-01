@@ -22,7 +22,7 @@ This page is the people-side companion to the
 |---|---|---|
 | **Senior controller feels deskilled** | "The AI is doing my job" | Frame as judgment-elevation: AI handles the easy 60%, your senior keeps the 40% that needs experience |
 | **Junior staff over-trust the agent** | "If the AI proposed it, it must be right" | Shadow-run for 30+ days before any real go-live; build the "audit replay" muscle |
-| **Audit committee thinks AI = risk** | Hesitant questions in board meetings | Hand them [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md) and the [auditor one-pager](../for-auditors/one-pager.md) before they ask |
+| **Audit committee thinks AI = risk** | Hesitant questions in board meetings | Hand them [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) and the [auditor one-pager](../for-auditors/one-pager.md) before they ask |
 | **External auditors push back** | "Where's the SOC 2 report on this?" | The framework isn't certified; the *deployment* is. Walk them through the verbatim rule text + audit replay early — Week 9 of the pilot, not Week 13 |
 
 ## Communications cadence
@@ -136,7 +136,7 @@ tutorial walks through this.
 Two answers:
 
 1. **They won't, if you walk them through it early.** Hand them
-   [COMPLIANCE.md](https://github.com/closegate/closegate/blob/main/COMPLIANCE.md) + the
+   [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) + the
    [auditor one-pager](../for-auditors/one-pager.md) at day 70.
    Schedule a 60-min walkthrough at day 80. By the time they're
    testing your controls, they've already evaluated the
@@ -172,7 +172,7 @@ the new model behaves differently in a way you care about, the eval
 catches it before deployment.
 
 Pin the model version in `CLOSEGATE_AGENT_MODEL` rather than using
-"latest" aliases. See [SECURITY.md threat T3](https://github.com/closegate/closegate/blob/main/SECURITY.md).
+"latest" aliases. See [SECURITY.md threat T3](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
 
 ### "Can we keep our existing tools?"
 

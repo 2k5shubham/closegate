@@ -47,7 +47,7 @@ clean-slate git re-init) is in progress.
    calendar adapters.
 
 For the engineering-detailed milestones (M0..M5), see
-[`ROADMAP.md`](https://github.com/closegate/closegate/blob/main/ROADMAP.md).
+[`ROADMAP.md`](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md).
 
 ## How to influence the roadmap
 
