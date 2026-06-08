@@ -4,15 +4,15 @@ name: SOC 2 Type 2 monitor (nightly)
 #
 # Runs the deterministic eval dimensions every night and writes a JSON
 # monitoring artifact. The artifact is the canonical evidence record
-# auditors ask for under CC4.2 ("the entity selects and develops
-# control activities … to evaluate whether the system of internal
+# auditors ask for under SOC 2 CC4.2 ("the entity selects and develops
+# control activities ... to evaluate whether the system of internal
 # control is functioning").
 #
 # This workflow is forkable: adopters who want LLM-dependent dimensions
-# (matching_accuracy with real model calls, adversarial_robustness) fork
-# the repo and add their own ANTHROPIC_API_KEY secret + a separate weekly
-# job. The default nightly run uses only deterministic checks so it can
-# run without API spend.
+# (adversarial_robustness with live MCP) fork the repo, set their own
+# ANTHROPIC_API_KEY secret, and add a separate weekly job. The default
+# nightly run uses only deterministic checks so it costs zero API spend
+# and never blocks on third-party availability.
 
 on:
   schedule:
@@ -21,34 +21,55 @@ on:
     # should run this from their own scheduler.
     - cron: "0 6 * * *"
   workflow_dispatch: {}
+  # Allow running the monitor on PRs that touch the eval pipeline or the
+  # policy/audit code paths it observes — catches regressions before merge,
+  # not at 06:00 UTC the next day.
+  pull_request:
+    paths:
+      - 'eval/**'
+      - 'packages/closegate_policy/**'
+      - 'packages/closegate_engine/src/closegate_engine/soc2.py'
+      - 'packages/closegate_engine/src/closegate_engine/engine/**'
+      - 'seed/**'
+      - '.github/workflows/soc2-monitor-nightly.yml'
+
+permissions:
+  contents: read
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install uv
-        run: pip install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
 
-      - name: Install project
-        run: uv sync --all-extras
+      - name: Install project + workspace
+        run: uv sync --frozen
 
+      # The eval harness needs a seeded recon.db. `make seed` is idempotent.
+      - name: Seed reference dataset
+        run: uv run closegate-engine seed --pack saas
+
+      - name: Validate schema + triggers + spec
+        run: uv run closegate-engine validate
+
+      # Deterministic dimensions only — adversarial_robustness needs a live
+      # HTTP MCP URL + an LLM key, which the default nightly job intentionally
+      # does not have. Forks that want it should add a separate weekly job.
       - name: Run deterministic eval dimensions
-        run: |
-          # `make eval` runs the full eval harness. With no ANTHROPIC_API_KEY
-          # the LLM-dependent dimensions surface as SKIPPED; the
-          # deterministic dimensions still produce real signal.
-          uv run make eval || true
+        run: uv run python -m eval.runner --dimension accuracy,policy,latency
 
-      - name: Run SOC 2 monitor
+      - name: Run SOC 2 monitor (fails on regression)
         run: |
           uv run closegate-engine soc2-monitor \
             --out soc2-monitor.json \
@@ -58,9 +79,15 @@ jobs:
           CLOSEGATE_SLACK_HOOK: ${{ secrets.CLOSEGATE_SLACK_HOOK }}
 
       - name: Upload monitor artifact
+        # `if: always()` so we still preserve the artifact when the monitor
+        # exits with code 2 on regression — that's exactly the run an auditor
+        # needs to see.
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: soc2-monitor-${{ github.run_number }}
-          path: soc2-monitor.json
+          path: |
+            soc2-monitor.json
+            evals/results/latest/summary.json
+            evals/results/latest/report.md
           retention-days: 365

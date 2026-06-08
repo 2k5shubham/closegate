@@ -179,11 +179,16 @@ def write_report(
     md_path = out_dir / "report.md"
     json_path = out_dir / "report.json"
     md_path.write_text(md)
-    json_path.write_text(json.dumps(
+    payload = json.dumps(
         {"run": run_meta, "dimensions": dimensions},
         indent=2,
         default=str,
-    ))
+    )
+    json_path.write_text(payload)
+    # SOC 2 Type 2 monitor (closegate_engine.soc2) reads summary.json as the
+    # canonical evidence file under CC4.2. Write it as a sidecar so the
+    # nightly monitoring loop finds it without any rename / symlink shenanigans.
+    (out_dir / "summary.json").write_text(payload)
     return md_path, json_path
 
 

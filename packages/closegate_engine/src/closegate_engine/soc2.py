@@ -163,7 +163,10 @@ def _collect_eval_runs(repo_root: Path, since: str, until: str) -> list[dict[str
             continue
         summary_path = d / "summary.json"
         if not summary_path.is_file():
-            continue
+            # Legacy runs only have report.json; same shape.
+            summary_path = d / "report.json"
+            if not summary_path.is_file():
+                continue
         try:
             payload = json.loads(summary_path.read_text())
         except json.JSONDecodeError:
@@ -301,11 +304,18 @@ class MonitorReport:
 
 
 def _latest_eval_summary(repo_root: Path) -> tuple[str | None, dict[str, Any] | None]:
-    """Return (run_id, summary_dict) for the most-recent eval run, or (None, None)."""
+    """Return (run_id, summary_dict) for the most-recent eval run, or (None, None).
+
+    Prefers ``summary.json`` (the SOC 2-canonical filename). Falls back to
+    ``report.json`` for legacy runs produced before the eval runner started
+    writing both — same shape, just different filename.
+    """
     latest_dir = repo_root / "evals" / "results" / "latest"
     summary_path = latest_dir / "summary.json"
     if not summary_path.is_file():
-        return None, None
+        summary_path = latest_dir / "report.json"
+        if not summary_path.is_file():
+            return None, None
     try:
         payload = json.loads(summary_path.read_text())
     except json.JSONDecodeError:
