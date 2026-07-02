@@ -245,3 +245,15 @@ Yes — `@register_tool(tier=Tier.T2, name="my_tool")` decorator in `closegate_e
 - **Security** — [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
 
 License: **Apache-2.0**.
+
+## Part of the Neul Labs toolchain
+
+Part of the [Neul Labs](https://www.neullabs.com) agent-infrastructure toolchain:
+
+| Project | Description |
+| --- | --- |
+| [agentvfs](https://agentvfs.neullabs.com) | Workspace runtime and execution boundary for AI agents. |
+| [memorg](https://memorg.neullabs.com) | Give your LLM a memory that actually works. |
+| [ormai](https://ormai.neullabs.com) | Give your AI agents database access without the risk — safe text-to-SQL. |
+| [mcp-pay](https://mcp-pay.neullabs.com) | Payment awareness layer for MCP (Model Context Protocol). |
+| [regulus](https://regulus.neullabs.com) | The EU & UK compliance plane for Google ADK. |

@@ -630,3 +630,15 @@ closegate is pre-1.0. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the issue-
 first workflow, code style, and PR process. Conduct expectations are in
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security disclosures go through
 [`SECURITY.md`](SECURITY.md).
+
+## Part of the Neul Labs toolchain
+
+Part of the [Neul Labs](https://www.neullabs.com) agent-infrastructure toolchain:
+
+| Project | Description |
+| --- | --- |
+| [agentvfs](https://agentvfs.neullabs.com) | Workspace runtime and execution boundary for AI agents. |
+| [memorg](https://memorg.neullabs.com) | Give your LLM a memory that actually works. |
+| [ormai](https://ormai.neullabs.com) | Give your AI agents database access without the risk — safe text-to-SQL. |
+| [mcp-pay](https://mcp-pay.neullabs.com) | Payment awareness layer for MCP (Model Context Protocol). |
+| [regulus](https://regulus.neullabs.com) | The EU & UK compliance plane for Google ADK. |

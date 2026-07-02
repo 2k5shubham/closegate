@@ -5,7 +5,7 @@ description = "The policy chokepoint for finance AI agents — umbrella install 
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-authors = [{ name = "closegate contributors" }]
+authors = [{ name = "Neul Labs", email = "contact@neullabs.com" }]
 keywords = [
     "finance",
     "close",
