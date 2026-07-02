@@ -38,7 +38,6 @@ theme:
     # M5b: navigation.instant disabled because mkdocs-material's language
     # switcher contextual link isn't compatible with instant-loading.
     # - navigation.instant
-    - navigation.tabs
     - navigation.sections
     - navigation.expand
     - navigation.top
