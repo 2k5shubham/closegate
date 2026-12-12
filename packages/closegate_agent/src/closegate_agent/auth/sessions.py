@@ -16,10 +16,8 @@ The cookie is HttpOnly + Secure (in prod) + SameSite=Lax.
 
 from __future__ import annotations
 
-import json
 import logging
 import os
-import time
 from dataclasses import asdict
 
 from fastapi import HTTPException, Request, Response
@@ -62,9 +60,9 @@ def decode_session(token: str, max_age: int = DEFAULT_MAX_AGE_SECONDS) -> OIDCSe
     try:
         data = _serializer().loads(token, max_age=max_age)
     except SignatureExpired:
-        raise HTTPException(status_code=401, detail="session expired")
+        raise HTTPException(status_code=401, detail="session expired") from None
     except BadSignature:
-        raise HTTPException(status_code=401, detail="invalid session signature")
+        raise HTTPException(status_code=401, detail="invalid session signature") from None
     return OIDCSession(**data)
 
 

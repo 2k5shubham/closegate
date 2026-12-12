@@ -11,10 +11,7 @@ silently break the Protocol shape.
 
 from __future__ import annotations
 
-import os
-
 import pytest
-
 from closegate_engine.ingest.base import (
     AdapterHealth,
     IngestionAdapter,
@@ -30,7 +27,6 @@ from closegate_engine.ingest.vendors import (
     QuickBooksAdapter,
     StripeAdapter,
 )
-
 
 # ---------------------------------------------------------------------------
 # Adapter registry — the closed set we ship in M3.4
@@ -105,13 +101,18 @@ def test_health_reports_unhealthy_without_credentials(name: str, adapter, monkey
     # Wipe every env var any adapter could rely on.
     for var in (
         "STRIPE_API_KEY",
-        "PLAID_CLIENT_ID", "PLAID_SECRET",
+        "PLAID_CLIENT_ID",
+        "PLAID_SECRET",
         "MERCURY_API_TOKEN",
-        "QBO_ACCESS_TOKEN", "QBO_REFRESH_TOKEN",
-        "NS_CONSUMER_KEY", "NS_CONSUMER_SECRET",
-        "NS_TOKEN_ID", "NS_TOKEN_SECRET",
+        "QBO_ACCESS_TOKEN",
+        "QBO_REFRESH_TOKEN",
+        "NS_CONSUMER_KEY",
+        "NS_CONSUMER_SECRET",
+        "NS_TOKEN_ID",
+        "NS_TOKEN_SECRET",
         "CODAT_API_KEY",
-        "MERGE_API_KEY", "MERGE_ACCOUNT_TOKEN",
+        "MERGE_API_KEY",
+        "MERGE_ACCOUNT_TOKEN",
     ):
         monkeypatch.delenv(var, raising=False)
     h = adapter.health()

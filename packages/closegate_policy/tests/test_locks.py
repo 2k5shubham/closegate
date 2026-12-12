@@ -5,7 +5,6 @@ from __future__ import annotations
 import sqlite3
 
 import pytest
-
 from closegate_policy.locks import (
     LockHeld,
     acquire,

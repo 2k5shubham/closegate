@@ -7,17 +7,12 @@ tests offline.
 
 from __future__ import annotations
 
-import json
 import time
-from typing import Any
-from unittest.mock import patch
 
 import pytest
 from authlib.jose import JsonWebKey, JsonWebToken
-
 from closegate_agent.auth.oidc import OIDCBackend, OIDCConfig
 from closegate_agent.auth_backend import AuthError
-
 
 # --- Fixtures: a self-signed RSA key + token forge --------------------------
 
@@ -85,8 +80,10 @@ def test_resolve_valid_bearer_token_returns_actor(backend, jwks_pair, config):
 def test_actor_claim_override_picks_email(jwks_pair, config):
     key, jwks = jwks_pair
     cfg = OIDCConfig(
-        issuer=config.issuer, client_id=config.client_id,
-        client_secret=config.client_secret, redirect_uri=config.redirect_uri,
+        issuer=config.issuer,
+        client_id=config.client_id,
+        client_secret=config.client_secret,
+        redirect_uri=config.redirect_uri,
         actor_claim="email",
     )
     b = OIDCBackend(cfg)

@@ -13,7 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from closegate_engine.config import EngineSettings, MatchingSpec
-from closegate_engine.domain.models import EntryState, EntrySide
+from closegate_engine.domain.models import EntrySide
 from closegate_engine.engine.pipeline import run_pipeline
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.repos import EntryRepo
@@ -84,8 +84,7 @@ def test_pipeline_priority_does_not_break_multi(seeded_db, spec):
     for p in by_gl.values():
         if p.gl_entry_id == "GL-2025-04-BATCH-001":
             continue
-        assert not (set(p.sl_entry_ids) & parts), \
-            f"BATCH-001 part leaked to {p.gl_entry_id}"
+        assert not (set(p.sl_entry_ids) & parts), f"BATCH-001 part leaked to {p.gl_entry_id}"
 
 
 def test_eleven_labeled_cases_match_type(seeded_db, spec):
@@ -99,5 +98,6 @@ def test_eleven_labeled_cases_match_type(seeded_db, spec):
             assert gl_id not in by_gl, f"{gl_id} expected exception, got match"
         else:
             assert gl_id in by_gl, f"{gl_id} expected {expected}, got nothing"
-            assert by_gl[gl_id].match_type.value == expected, \
+            assert by_gl[gl_id].match_type.value == expected, (
                 f"{gl_id} expected {expected}, got {by_gl[gl_id].match_type.value}"
+            )

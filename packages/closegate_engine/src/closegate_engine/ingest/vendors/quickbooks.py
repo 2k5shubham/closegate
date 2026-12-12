@@ -62,7 +62,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterator
 from datetime import datetime
-from typing import Any, Literal
+from typing import Literal
 
 from closegate_policy.clock import gate_now_utc
 
@@ -72,7 +72,6 @@ from closegate_engine.ingest.base import (
     Period,
     SourceKind,
 )
-
 
 _SCHEMA_VERSION = "qbo/v3-2026-04"
 
@@ -98,8 +97,8 @@ class QuickBooksAdapter:
 
     def list_periods(self) -> list[Period]:
         """Default: 13 most-recent calendar months. Override for non-Gregorian fiscal years."""
-        from datetime import date
         from calendar import monthrange
+        from datetime import date
 
         today = gate_now_utc().date()
         periods: list[Period] = []
@@ -107,12 +106,14 @@ class QuickBooksAdapter:
         for _ in range(13):
             start = date(year, month, 1)
             end = date(year, month, monthrange(year, month)[1])
-            periods.append(Period(
-                key=f"{year:04d}-{month:02d}",
-                label=f"{start.strftime('%B %Y')}",
-                start=start,
-                end=end,
-            ))
+            periods.append(
+                Period(
+                    key=f"{year:04d}-{month:02d}",
+                    label=f"{start.strftime('%B %Y')}",
+                    start=start,
+                    end=end,
+                )
+            )
             month -= 1
             if month == 0:
                 month = 12
@@ -135,7 +136,8 @@ class QuickBooksAdapter:
         import os
 
         missing = [
-            env for env in (self.access_token_env, self.refresh_token_env)
+            env
+            for env in (self.access_token_env, self.refresh_token_env)
             if not os.environ.get(env)
         ]
         if missing:

@@ -83,6 +83,7 @@ class Entry(BaseModel):
     @classmethod
     def _validate_currency(cls, v: str) -> str:
         from closegate_policy.currencies import lookup
+
         lookup(v)  # raises KeyError if unknown
         return v.upper()
 

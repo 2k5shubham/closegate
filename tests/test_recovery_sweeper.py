@@ -7,7 +7,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.domain.models import ActorKind
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.repos import ActorRepo
@@ -31,7 +30,9 @@ def db_path(tmp_path: Path) -> Path:
     return db
 
 
-def _seed_lock(db_path: Path, *, key: str, acquired_at: datetime, holder_id: str | None = None) -> None:
+def _seed_lock(
+    db_path: Path, *, key: str, acquired_at: datetime, holder_id: str | None = None
+) -> None:
     cx = dbmod.connect(db_path)
     try:
         cx.execute(

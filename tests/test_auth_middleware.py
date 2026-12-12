@@ -3,27 +3,41 @@
 from __future__ import annotations
 
 import pytest
+from closegate_agent.auth.middleware import _is_public, install_auth_middleware
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
-
-from closegate_agent.auth.middleware import install_auth_middleware, _is_public
-
 
 # --- Public-path classifier (pure function) --------------------------------
 
 
-@pytest.mark.parametrize("path", [
-    "/healthz", "/auth/login", "/auth/callback", "/auth/me",
-    "/static/main.css", "/favicon.ico", "/docs", "/openapi.json",
-])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/healthz",
+        "/auth/login",
+        "/auth/callback",
+        "/auth/me",
+        "/static/main.css",
+        "/favicon.ico",
+        "/docs",
+        "/openapi.json",
+    ],
+)
 def test_is_public_recognises_known_paths(path):
     assert _is_public(path) is True
 
 
-@pytest.mark.parametrize("path", [
-    "/", "/status", "/exceptions", "/match/abc-123",
-    "/ap/invoices", "/api/something",
-])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/",
+        "/status",
+        "/exceptions",
+        "/match/abc-123",
+        "/ap/invoices",
+        "/api/something",
+    ],
+)
 def test_is_public_rejects_protected_paths(path):
     assert _is_public(path) is False
 

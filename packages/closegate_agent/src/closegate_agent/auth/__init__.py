@@ -17,9 +17,9 @@ The auth backend choice is driven by ``CLOSEGATE_AUTH_BACKEND``:
 ``header-trust`` (reverse-proxy mode, M0-M5 default) or ``oidc``.
 """
 
+from closegate_agent.auth.middleware import install_auth_middleware
 from closegate_agent.auth.oidc import OIDCConfig, OIDCSession, build_oidc_backend
 from closegate_agent.auth.routes import install_auth_routes
-from closegate_agent.auth.middleware import install_auth_middleware
 
 __all__ = [
     "OIDCConfig",

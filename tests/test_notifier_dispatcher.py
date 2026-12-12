@@ -2,22 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
-
 from closegate_engine.notifiers import (
     APPROVAL_NOTIFY_EVENT,
     ApprovalEnvelope,
-    ApprovalNotifier,
     NotifierDispatcher,
     NotifierHealth,
     envelope_to_payload,
     payload_to_envelope,
 )
 from closegate_engine.workers.outbox import DispatcherFailed
-
 
 # ---------------------------------------------------------------------------
 # Fixtures: a recording fake notifier and an exploding fake notifier
@@ -60,7 +57,7 @@ def _envelope(**overrides) -> ApprovalEnvelope:
         amount=Decimal("26106.97"),
         currency="USD",
         requires_distinct_from=["engine:v1"],
-        created_at_utc=datetime(2026, 5, 15, 14, 30, tzinfo=timezone.utc),
+        created_at_utc=datetime(2026, 5, 15, 14, 30, tzinfo=UTC),
     )
     base.update(overrides)
     return ApprovalEnvelope(**base)

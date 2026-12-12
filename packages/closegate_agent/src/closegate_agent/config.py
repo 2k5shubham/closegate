@@ -8,7 +8,6 @@ from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 Environment = Literal["dev", "staging", "prod"]
 
 
@@ -59,10 +58,7 @@ class AgentSettings(BaseSettings):
         # Without this, the field defaults to http://localhost:8001/mcp, which is
         # unreachable from inside the agent container and 500s every MCP-backed
         # endpoint. Prefer the prefixed var if a caller sets it explicitly.
-        if (
-            "engine_mcp_url" not in kwargs
-            and "CLOSEGATE_AGENT_ENGINE_MCP_URL" not in os.environ
-        ):
+        if "engine_mcp_url" not in kwargs and "CLOSEGATE_AGENT_ENGINE_MCP_URL" not in os.environ:
             url = os.environ.get("CLOSEGATE_ENGINE_MCP_URL")
             if url:
                 kwargs["engine_mcp_url"] = url

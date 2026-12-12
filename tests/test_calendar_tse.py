@@ -15,7 +15,6 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-
 from closegate_policy.calendar import (
     Calendar,
     business_days_between,
@@ -29,29 +28,38 @@ def adapter():
     return for_calendar(Calendar.JP_TSE)
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 1, 1),   # New Year's Day
-    date(2025, 5, 5),   # Children's Day (Golden Week)
-    date(2025, 11, 3),  # Culture Day
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 1, 1),  # New Year's Day
+        date(2025, 5, 5),  # Children's Day (Golden Week)
+        date(2025, 11, 3),  # Culture Day
+    ],
+)
 def test_jp_national_holidays_are_holidays(adapter, d: date):
     assert adapter.is_holiday(d) is True
     assert adapter.is_business_day(d) is False
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 1, 25),  # Saturday
-    date(2025, 1, 26),  # Sunday
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 1, 25),  # Saturday
+        date(2025, 1, 26),  # Sunday
+    ],
+)
 def test_weekends_are_not_business_days(adapter, d: date):
     """Market calendars treat weekends as non-trading days."""
     assert adapter.is_business_day(d) is False
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 6, 4),   # Wednesday
-    date(2025, 10, 1),  # Wednesday
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 6, 4),  # Wednesday
+        date(2025, 10, 1),  # Wednesday
+    ],
+)
 def test_ordinary_weekdays_are_business_days(adapter, d: date):
     assert adapter.is_business_day(d) is True
 

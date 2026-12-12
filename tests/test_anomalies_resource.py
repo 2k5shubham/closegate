@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server.server import build_app
 
@@ -65,13 +64,9 @@ async def test_anomalies_seed_data_flags_sensitive_account_1030(anomalies_app):
     if not out["sensitive_accounts"]:
         pytest.skip("seed has no sensitive accounts configured")
 
-    sensitive_signals = [
-        s for s in out["signals"] if s["signal"] == "SENSITIVE_ACCOUNT_POSTING"
-    ]
+    sensitive_signals = [s for s in out["signals"] if s["signal"] == "SENSITIVE_ACCOUNT_POSTING"]
     # If any unresolved entry on a sensitive account exists in seed, we'd see it.
     # Just verify the type is reachable and signals are well-formed when present.
     for s in sensitive_signals:
         assert s["severity"] == "HIGH"
-        assert any(
-            acct in out["sensitive_accounts"] for acct in s["linked_account_codes"]
-        )
+        assert any(acct in out["sensitive_accounts"] for acct in s["linked_account_codes"])

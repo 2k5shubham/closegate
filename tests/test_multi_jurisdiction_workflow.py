@@ -10,14 +10,12 @@ regenerated).
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings
 from closegate_engine.domain.models import Entry, EntrySide, EntryState
 from closegate_engine.engine.matchers.intercompany import (
@@ -30,7 +28,6 @@ from closegate_policy.entity_overlap import (
     detect_overlap_windows,
     parse_entities_from_dicts,
 )
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 APAC_HOLDCO = REPO_ROOT / "seeds" / "apac-holdco"
@@ -71,23 +68,26 @@ def _load_pack(settings: EngineSettings) -> list[Entry]:
         rows = cx.execute("SELECT * FROM entries").fetchall()
     finally:
         cx.close()
-    from decimal import Decimal
     from datetime import datetime
+    from decimal import Decimal
+
     entries: list[Entry] = []
     for r in rows:
         try:
-            entries.append(Entry(
-                entry_id=r["entry_id"],
-                side=EntrySide(r["side"]),
-                account_code=r["account_code"],
-                account_name=r["account_name"],
-                amount=Decimal(str(r["amount"])),
-                currency=r["currency"],
-                counterparty=r["counterparty"],
-                reference=r["reference"],
-                ts=datetime.fromisoformat(r["ts"]),
-                state=EntryState(r["state"]),
-            ))
+            entries.append(
+                Entry(
+                    entry_id=r["entry_id"],
+                    side=EntrySide(r["side"]),
+                    account_code=r["account_code"],
+                    account_name=r["account_name"],
+                    amount=Decimal(str(r["amount"])),
+                    currency=r["currency"],
+                    counterparty=r["counterparty"],
+                    reference=r["reference"],
+                    ts=datetime.fromisoformat(r["ts"]),
+                    state=EntryState(r["state"]),
+                )
+            )
         except Exception:
             continue
     return entries
@@ -159,17 +159,23 @@ def test_per_entity_materiality_routes_jp_above_us():
     pack's entity-level threshold differences.
     """
     from decimal import Decimal
+
     from closegate_policy.gate import (
-        Action, ActorContext, MatchContext, PolicyClause, PolicyConfig,
-        PolicyReason, RequireHumanApproval, evaluate,
+        Action,
+        ActorContext,
+        MatchContext,
+        PolicyClause,
+        PolicyConfig,
+        PolicyReason,
+        RequireHumanApproval,
+        evaluate,
     )
 
     config = PolicyConfig(
         materiality_threshold_usd=Decimal("10000"),
         always_human_accounts=frozenset(),
         no_auto_confirm_match_types=frozenset(),
-        clauses={r: PolicyClause(reason=r, rule_text="t", rule_source="t")
-                 for r in PolicyReason},
+        clauses={r: PolicyClause(reason=r, rule_text="t", rule_source="t") for r in PolicyReason},
         strategy_clauses_by_match_type={},
         entity_materiality_overrides={
             "us-parent": Decimal("10000"),
@@ -211,10 +217,15 @@ def test_demo_multi_jurisdiction_cli_emits_json(tmp_path, monkeypatch):
     monkeypatch.setenv("CLOSEGATE_DB_PATH", str(tmp_path / "test_demo.db"))
     result = subprocess.run(
         [
-            sys.executable, "-m", "closegate_engine.cli",
-            "demo", "multi-jurisdiction",
-            "--pack", "apac-holdco",
-            "--ic-matcher", "account_code_pair",
+            sys.executable,
+            "-m",
+            "closegate_engine.cli",
+            "demo",
+            "multi-jurisdiction",
+            "--pack",
+            "apac-holdco",
+            "--ic-matcher",
+            "account_code_pair",
             "--json",
         ],
         capture_output=True,

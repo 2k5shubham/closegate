@@ -54,7 +54,6 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterator
 from datetime import datetime
-from typing import Any
 
 from closegate_policy.clock import gate_now_utc
 
@@ -65,8 +64,7 @@ from closegate_engine.ingest.base import (
     SourceKind,
 )
 
-
-_SCHEMA_VERSION = "stripe/v1-2026-04"   # bump when Stripe API version is pinned-up
+_SCHEMA_VERSION = "stripe/v1-2026-04"  # bump when Stripe API version is pinned-up
 
 
 class StripeAdapter:
@@ -92,8 +90,8 @@ class StripeAdapter:
 
     def list_periods(self) -> list[Period]:
         """Default: most recent 13 fiscal months. Override for custom calendars."""
-        from datetime import date
         from calendar import monthrange
+        from datetime import date
 
         today = gate_now_utc().date()
         periods: list[Period] = []
@@ -101,12 +99,14 @@ class StripeAdapter:
         for _ in range(13):
             start = date(year, month, 1)
             end = date(year, month, monthrange(year, month)[1])
-            periods.append(Period(
-                key=f"{year:04d}-{month:02d}",
-                label=f"{start.strftime('%B %Y')}",
-                start=start,
-                end=end,
-            ))
+            periods.append(
+                Period(
+                    key=f"{year:04d}-{month:02d}",
+                    label=f"{start.strftime('%B %Y')}",
+                    start=start,
+                    end=end,
+                )
+            )
             month -= 1
             if month == 0:
                 month = 12

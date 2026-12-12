@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -77,7 +77,7 @@ class Citation:
     """One anchor for a quantitative claim in an impact report."""
 
     claim: str
-    source: str          # e.g. "FloQast 2024 close survey", or a CLI command
+    source: str  # e.g. "FloQast 2024 close survey", or a CLI command
     url: str | None = None
     publication_date: str | None = None  # ISO YYYY-MM
 
@@ -202,16 +202,15 @@ def calculate(inputs: ImpactInputs) -> ImpactReport:
     exception_count = int(facts["total_entries"] * 0.10)
     manual_minutes_per_close = exception_count * inputs.manual_minutes_per_exception
     manual_hours_per_close = Decimal(manual_minutes_per_close) / Decimal(60)
-    automatable_hours_per_close = (
-        manual_hours_per_close * Decimal(str(inputs.automatable_fraction))
-    )
+    automatable_hours_per_close = manual_hours_per_close * Decimal(str(inputs.automatable_fraction))
     hours_saved_per_year = automatable_hours_per_close * Decimal(CLOSES_PER_YEAR)
 
     # Per-FTE: spread the saved hours across the team. Useful for the
     # "X hours/FTE/month" headline.
     hours_saved_per_fte_per_month = (
         hours_saved_per_year / Decimal(inputs.fte_count) / Decimal(12)
-        if inputs.fte_count > 0 else Decimal(0)
+        if inputs.fte_count > 0
+        else Decimal(0)
     )
 
     annual_dollars_saved = hours_saved_per_year * inputs.hourly_rate_usd
@@ -225,8 +224,8 @@ def calculate(inputs: ImpactInputs) -> ImpactReport:
     if total_cost_per_year > 0:
         roi_ratio = annual_dollars_saved / total_cost_per_year
         roi_pct = roi_ratio * Decimal(100)
-        payback_months = (
-            total_cost_per_year / max(annual_dollars_saved / Decimal(12), Decimal("0.01"))
+        payback_months = total_cost_per_year / max(
+            annual_dollars_saved / Decimal(12), Decimal("0.01")
         )
     else:
         roi_ratio = Decimal(0)
@@ -239,7 +238,7 @@ def calculate(inputs: ImpactInputs) -> ImpactReport:
     soc2_evidence = {
         "audit_events_per_close_estimate": facts["total_entries"] * 2,  # propose + confirm
         "sweeper_runs_per_year": 365,  # daily aged-exception + recovery
-        "eval_runs_per_year": 365,     # nightly soc2-monitor
+        "eval_runs_per_year": 365,  # nightly soc2-monitor
         "policy_yaml_versions_min": 1,
     }
 
@@ -275,7 +274,5 @@ def calculate(inputs: ImpactInputs) -> ImpactReport:
             "payback_months": str(payback_months.quantize(Decimal("0.1"))),
         },
         soc2_evidence=soc2_evidence,
-        citations=[
-            {**asdict(c), "key": k} for k, c in CITATIONS.items()
-        ],
+        citations=[{**asdict(c), "key": k} for k, c in CITATIONS.items()],
     )

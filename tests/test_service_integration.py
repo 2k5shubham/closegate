@@ -8,7 +8,6 @@ runs but the audit row or state write doesn't, or vice versa.
 from __future__ import annotations
 
 import pytest
-
 from closegate_engine.domain.errors import PolicyViolation
 from closegate_engine.domain.models import (
     Actor,
@@ -54,7 +53,6 @@ def test_run_recon_pass_does_not_auto_confirm_account_1030(service: Reconciliati
     result = service.run_recon_pass(_engine_actor())
     for m in result.auto_confirmed:
         # account_codes_for_match touches the DB; we can fetch via service.
-        codes = service._account_codes_for_match
         # Use a single connection to verify accounts.
         from closegate_engine.store import db as dbmod
 
@@ -82,17 +80,16 @@ def test_confirm_blocked_by_sod_writes_violation(service: ReconciliationService)
 
     # Audit row written.
     audit = service.get_audit_trail(match_id=target.id, event_type="POLICY_VIOLATION")
-    assert any(
-        a.payload_json
-        and a.payload_json.get("reason") == "SOD_SAME_ACTOR"
-        for a in audit
-    )
+    assert any(a.payload_json and a.payload_json.get("reason") == "SOD_SAME_ACTOR" for a in audit)
 
 
 def test_human_confirm_below_threshold_succeeds(service: ReconciliationService):
     result = service.run_recon_pass(_engine_actor())
-    pending = [m for m in result.matches_proposed
-               if m.state == MatchState.PROPOSED_MATCH and m.amount_usd <= service.policy.cap]
+    pending = [
+        m
+        for m in result.matches_proposed
+        if m.state == MatchState.PROPOSED_MATCH and m.amount_usd <= service.policy.cap
+    ]
     if not pending:
         pytest.skip("No sub-threshold pending matches in seed (dataset-dependent)")
     target = pending[0]
@@ -102,8 +99,11 @@ def test_human_confirm_below_threshold_succeeds(service: ReconciliationService):
 
 def test_human_confirm_above_threshold_requires_rationale(service: ReconciliationService):
     result = service.run_recon_pass(_engine_actor())
-    pending = [m for m in result.matches_proposed
-               if m.state == MatchState.PROPOSED_MATCH and m.amount_usd > service.policy.cap]
+    pending = [
+        m
+        for m in result.matches_proposed
+        if m.state == MatchState.PROPOSED_MATCH and m.amount_usd > service.policy.cap
+    ]
     target = pending[0]
 
     with pytest.raises(PolicyViolation) as exc:
@@ -120,8 +120,9 @@ def test_above_threshold_engine_returns_approval_envelope(service: Reconciliatio
     result = service.run_recon_pass(_engine_actor())
     requires_approval = result.requires_approval
     # At least one proposed match should be over threshold (the seed has many).
-    assert any(clause.reason.value == "MATERIALITY_OVER_THRESHOLD"
-               for _, clause in requires_approval)
+    assert any(
+        clause.reason.value == "MATERIALITY_OVER_THRESHOLD" for _, clause in requires_approval
+    )
 
 
 def test_llm_proposal_lands_in_proposed_with_envelope(service: ReconciliationService):
@@ -129,9 +130,7 @@ def test_llm_proposal_lands_in_proposed_with_envelope(service: ReconciliationSer
     # Ensure starting state is fresh and predictable.
     service.run_recon_pass(_engine_actor())
     # Find an unmatched GL — ones that the engine couldn't match.
-    unmatched_gl = [
-        e for e in service.list_entries(side="GL", state="UNMATCHED")
-    ]
+    unmatched_gl = [e for e in service.list_entries(side="GL", state="UNMATCHED")]
     if not unmatched_gl:
         pytest.skip("No UNMATCHED GLs after recon pass — dataset coverage too high")
     # Find any UNMATCHED SL we can pair against; this is a deliberate LLM proposal,
@@ -141,6 +140,7 @@ def test_llm_proposal_lands_in_proposed_with_envelope(service: ReconciliationSer
         pytest.skip("No UNMATCHED SLs to propose against")
 
     from closegate_engine.domain.models import MatchType
+
     result = service.propose_match(
         gl_entry_id=unmatched_gl[0].entry_id,
         sl_entry_ids=[unmatched_sl[0].entry_id],

@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any
 
 import ulid
+from closegate_engine.config import load_matching_spec
+from closegate_engine.config import load_settings as load_engine_settings
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -36,7 +38,6 @@ from closegate_agent.store.repos import (
     SessionRepo,
     TraceRepo,
 )
-from closegate_engine.config import load_matching_spec, load_settings as load_engine_settings
 
 log = logging.getLogger(__name__)
 
@@ -135,6 +136,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
     # by CLOSEGATE_AUTH_BACKEND. See packages/closegate_agent/.../auth/.
     from closegate_agent.auth.middleware import install_auth_middleware
     from closegate_agent.auth.routes import install_auth_routes
+
     install_auth_middleware(app)
     install_auth_routes(app)
 
@@ -224,8 +226,9 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         consumes via fetch() + ReadableStream (EventSource doesn't support
         POST). Event shape lives in agent/loop.py:chat_turn_stream.
         """
-        from sse_starlette.sse import EventSourceResponse
         import json as _json
+
+        from sse_starlette.sse import EventSourceResponse
 
         cx = agent_db.connect(settings.db_path)
         try:
@@ -252,9 +255,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
 
     # ---- Human-actor confirm / reject ----
 
-    async def _human_act(
-        match_id: str, action: str, body: ConfirmRejectRequest
-    ) -> dict[str, Any]:
+    async def _human_act(match_id: str, action: str, body: ConfirmRejectRequest) -> dict[str, Any]:
         cx = agent_db.connect(settings.db_path)
         try:
             sess = SessionRepo.get(cx, body.session_id)
@@ -277,16 +278,22 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
                 pa = PendingApprovalRepo.get_by_match(cx, match_id, body.session_id)
                 if pa:
                     PendingApprovalRepo.resolve(
-                        cx, pa["id"],
+                        cx,
+                        pa["id"],
                         action="approved" if action == "confirm" else "rejected",
                         rationale=body.rationale,
                     )
-                ChatRepo.append(cx, body.session_id, "user", {
-                    "system_action": action,
-                    "match_id": match_id,
-                    "rationale": body.rationale,
-                    "result": out,
-                })
+                ChatRepo.append(
+                    cx,
+                    body.session_id,
+                    "user",
+                    {
+                        "system_action": action,
+                        "match_id": match_id,
+                        "rationale": body.rationale,
+                        "result": out,
+                    },
+                )
         finally:
             cx.close()
         return out
@@ -425,9 +432,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         finally:
             cx.close()
         if sess is None:
-            raise HTTPException(
-                status_code=404, detail=f"unknown session {body.session_id}"
-            )
+            raise HTTPException(status_code=404, detail=f"unknown session {body.session_id}")
         return await mcp_client.call_tool(
             settings.engine_mcp_url,
             "escalate_match",
@@ -449,18 +454,14 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         )
 
     @app.patch("/escalations/{escalation_id}/resolve")
-    async def resolve_escalation_endpoint(
-        escalation_id: str, body: ResolveEscalationRequest
-    ):
+    async def resolve_escalation_endpoint(escalation_id: str, body: ResolveEscalationRequest):
         cx = agent_db.connect(settings.db_path)
         try:
             sess = SessionRepo.get(cx, body.session_id)
         finally:
             cx.close()
         if sess is None:
-            raise HTTPException(
-                status_code=404, detail=f"unknown session {body.session_id}"
-            )
+            raise HTTPException(status_code=404, detail=f"unknown session {body.session_id}")
         return await mcp_client.call_tool(
             settings.engine_mcp_url,
             "resolve_escalation",
@@ -505,9 +506,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         finally:
             cx.close()
         if sess is None:
-            raise HTTPException(
-                status_code=404, detail=f"unknown session {body.session_id}"
-            )
+            raise HTTPException(status_code=404, detail=f"unknown session {body.session_id}")
         return await mcp_client.call_tool(
             settings.engine_mcp_url,
             "ap_match_three_way",
@@ -524,9 +523,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         finally:
             cx.close()
         if sess is None:
-            raise HTTPException(
-                status_code=404, detail=f"unknown session {body.session_id}"
-            )
+            raise HTTPException(status_code=404, detail=f"unknown session {body.session_id}")
         return await mcp_client.call_tool(
             settings.engine_mcp_url,
             "ap_approve_invoice_for_payment",
@@ -539,16 +536,12 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
     @app.get("/mcp/tools")
     async def mcp_tools():
         return {
-            "tools": await mcp_client.list_tools(
-                settings.engine_mcp_url, DEMO_READ_ACTOR
-            ),
+            "tools": await mcp_client.list_tools(settings.engine_mcp_url, DEMO_READ_ACTOR),
         }
 
     @app.get("/mcp/resources")
     async def mcp_resources():
-        return await mcp_client.list_resources(
-            settings.engine_mcp_url, DEMO_READ_ACTOR
-        )
+        return await mcp_client.list_resources(settings.engine_mcp_url, DEMO_READ_ACTOR)
 
     @app.post("/mcp/call")
     async def mcp_call(req: McpCallRequest):
@@ -560,9 +553,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
     @app.post("/mcp/read")
     async def mcp_read(req: McpReadRequest):
         actor = req.actor_id or DEMO_READ_ACTOR
-        return await mcp_client.read_resource(
-            settings.engine_mcp_url, req.uri, actor_id=actor
-        )
+        return await mcp_client.read_resource(settings.engine_mcp_url, req.uri, actor_id=actor)
 
     # ---- Telemetry / approvals ----
 
@@ -612,6 +603,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         close_days: int = 6,
     ):
         from decimal import Decimal as _Decimal
+
         from closegate_engine.impact import ImpactInputs, calculate
 
         try:
@@ -623,7 +615,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
             )
             return calculate(inputs).to_dict()
         except FileNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     # ---- Eval results (Advanced tab) ----
 
@@ -634,8 +626,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         if not EVAL_RESULTS_DIR.exists():
             return {"runs": []}
         runs = sorted(
-            (d.name for d in EVAL_RESULTS_DIR.iterdir()
-             if d.is_dir() and d.name != "latest"),
+            (d.name for d in EVAL_RESULTS_DIR.iterdir() if d.is_dir() and d.name != "latest"),
             reverse=True,
         )
         return {"runs": list(runs)}
@@ -649,6 +640,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         if not report_json.exists():
             raise HTTPException(status_code=404, detail="report.json missing")
         import json as _json
+
         return _json.loads(report_json.read_text())
 
     @app.get("/eval/runs/{run_id}")
@@ -657,6 +649,7 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         if not path.exists():
             raise HTTPException(status_code=404, detail=f"unknown run {run_id}")
         import json as _json
+
         return _json.loads(path.read_text())
 
     return app

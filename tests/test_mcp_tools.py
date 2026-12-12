@@ -13,9 +13,8 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
-from closegate_engine.domain.models import Actor, ActorKind, MatchState
+from closegate_engine.domain.models import MatchState
 from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
 
@@ -123,9 +122,11 @@ async def test_tool_call_without_actor_raises(mcp_app):
     app, _service = mcp_app
     auth.set_actor_id(None)
     import os
+
     saved = os.environ.pop("CLOSEGATE_ACTOR_ID", None)
     try:
         from mcp.server.fastmcp.exceptions import ToolError
+
         with pytest.raises(ToolError, match="No actor identity"):
             await app.call_tool("run_recon_pass", {})
     finally:
@@ -152,7 +153,8 @@ async def test_above_threshold_engine_confirm_returns_approval_envelope(mcp_app)
     await _call_json(app, "run_recon_pass", {})
     # Find a pending match over the threshold that engine:auto-confirm couldn't auto-do.
     pending = [
-        m for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
+        m
+        for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
         if m.amount_usd > service.policy.cap and m.match_type.value == "exact_match"
     ]
     target = pending[0]
@@ -188,7 +190,8 @@ async def test_human_above_threshold_no_rationale_returns_violation(mcp_app):
     auth.set_actor_id("engine:v1")
     await _call_json(app, "run_recon_pass", {})
     pending = [
-        m for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
+        m
+        for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
         if m.amount_usd > service.policy.cap
     ]
     target = pending[0]
@@ -204,7 +207,8 @@ async def test_human_above_threshold_with_rationale_succeeds(mcp_app):
     auth.set_actor_id("engine:v1")
     await _call_json(app, "run_recon_pass", {})
     pending = [
-        m for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
+        m
+        for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
         if m.amount_usd > service.policy.cap
     ]
     target = pending[0]
@@ -236,6 +240,7 @@ async def test_recon_policy_resource_carries_verbatim_rules(mcp_app):
     out = await _read_json(app, "recon://policy")
     # Verbatim text must be byte-equal to the seed.
     from pathlib import Path
+
     raw = json.loads(
         (Path(__file__).resolve().parent.parent / "seed" / "matching_spec.json").read_text()
     )

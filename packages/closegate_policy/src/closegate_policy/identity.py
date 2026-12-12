@@ -134,11 +134,11 @@ def violates_dual_human(
     transitions (period reopen, exception manager-resolve).
     """
     first_kind = (
-        first_actor_kind if isinstance(first_actor_kind, ActorKind)
-        else ActorKind(first_actor_kind)
+        first_actor_kind if isinstance(first_actor_kind, ActorKind) else ActorKind(first_actor_kind)
     )
     second_kind = (
-        second_actor_kind if isinstance(second_actor_kind, ActorKind)
+        second_actor_kind
+        if isinstance(second_actor_kind, ActorKind)
         else ActorKind(second_actor_kind)
     )
     if first_kind != ActorKind.HUMAN or second_kind != ActorKind.HUMAN:

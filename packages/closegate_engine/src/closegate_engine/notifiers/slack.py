@@ -52,7 +52,6 @@ appearance without re-implementing the POST.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 
 from closegate_policy.clock import gate_now_utc
@@ -62,7 +61,6 @@ from closegate_engine.notifiers.base import (
     EscalationEnvelope,
     NotifierHealth,
 )
-
 
 _SLACK_POST_URL = "https://slack.com/api/chat.postMessage"
 
@@ -126,9 +124,7 @@ class SlackNotifier:
 
         token = os.environ.get(self.bot_token_env)
         if not token:
-            raise SlackPostFailed(
-                f"{self.bot_token_env} not set; cannot post to Slack"
-            )
+            raise SlackPostFailed(f"{self.bot_token_env} not set; cannot post to Slack")
 
         payload = {
             "channel": self.channel_id,
@@ -153,16 +149,12 @@ class SlackNotifier:
             raise SlackPostFailed(f"Slack POST transport failed: {exc}") from exc
 
         if response.status_code >= 400:
-            raise SlackPostFailed(
-                f"Slack returned HTTP {response.status_code}: {response.text}"
-            )
+            raise SlackPostFailed(f"Slack returned HTTP {response.status_code}: {response.text}")
         body = response.json()
         if not body.get("ok"):
             # Slack returns 200 OK with `ok: false` for app-level errors
             # (invalid_auth, channel_not_found, ...). Surface the error.
-            raise SlackPostFailed(
-                f"Slack chat.postMessage failed: {body.get('error', 'unknown')}"
-            )
+            raise SlackPostFailed(f"Slack chat.postMessage failed: {body.get('error', 'unknown')}")
 
     def health(self) -> NotifierHealth:
         import os
@@ -189,9 +181,7 @@ class SlackNotifier:
         """
         tier_emoji = {"T2": ":warning:", "T3": ":rotating_light:"}.get(envelope.tier, ":bell:")
         amount_str = (
-            f"{envelope.currency or ''} {envelope.amount}"
-            if envelope.amount is not None
-            else "—"
+            f"{envelope.currency or ''} {envelope.amount}" if envelope.amount is not None else "—"
         ).strip()
         url = f"{self.web_base_url}/approvals/{envelope.envelope_id}"
 
@@ -222,9 +212,10 @@ class SlackNotifier:
                     {"type": "mrkdwn", "text": f"*Requested by*\n`{envelope.requested_by}`"},
                     {
                         "type": "mrkdwn",
-                        "text": f"*Distinct actor required*\nany ≠ "
-                                + ", ".join(f"`{a}`" for a in envelope.requires_distinct_from)
-                                if envelope.requires_distinct_from else "*Distinct actor required*\nn/a",
+                        "text": "*Distinct actor required*\nany ≠ "
+                        + ", ".join(f"`{a}`" for a in envelope.requires_distinct_from)
+                        if envelope.requires_distinct_from
+                        else "*Distinct actor required*\nn/a",
                     },
                 ],
             },
@@ -255,13 +246,18 @@ class SlackNotifier:
             },
         ]
         if envelope.aged_business_days is not None and envelope.aged_business_days > 0:
-            blocks.insert(2, {
-                "type": "context",
-                "elements": [{
-                    "type": "mrkdwn",
-                    "text": f":hourglass_flowing_sand: Aged *{envelope.aged_business_days} business days* — escalation imminent.",
-                }],
-            })
+            blocks.insert(
+                2,
+                {
+                    "type": "context",
+                    "elements": [
+                        {
+                            "type": "mrkdwn",
+                            "text": f":hourglass_flowing_sand: Aged *{envelope.aged_business_days} business days* — escalation imminent.",
+                        }
+                    ],
+                },
+            )
         return blocks
 
     # --- Escalation hook (M2.6 routing) -----------------------------------
@@ -288,9 +284,7 @@ class SlackNotifier:
         controller scanning Slack sees the same affordance shape.
         """
         amount_str = (
-            f"{envelope.currency or ''} {envelope.amount}"
-            if envelope.amount is not None
-            else "—"
+            f"{envelope.currency or ''} {envelope.amount}" if envelope.amount is not None else "—"
         ).strip()
         url = f"{self.web_base_url}/matches/{envelope.match_id}?escalation={envelope.escalation_id}"
         target = envelope.escalated_to or "any approver"
@@ -344,9 +338,11 @@ class SlackNotifier:
             },
             {
                 "type": "context",
-                "elements": [{
-                    "type": "mrkdwn",
-                    "text": f"Escalation `{envelope.escalation_id}` · resolution lives in closegate, not Slack.",
-                }],
+                "elements": [
+                    {
+                        "type": "mrkdwn",
+                        "text": f"Escalation `{envelope.escalation_id}` · resolution lives in closegate, not Slack.",
+                    }
+                ],
             },
         ]

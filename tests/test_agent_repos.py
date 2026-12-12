@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from closegate_agent.store import db as agent_db
 from closegate_agent.store.repos import (
     ChatRepo,
@@ -45,10 +44,10 @@ def test_chat_messages_round_trip(cx):
 
 def test_trace_record_and_summary(cx):
     SessionRepo.create(cx, "sess-1", "human:demo", "llm:sess-1", "m")
-    TraceRepo.record(cx, "sess-1", 1, "agent_turn", latency_ms=42.5,
-                     input_tokens=100, output_tokens=50)
-    TraceRepo.record(cx, "sess-1", 1, "mcp_tool_call", latency_ms=12.0,
-                     tool_name="confirm_match")
+    TraceRepo.record(
+        cx, "sess-1", 1, "agent_turn", latency_ms=42.5, input_tokens=100, output_tokens=50
+    )
+    TraceRepo.record(cx, "sess-1", 1, "mcp_tool_call", latency_ms=12.0, tool_name="confirm_match")
     rows = TraceRepo.for_session(cx, "sess-1")
     assert len(rows) == 2
     summary = TraceRepo.latency_summary(cx)
@@ -63,8 +62,9 @@ def test_pending_approval_lifecycle(cx):
         "match": {"id": "MATCH-1"},
         "policy_violation": {"reason": "MATERIALITY_OVER_THRESHOLD"},
     }
-    PendingApprovalRepo.create(cx, "appr-1", "sess-1", "MATCH-1",
-                               "MATERIALITY_OVER_THRESHOLD", envelope)
+    PendingApprovalRepo.create(
+        cx, "appr-1", "sess-1", "MATCH-1", "MATERIALITY_OVER_THRESHOLD", envelope
+    )
     pending = PendingApprovalRepo.list_pending(cx, "sess-1")
     assert len(pending) == 1
     assert pending[0]["envelope"]["match"]["id"] == "MATCH-1"

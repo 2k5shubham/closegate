@@ -18,11 +18,10 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
-from starlette.types import ASGIApp
 
 from closegate_agent.auth.sessions import get_session_from_request
 from closegate_agent.auth_backend import AuthError, AuthResult, get_auth_backend
@@ -35,7 +34,7 @@ PUBLIC_PATH_PREFIXES = (
     "/auth/",
     "/static/",
     "/favicon.ico",
-    "/docs",         # FastAPI auto-docs
+    "/docs",  # FastAPI auto-docs
     "/openapi.json",
     "/redoc",
 )

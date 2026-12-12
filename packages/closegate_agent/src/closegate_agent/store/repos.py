@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime
 from typing import Any
 
 
@@ -33,7 +32,10 @@ class SessionRepo:
 
     @staticmethod
     def list_all(cx: sqlite3.Connection) -> list[dict[str, Any]]:
-        return [dict(r) for r in cx.execute("SELECT * FROM sessions ORDER BY created_at DESC").fetchall()]
+        return [
+            dict(r)
+            for r in cx.execute("SELECT * FROM sessions ORDER BY created_at DESC").fetchall()
+        ]
 
 
 class ChatRepo:
@@ -55,10 +57,7 @@ class ChatRepo:
         rows = cx.execute(
             "SELECT * FROM chat_messages WHERE session_id=? ORDER BY id", (session_id,)
         ).fetchall()
-        return [
-            {**dict(r), "content": json.loads(r["content_json"])}
-            for r in rows
-        ]
+        return [{**dict(r), "content": json.loads(r["content_json"])} for r in rows]
 
 
 class TraceRepo:
@@ -83,8 +82,15 @@ class TraceRepo:
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                session_id, turn_number, kind, tool_name, latency_ms,
-                cache_read_tokens, cache_creation_tokens, input_tokens, output_tokens,
+                session_id,
+                turn_number,
+                kind,
+                tool_name,
+                latency_ms,
+                cache_read_tokens,
+                cache_creation_tokens,
+                input_tokens,
+                output_tokens,
             ),
         )
         return cur.lastrowid
@@ -92,8 +98,8 @@ class TraceRepo:
     @staticmethod
     def for_session(cx: sqlite3.Connection, session_id: str) -> list[dict[str, Any]]:
         return [
-            dict(r) for r in
-            cx.execute(
+            dict(r)
+            for r in cx.execute(
                 "SELECT * FROM agent_traces WHERE session_id=? ORDER BY id", (session_id,)
             ).fetchall()
         ]
@@ -133,9 +139,7 @@ class PendingApprovalRepo:
         )
 
     @staticmethod
-    def list_pending(
-        cx: sqlite3.Connection, session_id: str | None = None
-    ) -> list[dict[str, Any]]:
+    def list_pending(cx: sqlite3.Connection, session_id: str | None = None) -> list[dict[str, Any]]:
         sql = (
             "SELECT * FROM pending_approvals WHERE state='PENDING'"
             + (" AND session_id=?" if session_id else "")
@@ -143,10 +147,7 @@ class PendingApprovalRepo:
         )
         params = (session_id,) if session_id else ()
         rows = cx.execute(sql, params).fetchall()
-        return [
-            {**dict(r), "envelope": json.loads(r["envelope_json"])}
-            for r in rows
-        ]
+        return [{**dict(r), "envelope": json.loads(r["envelope_json"])} for r in rows]
 
     @staticmethod
     def get_by_match(
@@ -167,7 +168,7 @@ class PendingApprovalRepo:
     def resolve(
         cx: sqlite3.Connection,
         approval_id: str,
-        action: str,            # 'approved' | 'rejected'
+        action: str,  # 'approved' | 'rejected'
         rationale: str,
     ) -> None:
         cx.execute(

@@ -21,11 +21,10 @@ docs/04-money-and-time.md.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, timezone
-from typing import Iterable
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
-
 
 # ---------------------------------------------------------------------------
 # Inputs
@@ -38,8 +37,8 @@ class EntityCloseConfig:
 
     entity_id: str
     name: str
-    timezone: str          # IANA tz, e.g. "America/New_York"
-    cutoff_time: str = "23:59"   # "HH:MM" in the entity's local time
+    timezone: str  # IANA tz, e.g. "America/New_York"
+    cutoff_time: str = "23:59"  # "HH:MM" in the entity's local time
 
     def cutoff(self) -> time:
         hh, mm = self.cutoff_time.split(":", 1)
@@ -65,7 +64,7 @@ def close_instant_utc(entity: EntityCloseConfig, period_end_date: date) -> datet
         entity.cutoff(),
         tzinfo=local_tz,
     )
-    return local_close.astimezone(timezone.utc)
+    return local_close.astimezone(UTC)
 
 
 # ---------------------------------------------------------------------------
@@ -127,7 +126,7 @@ def _round_hours(td: timedelta) -> float:
 
 def _straddles_utc_midnight(start: datetime, end: datetime) -> bool:
     """True if [start, end] crosses any UTC date boundary."""
-    return start.astimezone(timezone.utc).date() != end.astimezone(timezone.utc).date()
+    return start.astimezone(UTC).date() != end.astimezone(UTC).date()
 
 
 def detect_overlap_windows(
@@ -174,16 +173,16 @@ def detect_overlap_windows(
             continue  # tied close instants — no overlap window between them
         already_closed = [c.entity_id for c in closes[: i + 1]]
         still_open = [c.entity_id for c in closes[i + 1 :]]
-        windows.append(OverlapWindow(
-            earliest_close=a.close_at_utc,
-            latest_close=b.close_at_utc,
-            duration_hours=_round_hours(b.close_at_utc - a.close_at_utc),
-            entities_already_closed=already_closed,
-            entities_still_open=still_open,
-            straddles_utc_midnight=_straddles_utc_midnight(
-                a.close_at_utc, b.close_at_utc
-            ),
-        ))
+        windows.append(
+            OverlapWindow(
+                earliest_close=a.close_at_utc,
+                latest_close=b.close_at_utc,
+                duration_hours=_round_hours(b.close_at_utc - a.close_at_utc),
+                entities_already_closed=already_closed,
+                entities_still_open=still_open,
+                straddles_utc_midnight=_straddles_utc_midnight(a.close_at_utc, b.close_at_utc),
+            )
+        )
 
     return OverlapAnalysis(
         period_end_date=period_end_date,
@@ -231,10 +230,12 @@ def parse_entities_from_dicts(rows: Iterable[dict]) -> list[EntityCloseConfig]:
     """Convert raw entity dicts (e.g. from entities.json) → typed configs."""
     out: list[EntityCloseConfig] = []
     for r in rows:
-        out.append(EntityCloseConfig(
-            entity_id=r["entity_id"],
-            name=r["name"],
-            timezone=r["timezone"],
-            cutoff_time=r.get("cutoff_time", "23:59"),
-        ))
+        out.append(
+            EntityCloseConfig(
+                entity_id=r["entity_id"],
+                name=r["name"],
+                timezone=r["timezone"],
+                cutoff_time=r.get("cutoff_time", "23:59"),
+            )
+        )
     return out

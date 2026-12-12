@@ -24,9 +24,8 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from ulid import new as new_ulid
-
 from closegate_policy.clock import gate_now_utc
+from ulid import new as new_ulid
 
 from closegate_engine.config import EngineSettings
 from closegate_engine.mcp_server.auth import resolve_actor
@@ -47,7 +46,6 @@ from closegate_engine.workflows.ap_three_way.repos import (
     ThreeWayMatchRepo,
     VendorMasterRepo,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -150,9 +148,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
             cx.close()
 
     @app.tool()
-    def ap_match_three_way(
-        invoice_id: str, po_id: str | None = None
-    ) -> dict[str, Any]:
+    def ap_match_three_way(invoice_id: str, po_id: str | None = None) -> dict[str, Any]:
         """Run the deterministic three-way matcher (T0; insert-only on result).
 
         Loads the Invoice + (PO, GRs, VendorMaster), runs the matcher,
@@ -193,9 +189,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # -----------------------------------------------------------------
 
     @app.tool()
-    def ap_confirm_invoice_coding(
-        invoice_id: str, rationale: str | None = None
-    ) -> dict[str, Any]:
+    def ap_confirm_invoice_coding(invoice_id: str, rationale: str | None = None) -> dict[str, Any]:
         """Confirm proposed codings for an invoice (T1; reversible).
 
         Moves the invoice from RECEIVED → CODED. No SoD enforcement —
@@ -224,9 +218,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # -----------------------------------------------------------------
 
     @app.tool()
-    def ap_approve_invoice_for_payment(
-        invoice_id: str, rationale: str
-    ) -> dict[str, Any]:
+    def ap_approve_invoice_for_payment(invoice_id: str, rationale: str) -> dict[str, Any]:
         """Approve an invoice for payment (T2; approver ≠ PO requestor).
 
         SoD: the actor calling this tool must differ from the actor on the
@@ -327,9 +319,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # -----------------------------------------------------------------
 
     @app.tool()
-    def ap_approve_payment_run(
-        payment_run_id: str, rationale: str
-    ) -> dict[str, Any]:
+    def ap_approve_payment_run(payment_run_id: str, rationale: str) -> dict[str, Any]:
         """Approve a payment run (T2 → APPROVED; approver ≠ requestor).
 
         Distinct from the T2 ``ap_propose_payment_run``: the proposer
@@ -343,11 +333,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
             if pr is None:
                 return {"error": f"Payment run not found: {payment_run_id}"}
             if pr.state != PaymentRunState.DRAFT:
-                return {
-                    "error": (
-                        f"Payment run is {pr.state.value}; expected DRAFT."
-                    )
-                }
+                return {"error": (f"Payment run is {pr.state.value}; expected DRAFT.")}
             if actor.id == pr.requested_by:
                 return _approval_envelope(
                     reason="approver_equals_requestor",
@@ -368,9 +354,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
             cx.close()
 
     @app.tool()
-    def ap_submit_payment_run(
-        payment_run_id: str, rationale: str
-    ) -> dict[str, Any]:
+    def ap_submit_payment_run(payment_run_id: str, rationale: str) -> dict[str, Any]:
         """Submit a payment run to the bank / ACH (T3; dual-HITL).
 
         SoD: the submitter must differ from BOTH the requestor and the
@@ -386,11 +370,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
             if pr is None:
                 return {"error": f"Payment run not found: {payment_run_id}"}
             if pr.state != PaymentRunState.APPROVED:
-                return {
-                    "error": (
-                        f"Payment run is {pr.state.value}; expected APPROVED."
-                    )
-                }
+                return {"error": (f"Payment run is {pr.state.value}; expected APPROVED.")}
             if actor.id == pr.requested_by or actor.id == pr.approved_by:
                 return _approval_envelope(
                     reason="payer_overlaps_requestor_or_approver",

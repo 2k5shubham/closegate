@@ -33,8 +33,9 @@ import logging
 from contextlib import AsyncExitStack
 from typing import Any
 
-from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+
+from mcp import ClientSession
 
 log = logging.getLogger(__name__)
 
@@ -152,6 +153,7 @@ async def _content_text(contents) -> str:
 
 async def read_resource(url: str, uri: str, actor_id: str) -> dict | str:
     """Read an MCP resource as the given actor. Parses JSON if possible."""
+
     async def _do(session: ClientSession):
         return await session.read_resource(uri)
 
@@ -191,16 +193,19 @@ async def list_resources(url: str, actor_id: str) -> dict[str, Any]:
             for x in r.resources
         ],
         "templates": [
-            {"uri_template": x.uriTemplate, "name": x.name or "", "description": x.description or ""}
+            {
+                "uri_template": x.uriTemplate,
+                "name": x.name or "",
+                "description": x.description or "",
+            }
             for x in t.resourceTemplates
         ],
     }
 
 
-async def call_tool(
-    url: str, tool_name: str, args: dict, actor_id: str
-) -> dict[str, Any]:
+async def call_tool(url: str, tool_name: str, args: dict, actor_id: str) -> dict[str, Any]:
     """Call an MCP tool. Returns the structured result dict."""
+
     async def _do(session: ClientSession):
         return await session.call_tool(tool_name, args)
 
@@ -226,7 +231,6 @@ def pool_stats() -> dict[str, Any]:
     return {
         "alive": _pool_alive,
         "sessions": [
-            {"url": k[0], "actor_id": k[1], "open": v.session is not None}
-            for k, v in _pool.items()
+            {"url": k[0], "actor_id": k[1], "open": v.session is not None} for k, v in _pool.items()
         ],
     }

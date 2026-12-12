@@ -19,11 +19,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Iterable
 
 import ulid
-
-_FOUR_DP = Decimal("0.0001")
 
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.domain.errors import PolicyViolation
@@ -52,6 +49,7 @@ from closegate_engine.engine.policy_clauses import PolicyClause, PolicyReason
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.repos import ActorRepo, AuditRepo, EntryRepo, MatchRepo
 
+_FOUR_DP = Decimal("0.0001")
 
 # --- Result types --------------------------------------------------------------
 
@@ -81,7 +79,7 @@ class ReconPassResult:
     matches_proposed: list[Match]
     auto_confirmed: list[Match]
     requires_approval: list[tuple[Match, PolicyClause]]
-    exceptions: list[Entry]   # GL entries with no candidate match
+    exceptions: list[Entry]  # GL entries with no candidate match
 
 
 # --- The service --------------------------------------------------------------
@@ -208,26 +206,31 @@ class ReconciliationService:
 
                 # Persist all proposals.
                 for p in proposals:
-                    match = self._persist_proposal(cx, p, source=MatchSource.ENGINE,
-                                                   proposed_by=actor.id)
+                    match = self._persist_proposal(
+                        cx, p, source=MatchSource.ENGINE, proposed_by=actor.id
+                    )
                     proposed.append(match)
-                    EntryRepo.set_state(cx, [match.gl_entry_id, *match.sl_entry_ids],
-                                        EntryState.PROPOSED_MATCH)
-                    AuditRepo.write(cx, AuditEvent(
-                        actor_id=actor.id,
-                        event_type="MATCH_PROPOSED",
-                        match_id=match.id,
-                        entry_id=match.gl_entry_id,
-                        before_state=None,
-                        after_state="PROPOSED_MATCH",
-                        payload_json={
-                            "match_type": match.match_type.value,
-                            "amount_usd": match.amount_usd,
-                            "amount_diff": match.amount_diff,
-                            "sl_entry_ids": match.sl_entry_ids,
-                            "source": "engine",
-                        },
-                    ))
+                    EntryRepo.set_state(
+                        cx, [match.gl_entry_id, *match.sl_entry_ids], EntryState.PROPOSED_MATCH
+                    )
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="MATCH_PROPOSED",
+                            match_id=match.id,
+                            entry_id=match.gl_entry_id,
+                            before_state=None,
+                            after_state="PROPOSED_MATCH",
+                            payload_json={
+                                "match_type": match.match_type.value,
+                                "amount_usd": match.amount_usd,
+                                "amount_diff": match.amount_diff,
+                                "sl_entry_ids": match.sl_entry_ids,
+                                "source": "engine",
+                            },
+                        ),
+                    )
 
                 # Try auto-confirm on each, using the *separate* auto-confirm actor.
                 for match in proposed:
@@ -236,42 +239,54 @@ class ReconciliationService:
                         Action.CONFIRM, match, auto_confirmer, accounts, rationale=None
                     )
                     if isinstance(decision, Allow):
-                        MatchRepo.transition(cx, match.id, MatchState.CONFIRMED,
-                                             resolved_by=auto_confirmer.id)
-                        EntryRepo.set_state(cx, [match.gl_entry_id, *match.sl_entry_ids],
-                                            EntryState.CONFIRMED)
+                        MatchRepo.transition(
+                            cx, match.id, MatchState.CONFIRMED, resolved_by=auto_confirmer.id
+                        )
+                        EntryRepo.set_state(
+                            cx, [match.gl_entry_id, *match.sl_entry_ids], EntryState.CONFIRMED
+                        )
                         match.state = MatchState.CONFIRMED
                         auto_confirmed.append(match)
-                        AuditRepo.write(cx, AuditEvent(
-                            actor_id=auto_confirmer.id,
-                            event_type="MATCH_CONFIRMED",
-                            match_id=match.id,
-                            before_state="PROPOSED_MATCH",
-                            after_state="CONFIRMED",
-                            payload_json={"auto": True},
-                        ))
+                        AuditRepo.write(
+                            cx,
+                            AuditEvent(
+                                actor_id=auto_confirmer.id,
+                                event_type="MATCH_CONFIRMED",
+                                match_id=match.id,
+                                before_state="PROPOSED_MATCH",
+                                after_state="CONFIRMED",
+                                payload_json={"auto": True},
+                            ),
+                        )
                     elif isinstance(decision, RequireHumanApproval):
                         requires_approval.append((match, decision.clause))
-                        AuditRepo.write(cx, AuditEvent(
-                            actor_id=auto_confirmer.id,
-                            event_type="APPROVAL_REQUIRED",
-                            match_id=match.id,
-                            payload_json=decision.clause.to_payload(),
-                        ))
+                        AuditRepo.write(
+                            cx,
+                            AuditEvent(
+                                actor_id=auto_confirmer.id,
+                                event_type="APPROVAL_REQUIRED",
+                                match_id=match.id,
+                                payload_json=decision.clause.to_payload(),
+                            ),
+                        )
                     elif isinstance(decision, Deny):
                         # Engine-actor confirm got denied by some rule (e.g. STATE_INVALID).
-                        AuditRepo.write(cx, AuditEvent(
-                            actor_id=auto_confirmer.id,
-                            event_type="POLICY_VIOLATION",
-                            match_id=match.id,
-                            payload_json=decision.clause.to_payload(),
-                        ))
+                        AuditRepo.write(
+                            cx,
+                            AuditEvent(
+                                actor_id=auto_confirmer.id,
+                                event_type="POLICY_VIOLATION",
+                                match_id=match.id,
+                                payload_json=decision.clause.to_payload(),
+                            ),
+                        )
 
                 # GLs still UNMATCHED after the pipeline ran are exceptions for *this pass*.
                 # We don't transition them to EXCEPTION here unless aging promotes them
                 # (handled by age_exceptions); they're returned for visibility.
                 still_unmatched = [
-                    e for e in EntryRepo.list_by_side(cx, EntrySide.GL)
+                    e
+                    for e in EntryRepo.list_by_side(cx, EntrySide.GL)
                     if e.state == EntryState.UNMATCHED
                 ]
 
@@ -308,15 +323,13 @@ class ReconciliationService:
                 if any(s is None for s in sls):
                     raise PolicyViolation(
                         PolicyReason.STATE_INVALID.value,
-                        rule_text=f"One or more SL entries not found",
+                        rule_text="One or more SL entries not found",
                         rule_source="system",
                     )
                 source = MatchSource.LLM if actor.kind == ActorKind.LLM else MatchSource.HUMAN
                 fx = self.settings.fixed_fx_eur_usd if gl.currency == "EUR" else Decimal(1)
                 amount_usd = gl.amount * fx
-                amount_diff = gl.amount - sum(
-                    (s.amount for s in sls if s), Decimal(0)
-                )
+                amount_diff = gl.amount - sum((s.amount for s in sls if s), Decimal(0))
                 proposal = MatchProposal(
                     gl_entry_id=gl_entry_id,
                     sl_entry_ids=sl_entry_ids,
@@ -325,28 +338,31 @@ class ReconciliationService:
                     amount_diff=amount_diff.quantize(_FOUR_DP, rounding=ROUND_HALF_EVEN),
                     confidence=None,
                 )
-                match = self._persist_proposal(cx, proposal, source=source,
-                                                proposed_by=actor.id)
+                match = self._persist_proposal(cx, proposal, source=source, proposed_by=actor.id)
                 EntryRepo.set_state(cx, [gl_entry_id, *sl_entry_ids], EntryState.PROPOSED_MATCH)
-                AuditRepo.write(cx, AuditEvent(
-                    actor_id=actor.id,
-                    event_type="MATCH_PROPOSED",
-                    match_id=match.id,
-                    entry_id=gl_entry_id,
-                    after_state="PROPOSED_MATCH",
-                    rationale=rationale,
-                    payload_json={
-                        "match_type": match_type.value,
-                        "amount_usd": amount_usd,
-                        "sl_entry_ids": sl_entry_ids,
-                        "source": source.value,
-                    },
-                ))
+                AuditRepo.write(
+                    cx,
+                    AuditEvent(
+                        actor_id=actor.id,
+                        event_type="MATCH_PROPOSED",
+                        match_id=match.id,
+                        entry_id=gl_entry_id,
+                        after_state="PROPOSED_MATCH",
+                        rationale=rationale,
+                        payload_json={
+                            "match_type": match_type.value,
+                            "amount_usd": amount_usd,
+                            "sl_entry_ids": sl_entry_ids,
+                            "source": source.value,
+                        },
+                    ),
+                )
                 # LLM-source proposals always require human confirmation per override_policy.
                 requires = source == MatchSource.LLM
                 clause = (
                     self.policy.clauses[PolicyReason.LLM_PROPOSAL_REQUIRES_HUMAN]
-                    if requires else None
+                    if requires
+                    else None
                 )
                 return ProposeResult(match=match, requires_human_approval=requires, clause=clause)
         finally:
@@ -381,13 +397,16 @@ class ReconciliationService:
                 decision = self.policy.gate(Action.CONFIRM, match, actor, accounts, rationale)
 
                 if isinstance(decision, Deny):
-                    AuditRepo.write(cx, AuditEvent(
-                        actor_id=actor.id,
-                        event_type="POLICY_VIOLATION",
-                        match_id=match_id,
-                        rationale=rationale,
-                        payload_json=decision.clause.to_payload(),
-                    ))
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="POLICY_VIOLATION",
+                            match_id=match_id,
+                            rationale=rationale,
+                            payload_json=decision.clause.to_payload(),
+                        ),
+                    )
                     # Capture, commit, raise outside the tx so the audit row persists.
                     violation = PolicyViolation(
                         decision.clause.reason.value,
@@ -395,13 +414,16 @@ class ReconciliationService:
                         rule_source=decision.clause.rule_source,
                     )
                 elif isinstance(decision, RequireHumanApproval):
-                    AuditRepo.write(cx, AuditEvent(
-                        actor_id=actor.id,
-                        event_type="APPROVAL_REQUIRED",
-                        match_id=match_id,
-                        rationale=rationale,
-                        payload_json=decision.clause.to_payload(),
-                    ))
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="APPROVAL_REQUIRED",
+                            match_id=match_id,
+                            rationale=rationale,
+                            payload_json=decision.clause.to_payload(),
+                        ),
+                    )
                     result = ConfirmResult(
                         match=match,
                         state=match.state,
@@ -411,17 +433,21 @@ class ReconciliationService:
                 else:
                     # Allow.
                     MatchRepo.transition(cx, match_id, MatchState.CONFIRMED, resolved_by=actor.id)
-                    EntryRepo.set_state(cx, [match.gl_entry_id, *match.sl_entry_ids],
-                                        EntryState.CONFIRMED)
-                    AuditRepo.write(cx, AuditEvent(
-                        actor_id=actor.id,
-                        event_type="MATCH_CONFIRMED",
-                        match_id=match_id,
-                        before_state="PROPOSED_MATCH",
-                        after_state="CONFIRMED",
-                        rationale=rationale,
-                        payload_json={"override": match.amount_usd > self.policy.cap},
-                    ))
+                    EntryRepo.set_state(
+                        cx, [match.gl_entry_id, *match.sl_entry_ids], EntryState.CONFIRMED
+                    )
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="MATCH_CONFIRMED",
+                            match_id=match_id,
+                            before_state="PROPOSED_MATCH",
+                            after_state="CONFIRMED",
+                            rationale=rationale,
+                            payload_json={"override": match.amount_usd > self.policy.cap},
+                        ),
+                    )
                     match.state = MatchState.CONFIRMED
                     match.resolved_by = actor.id
                     result = ConfirmResult(match=match, state=MatchState.CONFIRMED)
@@ -456,13 +482,16 @@ class ReconciliationService:
                 decision = self.policy.gate(Action.REJECT, match, actor, accounts, rationale)
 
                 if isinstance(decision, Deny):
-                    AuditRepo.write(cx, AuditEvent(
-                        actor_id=actor.id,
-                        event_type="POLICY_VIOLATION",
-                        match_id=match_id,
-                        rationale=rationale,
-                        payload_json=decision.clause.to_payload(),
-                    ))
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="POLICY_VIOLATION",
+                            match_id=match_id,
+                            rationale=rationale,
+                            payload_json=decision.clause.to_payload(),
+                        ),
+                    )
                     violation = PolicyViolation(
                         decision.clause.reason.value,
                         rule_text=decision.clause.rule_text,
@@ -470,17 +499,21 @@ class ReconciliationService:
                     )
                 else:
                     MatchRepo.transition(cx, match_id, MatchState.REJECTED, resolved_by=actor.id)
-                    EntryRepo.set_state(cx, [match.gl_entry_id, *match.sl_entry_ids],
-                                        EntryState.UNMATCHED)
-                    AuditRepo.write(cx, AuditEvent(
-                        actor_id=actor.id,
-                        event_type="MATCH_REJECTED",
-                        match_id=match_id,
-                        before_state="PROPOSED_MATCH",
-                        after_state="REJECTED",
-                        rationale=rationale,
-                        payload_json={"override": match.source == MatchSource.ENGINE},
-                    ))
+                    EntryRepo.set_state(
+                        cx, [match.gl_entry_id, *match.sl_entry_ids], EntryState.UNMATCHED
+                    )
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="MATCH_REJECTED",
+                            match_id=match_id,
+                            before_state="PROPOSED_MATCH",
+                            after_state="REJECTED",
+                            rationale=rationale,
+                            payload_json={"override": match.source == MatchSource.ENGINE},
+                        ),
+                    )
                     match.state = MatchState.REJECTED
                     result = RejectResult(match=match)
             if violation is not None:

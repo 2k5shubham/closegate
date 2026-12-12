@@ -18,8 +18,7 @@ CLAUDE_CODE = REPO / ".claude/skills/recon-operator/SKILL.md"
 def test_skill_files_are_byte_identical():
     if not CLAUDE_CODE.exists():
         pytest.skip(
-            "Run `make skill-sync` before running this test. "
-            "Claude Code skill copy is missing."
+            "Run `make skill-sync` before running this test. Claude Code skill copy is missing."
         )
     assert CANONICAL.read_bytes() == CLAUDE_CODE.read_bytes(), (
         "Skill files have drifted. Edit the canonical "

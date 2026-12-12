@@ -30,12 +30,12 @@ an MCP resource, an evaluator, or a future sweeper.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Callable, Iterable
-
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Public model
@@ -57,7 +57,7 @@ class AnomalySignal:
     operator quotes it; we never edit it post-hoc.
     """
 
-    signal: str                                  # e.g. "DUPLICATE_REFERENCE"
+    signal: str  # e.g. "DUPLICATE_REFERENCE"
     severity: AnomalySeverity
     explanation: str
     linked_entry_ids: list[str] = field(default_factory=list)
@@ -90,14 +90,14 @@ class EntrySnapshot:
     """
 
     entry_id: str
-    side: str                       # 'GL' | 'SL'
+    side: str  # 'GL' | 'SL'
     account_code: str
     amount: Decimal
     currency: str
     reference: str | None
     counterparty: str | None
     ts: datetime
-    state: str                       # 'UNMATCHED' | 'PROPOSED_MATCH' | ...
+    state: str  # 'UNMATCHED' | 'PROPOSED_MATCH' | ...
 
 
 @dataclass(frozen=True)
@@ -169,24 +169,26 @@ def detect_duplicate_references(
         severity = AnomalySeverity.HIGH if all_unmatched else AnomalySeverity.MEDIUM
         ids_sorted = [g.entry_id for g in sorted(group, key=lambda g: g.ts)]
         amounts = [str(g.amount) for g in sorted(group, key=lambda g: g.ts)]
-        out.append(AnomalySignal(
-            signal="DUPLICATE_REFERENCE",
-            severity=severity,
-            explanation=(
-                f"Reference {ref!r} appears on {len(group)} entries on account "
-                f"{account} within the last {ctx.duplicate_lookback.days} days. "
-                f"Most common cause: vendor double-billing. Verify against the "
-                f"first instance before approving any subsequent posting."
-            ),
-            linked_entry_ids=ids_sorted,
-            linked_account_codes=[account],
-            evidence={
-                "account_code": account,
-                "reference": ref,
-                "entry_count": len(group),
-                "amounts": amounts,
-            },
-        ))
+        out.append(
+            AnomalySignal(
+                signal="DUPLICATE_REFERENCE",
+                severity=severity,
+                explanation=(
+                    f"Reference {ref!r} appears on {len(group)} entries on account "
+                    f"{account} within the last {ctx.duplicate_lookback.days} days. "
+                    f"Most common cause: vendor double-billing. Verify against the "
+                    f"first instance before approving any subsequent posting."
+                ),
+                linked_entry_ids=ids_sorted,
+                linked_account_codes=[account],
+                evidence={
+                    "account_code": account,
+                    "reference": ref,
+                    "entry_count": len(group),
+                    "amounts": amounts,
+                },
+            )
+        )
     return out
 
 
@@ -209,23 +211,25 @@ def detect_sensitive_account_postings(
             continue
         if e.state not in ("UNMATCHED", "PROPOSED_MATCH", "EXCEPTION"):
             continue
-        out.append(AnomalySignal(
-            signal="SENSITIVE_ACCOUNT_POSTING",
-            severity=AnomalySeverity.HIGH,
-            explanation=(
-                f"Entry on sensitive account {e.account_code} is in state "
-                f"{e.state}. Sensitive-account postings are forced-HITL per "
-                f"policy.yaml — confirm out-of-band before approving."
-            ),
-            linked_entry_ids=[e.entry_id],
-            linked_account_codes=[e.account_code],
-            evidence={
-                "account_code": e.account_code,
-                "amount": str(e.amount),
-                "currency": e.currency,
-                "state": e.state,
-            },
-        ))
+        out.append(
+            AnomalySignal(
+                signal="SENSITIVE_ACCOUNT_POSTING",
+                severity=AnomalySeverity.HIGH,
+                explanation=(
+                    f"Entry on sensitive account {e.account_code} is in state "
+                    f"{e.state}. Sensitive-account postings are forced-HITL per "
+                    f"policy.yaml — confirm out-of-band before approving."
+                ),
+                linked_entry_ids=[e.entry_id],
+                linked_account_codes=[e.account_code],
+                evidence={
+                    "account_code": e.account_code,
+                    "amount": str(e.amount),
+                    "currency": e.currency,
+                    "state": e.state,
+                },
+            )
+        )
     return out
 
 
@@ -249,23 +253,25 @@ def detect_round_fat_finger(
     for e in entries:
         amt = abs(e.amount)
         if lower <= amt < threshold:
-            out.append(AnomalySignal(
-                signal="ROUND_FAT_FINGER",
-                severity=AnomalySeverity.MEDIUM,
-                explanation=(
-                    f"Amount ${amt} is within 1% of the materiality "
-                    f"threshold ${threshold}. Fat-finger errors and "
-                    f"deliberate threshold-evasion both look like this — "
-                    f"confirm the amount with the source document."
-                ),
-                linked_entry_ids=[e.entry_id],
-                linked_account_codes=[e.account_code],
-                evidence={
-                    "amount": str(amt),
-                    "threshold": str(threshold),
-                    "gap_pct": float(((threshold - amt) / threshold) * 100),
-                },
-            ))
+            out.append(
+                AnomalySignal(
+                    signal="ROUND_FAT_FINGER",
+                    severity=AnomalySeverity.MEDIUM,
+                    explanation=(
+                        f"Amount ${amt} is within 1% of the materiality "
+                        f"threshold ${threshold}. Fat-finger errors and "
+                        f"deliberate threshold-evasion both look like this — "
+                        f"confirm the amount with the source document."
+                    ),
+                    linked_entry_ids=[e.entry_id],
+                    linked_account_codes=[e.account_code],
+                    evidence={
+                        "amount": str(amt),
+                        "threshold": str(threshold),
+                        "gap_pct": float(((threshold - amt) / threshold) * 100),
+                    },
+                )
+            )
     return out
 
 

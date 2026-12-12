@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server.server import build_app
 
@@ -31,12 +30,24 @@ def overlap_app(seeded_db: EngineSettings, spec: MatchingSpec):
 def holdco_app(seeded_db: EngineSettings, spec: MatchingSpec, tmp_path: Path):
     """Build app whose seed_dir has the seeds/holdco-shaped 3-entity file."""
     entities = [
-        {"entity_id": "us-parent", "name": "US Parent",
-         "timezone": "America/New_York", "cutoff_time": "23:59"},
-        {"entity_id": "uk-sub", "name": "UK Sub",
-         "timezone": "Europe/London", "cutoff_time": "23:59"},
-        {"entity_id": "de-sub", "name": "DE Sub",
-         "timezone": "Europe/Berlin", "cutoff_time": "23:59"},
+        {
+            "entity_id": "us-parent",
+            "name": "US Parent",
+            "timezone": "America/New_York",
+            "cutoff_time": "23:59",
+        },
+        {
+            "entity_id": "uk-sub",
+            "name": "UK Sub",
+            "timezone": "Europe/London",
+            "cutoff_time": "23:59",
+        },
+        {
+            "entity_id": "de-sub",
+            "name": "DE Sub",
+            "timezone": "Europe/Berlin",
+            "cutoff_time": "23:59",
+        },
     ]
     # Override seed_dir on the settings to a fresh dir we control.
     new_seed = tmp_path / "seed"

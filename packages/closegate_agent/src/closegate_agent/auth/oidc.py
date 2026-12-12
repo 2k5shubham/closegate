@@ -36,7 +36,6 @@ from authlib.jose import JsonWebKey, JsonWebToken
 from authlib.jose.errors import JoseError
 
 from closegate_agent.auth_backend import (
-    AuthBackend,
     AuthError,
     AuthResult,
     register_auth_backend,

@@ -32,7 +32,6 @@ from closegate_engine.workflows.ap_three_way.repos import (
     ap_state_counts,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -90,12 +89,14 @@ def register_ap_resources(app, settings: EngineSettings) -> None:
                 outcome_counts[outcome] = outcome_counts.get(outcome, 0) + 1
         finally:
             cx.close()
-        return _dump({
-            "counts_by_kind_and_state": counts,
-            "match_outcomes": outcome_counts,
-            "total_invoices": sum(counts.get("invoice", {}).values()),
-            "total_matches": sum(outcome_counts.values()),
-        })
+        return _dump(
+            {
+                "counts_by_kind_and_state": counts,
+                "match_outcomes": outcome_counts,
+                "total_invoices": sum(counts.get("invoice", {}).values()),
+                "total_matches": sum(outcome_counts.values()),
+            }
+        )
 
     @app.resource("ap://invoices")
     def ap_invoices() -> str:
@@ -172,11 +173,13 @@ def register_ap_resources(app, settings: EngineSettings) -> None:
         finally:
             cx.close()
 
-        return _dump({
-            "invoice": inv.model_dump(mode="json"),
-            "purchase_order": po.model_dump(mode="json") if po else None,
-            "goods_receipts": [g.model_dump(mode="json") for g in grs],
-            "vendor_master": vm.model_dump(mode="json") if vm else None,
-            "latest_match": latest.model_dump(mode="json") if latest else None,
-            "match_history": [m.model_dump(mode="json") for m in matches],
-        })
+        return _dump(
+            {
+                "invoice": inv.model_dump(mode="json"),
+                "purchase_order": po.model_dump(mode="json") if po else None,
+                "goods_receipts": [g.model_dump(mode="json") for g in grs],
+                "vendor_master": vm.model_dump(mode="json") if vm else None,
+                "latest_match": latest.model_dump(mode="json") if latest else None,
+                "match_history": [m.model_dump(mode="json") for m in matches],
+            }
+        )

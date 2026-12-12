@@ -25,7 +25,6 @@ import time
 from decimal import Decimal
 from pathlib import Path
 
-
 # ---------------------------------------------------------------------------
 # Benchmark plumbing
 # ---------------------------------------------------------------------------
@@ -60,8 +59,8 @@ def bench_matcher_throughput(tmp: Path) -> int:
     full recon pass. Returns the count of matches proposed.
     """
     from closegate_engine.config import EngineSettings, load_matching_spec
-    from closegate_engine.engine.service import ReconciliationService
     from closegate_engine.domain.models import Actor, ActorKind
+    from closegate_engine.engine.service import ReconciliationService
     from closegate_engine.store import db as dbmod
     from closegate_engine.store.seed import load_entries_into_db
 
@@ -151,12 +150,15 @@ def bench_audit_log_write_rate(tmp: Path) -> int:
     N = 5000
     with dbmod.tx(cx):
         for i in range(N):
-            AuditRepo.write(cx, AuditEvent(
-                actor_id="engine:bench",
-                event_type="BENCH_NOOP",
-                rationale=f"bench row {i}",
-                payload_json={"i": i},
-            ))
+            AuditRepo.write(
+                cx,
+                AuditEvent(
+                    actor_id="engine:bench",
+                    event_type="BENCH_NOOP",
+                    rationale=f"bench row {i}",
+                    payload_json={"i": i},
+                ),
+            )
     cx.close()
     return N
 
@@ -170,11 +172,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument(
-        "--out", type=str, default="-",
+        "--out",
+        type=str,
+        default="-",
         help="Output path for the JSON report (default: stdout).",
     )
     parser.add_argument(
-        "--regenerate", action="store_true",
+        "--regenerate",
+        action="store_true",
         help="Skip benchmarks; instead run the M0.8 eval fixture parity check.",
     )
     args = parser.parse_args(argv)

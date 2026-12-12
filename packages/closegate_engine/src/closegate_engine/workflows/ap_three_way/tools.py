@@ -31,7 +31,6 @@ from __future__ import annotations
 
 from closegate_policy.tiers import Tier, register_tool
 
-
 # ---------------------------------------------------------------------------
 # T0 — read / propose
 # ---------------------------------------------------------------------------

@@ -65,8 +65,7 @@ def acquire(
     to wait, retry, or skip.
     """
     cur = cx.execute(
-        "INSERT OR IGNORE INTO advisory_locks(key, acquired_at_utc, holder_id) "
-        "VALUES (?, ?, ?)",
+        "INSERT OR IGNORE INTO advisory_locks(key, acquired_at_utc, holder_id) VALUES (?, ?, ?)",
         (key, gate_now_utc().isoformat(), holder_id),
     )
     return cur.rowcount > 0

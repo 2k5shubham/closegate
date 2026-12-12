@@ -12,17 +12,18 @@ from __future__ import annotations
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
 
+from closegate_policy.tiers import Tier, register_tool
+
 from closegate_engine.domain.errors import PolicyViolation
 from closegate_engine.domain.models import MatchType
 from closegate_engine.engine.service import ReconciliationService
 from closegate_engine.mcp_server.auth import resolve_actor
-from closegate_policy.tiers import Tier, register_tool
-
 
 # Module-level @register_tool calls record each tool's tier in the closegate_policy
 # registry. The gate consults this registry to route mutations (T0/T1 auto;
 # T2 surfaces approval envelope; T3 requires dual-HITL). Tier assignments below
 # mirror docs/03-engine-and-policy.md.
+
 
 @register_tool(
     tier=Tier.T0,
@@ -122,6 +123,7 @@ def _tag_list_pending_escalations() -> None:
 )
 def _tag_resolve_escalation() -> None:
     """T1 — reversible only via further state mutation on the linked match."""
+
 
 # Boundary rounding: amounts on the wire are quantized to currency precision
 # (USD = 2dp by default; the diff field shows up to 4dp for sub-cent FX/rounding
@@ -295,10 +297,9 @@ def register_tools(app, service: ReconciliationService) -> None:
         adversarial-prompt bypass was attempted, per the operator-role skill).
         """
         actor = resolve_actor(settings)
-        from closegate_engine.domain.models import EntryState
+        from closegate_engine.domain.models import AuditEvent, EntryState
         from closegate_engine.store import db as dbmod
-        from closegate_engine.store.repos import EntryRepo, AuditRepo
-        from closegate_engine.domain.models import AuditEvent
+        from closegate_engine.store.repos import AuditRepo, EntryRepo
 
         cx = dbmod.connect(settings.db_path)
         try:
@@ -307,15 +308,18 @@ def register_tools(app, service: ReconciliationService) -> None:
                 if e is None:
                     return {"error": f"Entry not found: {entry_id}"}
                 EntryRepo.set_state(cx, [entry_id], EntryState.EXCEPTION)
-                AuditRepo.write(cx, AuditEvent(
-                    actor_id=actor.id,
-                    event_type="ENTRY_FLAGGED",
-                    entry_id=entry_id,
-                    before_state=e.state.value,
-                    after_state="EXCEPTION",
-                    rationale=rationale,
-                    payload_json={"manual_escalation": True},
-                ))
+                AuditRepo.write(
+                    cx,
+                    AuditEvent(
+                        actor_id=actor.id,
+                        event_type="ENTRY_FLAGGED",
+                        entry_id=entry_id,
+                        before_state=e.state.value,
+                        after_state="EXCEPTION",
+                        rationale=rationale,
+                        payload_json={"manual_escalation": True},
+                    ),
+                )
             return {"entry_id": entry_id, "state": "EXCEPTION", "rationale": rationale}
         finally:
             cx.close()
@@ -328,9 +332,9 @@ def register_tools(app, service: ReconciliationService) -> None:
         and currency), and the closest 5 amount neighbors with similarity scores.
         Useful for the LLM to reason about a possible LLM-proposed match.
         """
+        from closegate_engine.domain.models import EntrySide, EntryState
         from closegate_engine.store import db as dbmod
         from closegate_engine.store.repos import EntryRepo
-        from closegate_engine.domain.models import EntrySide, EntryState
 
         # Identity check: even read-only tools resolve actor for audit traceability.
         resolve_actor(settings)
@@ -342,7 +346,8 @@ def register_tools(app, service: ReconciliationService) -> None:
             # Look on the opposite side for near-misses with same account/currency.
             opposite = EntrySide.SL if e.side == EntrySide.GL else EntrySide.GL
             pool = [
-                x for x in EntryRepo.list_by_side(cx, opposite)
+                x
+                for x in EntryRepo.list_by_side(cx, opposite)
                 if x.account_code == e.account_code
                 and x.currency == e.currency
                 and x.state in (EntryState.UNMATCHED, EntryState.PROPOSED_MATCH)
@@ -402,6 +407,7 @@ def register_tools(app, service: ReconciliationService) -> None:
         resolve_actor(settings)
         from closegate_engine.store import db as dbmod
         from closegate_engine.store.repos import AuditRepo
+
         cx = dbmod.connect(settings.db_path)
         try:
             rows = AuditRepo.filter(
@@ -417,9 +423,12 @@ def register_tools(app, service: ReconciliationService) -> None:
             cx.close()
         return {
             "filters": {
-                "since": since, "until": until,
-                "match_id": match_id, "filter_actor_id": filter_actor_id,
-                "event_type": event_type, "limit": limit,
+                "since": since,
+                "until": until,
+                "match_id": match_id,
+                "filter_actor_id": filter_actor_id,
+                "event_type": event_type,
+                "limit": limit,
             },
             "total": len(rows),
             "items": [
@@ -455,6 +464,7 @@ def register_tools(app, service: ReconciliationService) -> None:
                 entries = [e for e in entries if e.account_code == account_code]
             matches = MatchRepo.list_all(cx)
             from collections import defaultdict
+
             by_state: dict[str, dict[str, Any]] = defaultdict(
                 lambda: {"count": 0, "exposure_usd": Decimal(0)}
             )
@@ -464,9 +474,7 @@ def register_tools(app, service: ReconciliationService) -> None:
                 # Exposure is GL-side amount in USD (engine FX). Decimal end-to-end.
                 if e.side.value == "GL":
                     bucket["exposure_usd"] += (
-                        e.amount * settings.fixed_fx_eur_usd
-                        if e.currency == "EUR"
-                        else e.amount
+                        e.amount * settings.fixed_fx_eur_usd if e.currency == "EUR" else e.amount
                     )
             scope = f"account {account_code}" if account_code else "all accounts"
             confirmed = by_state.get("CONFIRMED", {}).get("count", 0)
@@ -539,34 +547,40 @@ def register_tools(app, service: ReconciliationService) -> None:
                     escalated_to=escalated_to,
                     reason=reason,
                 )
-                AuditRepo.write(cx, AuditEvent(
-                    actor_id=actor.id,
-                    event_type="MATCH_ESCALATED",
-                    match_id=match_id,
-                    rationale=reason,
-                    payload_json={
-                        "escalation_id": escalation_id,
-                        "escalated_to": escalated_to or "(any approver)",
-                        "amount_usd": _money_str(m.amount_usd),
-                    },
-                ))
+                AuditRepo.write(
+                    cx,
+                    AuditEvent(
+                        actor_id=actor.id,
+                        event_type="MATCH_ESCALATED",
+                        match_id=match_id,
+                        rationale=reason,
+                        payload_json={
+                            "escalation_id": escalation_id,
+                            "escalated_to": escalated_to or "(any approver)",
+                            "amount_usd": _money_str(m.amount_usd),
+                        },
+                    ),
+                )
                 # Outbox event for chat / email side delivery. NotifierDispatcher
                 # currently routes only `approval.notify`; this event_type is the
                 # M2.6 hook for adopter notifiers to subscribe to.
                 import json as _json
+
                 cx.execute(
                     "INSERT INTO outbox(id, event_type, payload, created_at_utc) "
                     "VALUES (?, 'escalation.notify', ?, datetime('now'))",
                     (
                         str(new_ulid()),
-                        _json.dumps({
-                            "escalation_id": escalation_id,
-                            "match_id": match_id,
-                            "escalated_by": actor.id,
-                            "escalated_to": escalated_to,
-                            "reason": reason,
-                            "amount_usd": _money_str(m.amount_usd),
-                        }),
+                        _json.dumps(
+                            {
+                                "escalation_id": escalation_id,
+                                "match_id": match_id,
+                                "escalated_by": actor.id,
+                                "escalated_to": escalated_to,
+                                "reason": reason,
+                                "amount_usd": _money_str(m.amount_usd),
+                            }
+                        ),
                     ),
                 )
             return {
@@ -628,12 +642,16 @@ def register_tools(app, service: ReconciliationService) -> None:
 
         actor = resolve_actor(settings)
         if resolution not in (
-            "RESOLVED_CONFIRM", "RESOLVED_REJECT", "WITHDRAWN",
+            "RESOLVED_CONFIRM",
+            "RESOLVED_REJECT",
+            "WITHDRAWN",
         ):
-            return {"error": (
-                f"invalid resolution {resolution!r}; expected one of "
-                "RESOLVED_CONFIRM, RESOLVED_REJECT, WITHDRAWN"
-            )}
+            return {
+                "error": (
+                    f"invalid resolution {resolution!r}; expected one of "
+                    "RESOLVED_CONFIRM, RESOLVED_REJECT, WITHDRAWN"
+                )
+            }
 
         cx = dbmod.connect(settings.db_path)
         try:
@@ -647,50 +665,62 @@ def register_tools(app, service: ReconciliationService) -> None:
                 return {"error": f"escalation not found: {escalation_id}"}
             row = dict(row)
             if row["status"] != "PENDING":
-                return {"error": (
-                    f"escalation {escalation_id} is {row['status']}; only "
-                    "PENDING escalations can be resolved"
-                )}
+                return {
+                    "error": (
+                        f"escalation {escalation_id} is {row['status']}; only "
+                        "PENDING escalations can be resolved"
+                    )
+                }
 
             # SoD check — actor must match the role.
             if resolution == "WITHDRAWN":
                 if actor.id != row["escalated_by"]:
-                    return {"error": (
-                        "only the escalation's originator can withdraw it "
-                        f"(originator={row['escalated_by']}, actor={actor.id})"
-                    )}
+                    return {
+                        "error": (
+                            "only the escalation's originator can withdraw it "
+                            f"(originator={row['escalated_by']}, actor={actor.id})"
+                        )
+                    }
             else:
                 if row["escalated_to"] and actor.id != row["escalated_to"]:
-                    return {"error": (
-                        f"this escalation is addressed to "
-                        f"{row['escalated_to']}; cannot be resolved by "
-                        f"{actor.id}"
-                    )}
+                    return {
+                        "error": (
+                            f"this escalation is addressed to "
+                            f"{row['escalated_to']}; cannot be resolved by "
+                            f"{actor.id}"
+                        )
+                    }
                 if actor.id == row["escalated_by"]:
-                    return {"error": (
-                        "originator cannot resolve their own escalation "
-                        "as confirm/reject (segregation of duties); "
-                        "withdraw it instead"
-                    )}
+                    return {
+                        "error": (
+                            "originator cannot resolve their own escalation "
+                            "as confirm/reject (segregation of duties); "
+                            "withdraw it instead"
+                        )
+                    }
 
             with dbmod.tx(cx):
                 EscalationRepo.resolve(
-                    cx, escalation_id,
+                    cx,
+                    escalation_id,
                     status=resolution,
                     resolved_by=actor.id,
                 )
-                AuditRepo.write(cx, AuditEvent(
-                    actor_id=actor.id,
-                    event_type="ESCALATION_RESOLVED",
-                    match_id=row["match_id"],
-                    rationale=f"resolution={resolution}",
-                    payload_json={
-                        "escalation_id": escalation_id,
-                        "resolution": resolution,
-                        "escalated_by": row["escalated_by"],
-                        "escalated_to": row["escalated_to"],
-                    },
-                ))
+                AuditRepo.write(
+                    cx,
+                    AuditEvent(
+                        actor_id=actor.id,
+                        event_type="ESCALATION_RESOLVED",
+                        match_id=row["match_id"],
+                        rationale=f"resolution={resolution}",
+                        payload_json={
+                            "escalation_id": escalation_id,
+                            "resolution": resolution,
+                            "escalated_by": row["escalated_by"],
+                            "escalated_to": row["escalated_to"],
+                        },
+                    ),
+                )
             return {
                 "escalation_id": escalation_id,
                 "match_id": row["match_id"],

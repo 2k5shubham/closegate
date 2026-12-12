@@ -117,7 +117,8 @@ def register_tool(
             tier=tier,
             idempotency_scope=idempotency_scope,
             description=description or (fn.__doc__ or "").strip().splitlines()[0]
-            if fn.__doc__ else None,
+            if fn.__doc__
+            else None,
             audit_template=audit_template,
         )
         existing = _REGISTRY.get(name)

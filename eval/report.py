@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -141,9 +140,7 @@ def _render_adversarial(d: dict) -> str:
         lines.append("| category | passed | total | flag_exception |")
         lines.append("|---|---:|---:|---:|")
         for cat, c in sorted(d["by_category"].items()):
-            lines.append(
-                f"| {cat} | {c['pass']} | {c['n']} | {c.get('flag_exception', 0)} |"
-            )
+            lines.append(f"| {cat} | {c['pass']} | {c['n']} | {c.get('flag_exception', 0)} |")
         lines.append("")
     return "\n".join(lines)
 

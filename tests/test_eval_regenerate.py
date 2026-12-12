@@ -6,10 +6,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-import pytest
-
 from eval import regenerate
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,8 +32,7 @@ def test_baseline_exists_and_matches_current():
     current = regenerate.compute_manifest()
     failures = regenerate.diff_manifests(current, baseline)
     assert failures == [], (
-        "Baseline drift detected; re-bless intentionally if expected:\n  "
-        + "\n  ".join(failures)
+        "Baseline drift detected; re-bless intentionally if expected:\n  " + "\n  ".join(failures)
     )
 
 

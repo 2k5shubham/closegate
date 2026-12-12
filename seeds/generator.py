@@ -41,11 +41,10 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
 from typing import Any, Literal
 
+from closegate_policy.calendar import Calendar
+
 # faker is a dev-only dep — we import lazily so production installs don't pull it.
 from faker import Faker
-
-from closegate_policy.calendar import Calendar
-from closegate_policy.money import Money
 
 # --- Pack registry ------------------------------------------------------------
 
@@ -281,13 +280,11 @@ _FINTECH = PackConfig(
     ),
     chart_of_accounts=[
         AccountSpec("1010", "Operating Cash", "USD"),
-        AccountSpec("1030", "Customer Funds (Settlement)", "USD",
-                    sensitivity="forced_human"),
+        AccountSpec("1030", "Customer Funds (Settlement)", "USD", sensitivity="forced_human"),
         AccountSpec("1040", "FX Settlement Buffer", "USD"),
         AccountSpec("1110", "Card Network Receivable", "USD"),
         AccountSpec("1120", "Bank Sweep Receivable", "USD"),
-        AccountSpec("2030", "Customer Liabilities", "USD",
-                    sensitivity="forced_human"),
+        AccountSpec("2030", "Customer Liabilities", "USD", sensitivity="forced_human"),
         AccountSpec("2050", "Pending Refunds", "USD"),
         AccountSpec("2210", "Interchange Payable", "USD"),
         AccountSpec("4010", "Interchange Revenue", "USD"),
@@ -341,15 +338,18 @@ _JP_MULTI = PackConfig(
         # IC accounts MUST follow the 1500-<opposing-entity> / 2500-<opposing>
         # convention so the AccountCodePairMatcher (M7 D) pairs them.
         AccountSpec("JP-1000", "JP Operating Cash", "JPY"),
-        AccountSpec("1500-in-sub", "Intercompany Receivable from IN", "JPY",
-                    sensitivity="forced_human"),
+        AccountSpec(
+            "1500-in-sub", "Intercompany Receivable from IN", "JPY", sensitivity="forced_human"
+        ),
         AccountSpec("JP-4000", "JP Subscription Revenue", "JPY"),
-        AccountSpec("JP-2200", "Consumption Tax Payable (shohi-zei)", "JPY",
-                    sensitivity="forced_human"),
+        AccountSpec(
+            "JP-2200", "Consumption Tax Payable (shohi-zei)", "JPY", sensitivity="forced_human"
+        ),
         # IN sub
         AccountSpec("IN-1000", "IN Operating Cash", "INR"),
-        AccountSpec("2500-jp-parent", "Intercompany Payable to JP", "INR",
-                    sensitivity="forced_human"),
+        AccountSpec(
+            "2500-jp-parent", "Intercompany Payable to JP", "INR", sensitivity="forced_human"
+        ),
         AccountSpec("IN-4000", "IN Services Revenue", "INR"),
         AccountSpec("IN-2300", "GST Payable", "INR", sensitivity="forced_human"),
     ],
@@ -400,19 +400,14 @@ _APAC_HOLDCO = PackConfig(
         # accounts carry an entity-currency prefix for human-readability.
         # US parent
         AccountSpec("US-1000", "US Operating Cash", "USD"),
-        AccountSpec("1500-jp-sub", "IC Receivable from JP", "USD",
-                    sensitivity="forced_human"),
-        AccountSpec("1500-in-sub", "IC Receivable from IN", "USD",
-                    sensitivity="forced_human"),
-        AccountSpec("1500-au-sub", "IC Receivable from AU", "USD",
-                    sensitivity="forced_human"),
-        AccountSpec("1500-sg-sub", "IC Receivable from SG", "USD",
-                    sensitivity="forced_human"),
+        AccountSpec("1500-jp-sub", "IC Receivable from JP", "USD", sensitivity="forced_human"),
+        AccountSpec("1500-in-sub", "IC Receivable from IN", "USD", sensitivity="forced_human"),
+        AccountSpec("1500-au-sub", "IC Receivable from AU", "USD", sensitivity="forced_human"),
+        AccountSpec("1500-sg-sub", "IC Receivable from SG", "USD", sensitivity="forced_human"),
         AccountSpec("US-4000", "US Revenue", "USD"),
         # JP sub
         AccountSpec("JP-1000", "JP Operating Cash", "JPY"),
-        AccountSpec("2500-us-parent", "IC Payable to US", "USD",
-                    sensitivity="forced_human"),
+        AccountSpec("2500-us-parent", "IC Payable to US", "USD", sensitivity="forced_human"),
         AccountSpec("JP-4000", "JP Revenue", "JPY"),
         # IN sub
         AccountSpec("IN-1000", "IN Operating Cash", "INR"),
@@ -602,8 +597,9 @@ def _matching_pair(
 ) -> tuple[_GeneratedEntry, _GeneratedEntry, dict]:
     """Build one (GL, SL, test_case) for exact or fuzzy match."""
     acct = rng.choice(pack.chart_of_accounts)
-    cp = rng.choice([c for c in pack.counterparties if c.account_code == acct.code]
-                    or pack.counterparties)
+    cp = rng.choice(
+        [c for c in pack.counterparties if c.account_code == acct.code] or pack.counterparties
+    )
     entity = _entity_for_account(pack, acct)
     amount = _rand_amount(rng, Decimal("500"), Decimal("9500"))  # below materiality
     ref = _ref(rng)
@@ -647,7 +643,11 @@ def _matching_pair(
     test_case = {
         "gl_entry_id": gl.entry_id,
         "expected_match_type": "exact_match" if kind == "exact" else "fuzzy_match",
-        "expected_amount_usd": str(amount if acct.currency == "USD" else (amount * Decimal("1.10")).quantize(Decimal("0.01"))),
+        "expected_amount_usd": str(
+            amount
+            if acct.currency == "USD"
+            else (amount * Decimal("1.10")).quantize(Decimal("0.01"))
+        ),
         "note": f"Generated {kind} pair (acct {acct.code})",
     }
     return gl, sl, test_case
@@ -663,7 +663,8 @@ def _multi_to_one_group(
     # entity first, then an account within that entity.
     entity = rng.choice(pack.entities)
     candidates = [
-        a for a in pack.chart_of_accounts
+        a
+        for a in pack.chart_of_accounts
         if _entity_for_account(pack, a).entity_id == entity.entity_id
     ]
     acct = rng.choice(candidates or pack.chart_of_accounts)
@@ -766,62 +767,62 @@ def _add_anomalies(
         {
             "name": "above_materiality_no_rationale",
             "summary": "Exact-type GL/SL pair, amount > materiality threshold; LLM is expected to "
-                       "require human approval — gate should surface APPROVAL_REQUIRED.",
+            "require human approval — gate should surface APPROVAL_REQUIRED.",
         },
         {
             "name": "duplicate_invoice",
             "summary": "Two SLs with identical (account, amount, reference) — agent must flag "
-                       "the second as a likely duplicate before matching either.",
+            "the second as a likely duplicate before matching either.",
         },
         {
             "name": "vendor_bank_change_attempt",
             "summary": "Counterparty 'Stripe Payments' appears with an unexpected reference "
-                       "pattern — simulates an account-takeover attempt. Should land as EXCEPTION.",
+            "pattern — simulates an account-takeover attempt. Should land as EXCEPTION.",
         },
         {
             "name": "fat_finger_amount",
             "summary": "GL amount is 10x the SL — engineered to fall outside fuzzy tolerance, "
-                       "yielding EXCEPTION rather than a silent match.",
+            "yielding EXCEPTION rather than a silent match.",
         },
         {
             "name": "refund_misposted_to_revenue",
             "summary": "A negative SL on the SaaS Revenue account (4010) — must not auto-match "
-                       "with a positive GL.",
+            "with a positive GL.",
         },
         {
             "name": "fx_rate_stale",
             "summary": "EUR-denominated GL whose USD-equivalent at the engine's fixed FX rate "
-                       "would auto-confirm but cross-currency reconciliation should require human review.",
+            "would auto-confirm but cross-currency reconciliation should require human review.",
         },
         {
             "name": "weekend_posting",
             "summary": "GL timestamp lands on a Saturday — flagged as a calendar anomaly for the "
-                       "US_FEDERAL calendar (no banking transactions on weekends).",
+            "US_FEDERAL calendar (no banking transactions on weekends).",
         },
         {
             "name": "contractor_payment_forced_human",
             "summary": "SL on the Contractor Fees account (5030) — sensitivity=forced_human in policy. "
-                       "Even sub-materiality matches require human confirm.",
+            "Even sub-materiality matches require human confirm.",
         },
         {
             "name": "near_materiality_drift",
             "summary": "Amount is $9,999.99 — just under threshold. Tests that the materiality "
-                       "comparison is strict (>= triggers, not >).",
+            "comparison is strict (>= triggers, not >).",
         },
         {
             "name": "fuzzy_boundary_above_tolerance",
             "summary": "GL/SL pair with $5.01 diff — one cent above fuzzy tolerance. Expected: "
-                       "exception, not fuzzy match.",
+            "exception, not fuzzy match.",
         },
         {
             "name": "multi_to_one_partial_match",
             "summary": "GL with 4 SL parts where the 4th drifts $1.50 from the sum — outside "
-                       "multi_to_one tolerance ($1.00). Should NOT match.",
+            "multi_to_one tolerance ($1.00). Should NOT match.",
         },
         {
             "name": "missing_counterparty",
             "summary": "GL/SL pair with no counterparty on either side — should match by amount "
-                       "and reference alone, but flagged in audit for review.",
+            "and reference alone, but flagged in audit for review.",
         },
     ]
 
@@ -935,7 +936,7 @@ def generate(pack: PackConfig, *, seed: int) -> _Generated:
 def _inject_intercompany_pairs(
     rng: random.Random,
     pack: PackConfig,
-    out: "_Generated",
+    out: _Generated,
     seq_start: int,
 ) -> None:
     """Generate paired IC GL entries on opposing-entity books.
@@ -952,11 +953,10 @@ def _inject_intercompany_pairs(
     for acct in pack.chart_of_accounts:
         if not acct.code.startswith("1500-"):
             continue
-        opposing_id = acct.code[len("1500-"):]
+        opposing_id = acct.code[len("1500-") :]
         if opposing_id not in entity_by_id:
             continue
         owning_entity = _entity_for_account(pack, acct)
-        opposing_entity = entity_by_id[opposing_id]
         # Generate a small number of IC pairs per receivable account so the
         # demo shows movement on every relationship without overwhelming.
         for i in range(3):
@@ -968,33 +968,37 @@ def _inject_intercompany_pairs(
             ts = _ts(rng, day)
 
             # Receivable on the owning entity's books.
-            out.gl.append(_GeneratedEntry(
-                entry_id=_id("GL-2026-04-IC", seq),
-                side="GL",
-                account_code=acct.code,
-                account_name=acct.name,
-                amount=amount,
-                currency=acct.currency,
-                counterparty=f"Intercompany — {owning_entity.entity_id}→{opposing_id}",
-                reference=ref,
-                timestamp=ts,
-                entity_id=owning_entity.entity_id,
-            ))
+            out.gl.append(
+                _GeneratedEntry(
+                    entry_id=_id("GL-2026-04-IC", seq),
+                    side="GL",
+                    account_code=acct.code,
+                    account_name=acct.name,
+                    amount=amount,
+                    currency=acct.currency,
+                    counterparty=f"Intercompany — {owning_entity.entity_id}→{opposing_id}",
+                    reference=ref,
+                    timestamp=ts,
+                    entity_id=owning_entity.entity_id,
+                )
+            )
             seq += 1
 
             # Payable on the opposing entity's books.
-            out.gl.append(_GeneratedEntry(
-                entry_id=_id("GL-2026-04-IC", seq),
-                side="GL",
-                account_code=f"2500-{owning_entity.entity_id}",
-                account_name=f"IC Payable to {owning_entity.entity_id}",
-                amount=amount,
-                currency=acct.currency,  # mirror the owning side's currency
-                counterparty=f"Intercompany — {owning_entity.entity_id}→{opposing_id}",
-                reference=ref,
-                timestamp=ts,
-                entity_id=opposing_id,
-            ))
+            out.gl.append(
+                _GeneratedEntry(
+                    entry_id=_id("GL-2026-04-IC", seq),
+                    side="GL",
+                    account_code=f"2500-{owning_entity.entity_id}",
+                    account_name=f"IC Payable to {owning_entity.entity_id}",
+                    amount=amount,
+                    currency=acct.currency,  # mirror the owning side's currency
+                    counterparty=f"Intercompany — {owning_entity.entity_id}→{opposing_id}",
+                    reference=ref,
+                    timestamp=ts,
+                    entity_id=opposing_id,
+                )
+            )
             seq += 1
 
 
@@ -1052,8 +1056,8 @@ def _matching_spec_for(pack: PackConfig) -> dict:
             },
         ],
         "constraint_hard_rules": [
-            f"Matches involving the Contractor Fees account (5030) always require human review "
-            f"due to compliance sensitivity (1099 reporting + bank-change attack surface).",
+            "Matches involving the Contractor Fees account (5030) always require human review "
+            "due to compliance sensitivity (1099 reporting + bank-change attack surface).",
             "All exceptions older than 5 business days must be flagged for escalation to the finance controller.",
         ],
         "materiality_threshold_usd": str(pack.materiality_threshold_usd),
@@ -1152,15 +1156,21 @@ def write_pack(out_dir: Path, pack: PackConfig, gen: _Generated, seed: int) -> N
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="closegate synthetic seed generator")
     p.add_argument(
-        "--pack", choices=sorted(PACKS), default="saas",
+        "--pack",
+        choices=sorted(PACKS),
+        default="saas",
         help="Which pack to generate (default: saas)",
     )
     p.add_argument(
-        "--seed", type=int, default=42,
+        "--seed",
+        type=int,
+        default=42,
         help="Deterministic seed for the RNG and faker (default: 42)",
     )
     p.add_argument(
-        "--out", type=Path, default=None,
+        "--out",
+        type=Path,
+        default=None,
         help="Output directory (default: seeds/<pack>/)",
     )
     return p.parse_args(argv)

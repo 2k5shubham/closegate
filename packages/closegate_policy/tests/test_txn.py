@@ -7,7 +7,6 @@ import sqlite3
 from decimal import Decimal
 
 import pytest
-
 from closegate_policy.txn import (
     IdempotencyHit,
     atomic,
@@ -39,9 +38,7 @@ def cx() -> sqlite3.Connection:
         "  status TEXT NOT NULL DEFAULT 'PENDING'"
         ")"
     )
-    cx.execute(
-        "CREATE TABLE matches (id TEXT PRIMARY KEY, state TEXT NOT NULL)"
-    )
+    cx.execute("CREATE TABLE matches (id TEXT PRIMARY KEY, state TEXT NOT NULL)")
     return cx
 
 
@@ -49,9 +46,8 @@ def cx() -> sqlite3.Connection:
 
 
 def test_atomic_commits_state_on_success(cx):
-    with atomic(cx) as txn:
-        cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)",
-                   ("M1", "PROPOSED"))
+    with atomic(cx):
+        cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)", ("M1", "PROPOSED"))
     # State persisted
     row = cx.execute("SELECT state FROM matches WHERE id='M1'").fetchone()
     assert row["state"] == "PROPOSED"
@@ -62,9 +58,8 @@ def test_atomic_rolls_back_state_on_exception(cx):
         pass
 
     with pytest.raises(Boom):
-        with atomic(cx) as txn:
-            cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)",
-                       ("M2", "PROPOSED"))
+        with atomic(cx):
+            cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)", ("M2", "PROPOSED"))
             raise Boom()
     row = cx.execute("SELECT * FROM matches WHERE id='M2'").fetchone()
     assert row is None
@@ -72,8 +67,7 @@ def test_atomic_rolls_back_state_on_exception(cx):
 
 def test_atomic_commits_outbox_with_state(cx):
     with atomic(cx) as txn:
-        cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)",
-                   ("M3", "CONFIRMED"))
+        cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)", ("M3", "CONFIRMED"))
         txn.add_outbox("slack.notify", {"match_id": "M3"})
         txn.add_outbox("metric.match_confirmed", {"amount_usd": "100.00"})
     # Both state + outbox entries persisted
@@ -130,9 +124,8 @@ def test_atomic_outbox_ids_are_unique_within_transaction(cx):
 
 def test_atomic_no_outbox_no_problem(cx):
     """A transaction with no outbox entries commits cleanly."""
-    with atomic(cx) as txn:
-        cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)",
-                   ("M_NOOUT", "REJECTED"))
+    with atomic(cx):
+        cx.execute("INSERT INTO matches(id, state) VALUES (?, ?)", ("M_NOOUT", "REJECTED"))
     assert cx.execute("SELECT COUNT(*) FROM matches").fetchone()[0] == 1
     assert cx.execute("SELECT COUNT(*) FROM outbox").fetchone()[0] == 0
 
@@ -167,11 +160,12 @@ def test_record_idempotency_is_insert_or_ignore(cx):
 
 def test_record_idempotency_inside_atomic_rolls_back(cx):
     """Recording inside an atomic block rolls back on exception."""
+
     class Boom(Exception):
         pass
 
     with pytest.raises(Boom):
-        with atomic(cx) as txn:
+        with atomic(cx):
             record_idempotency(cx, "k-roll", "scope", '{"x": 1}')
             raise Boom()
 

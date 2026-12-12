@@ -9,8 +9,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import Decimal
 
-import pytest
-
 from closegate_engine.workflows.ap_three_way.matchers import (
     MatcherConfig,
     ThreeWayMatcher,
@@ -26,7 +24,6 @@ from closegate_engine.workflows.ap_three_way.models import (
     VendorMaster,
 )
 
-
 # ---------------------------------------------------------------------------
 # Test fixtures
 # ---------------------------------------------------------------------------
@@ -35,9 +32,13 @@ from closegate_engine.workflows.ap_three_way.models import (
 def _po(*, lines: list[POLine] | None = None) -> PurchaseOrder:
     lines = lines or [
         POLine(
-            line_no=1, sku="WIDGET-A", description="Widgets",
-            quantity=Decimal(10), unit_price=Decimal("100.00"),
-            currency="USD", total=Decimal("1000.00"),
+            line_no=1,
+            sku="WIDGET-A",
+            description="Widgets",
+            quantity=Decimal(10),
+            unit_price=Decimal("100.00"),
+            currency="USD",
+            total=Decimal("1000.00"),
         ),
     ]
     total = sum((ln.total for ln in lines), Decimal(0))
@@ -63,9 +64,14 @@ def _invoice(
 ) -> Invoice:
     lines = lines or [
         InvoiceLine(
-            line_no=1, po_line_no=1, sku="WIDGET-A", description="Widgets",
-            quantity=Decimal(10), unit_price=Decimal("100.00"),
-            currency="USD", total=Decimal("1000.00"),
+            line_no=1,
+            po_line_no=1,
+            sku="WIDGET-A",
+            description="Widgets",
+            quantity=Decimal(10),
+            unit_price=Decimal("100.00"),
+            currency="USD",
+            total=Decimal("1000.00"),
         ),
     ]
     total = sum((ln.total for ln in lines), Decimal(0))
@@ -84,8 +90,9 @@ def _invoice(
 
 
 def _gr(*, lines: list[GRLine] | None = None) -> GoodsReceipt:
-    lines = lines or [GRLine(line_no=1, po_line_no=1, sku="WIDGET-A",
-                              quantity_received=Decimal(10))]
+    lines = lines or [
+        GRLine(line_no=1, po_line_no=1, sku="WIDGET-A", quantity_received=Decimal(10))
+    ]
     return GoodsReceipt(
         gr_id="GR-1",
         po_id="PO-1",
@@ -216,14 +223,19 @@ def test_quantity_variance_over_invoiced():
     matcher = ThreeWayMatcher()
     inv_lines = [
         InvoiceLine(
-            line_no=1, po_line_no=1, sku="WIDGET-A", description="W",
+            line_no=1,
+            po_line_no=1,
+            sku="WIDGET-A",
+            description="W",
             quantity=Decimal(15),  # invoiced 15
             unit_price=Decimal("100.00"),
-            currency="USD", total=Decimal("1500.00"),
+            currency="USD",
+            total=Decimal("1500.00"),
         ),
     ]
-    gr_lines = [GRLine(line_no=1, po_line_no=1, sku="WIDGET-A",
-                       quantity_received=Decimal(10))]  # received 10
+    gr_lines = [
+        GRLine(line_no=1, po_line_no=1, sku="WIDGET-A", quantity_received=Decimal(10))
+    ]  # received 10
     result = matcher.match(
         invoice=_invoice(lines=inv_lines),
         po=_po(),
@@ -240,10 +252,14 @@ def test_quantity_within_received_passes():
     matcher = ThreeWayMatcher()
     inv_lines = [
         InvoiceLine(
-            line_no=1, po_line_no=1, sku="WIDGET-A", description="W",
+            line_no=1,
+            po_line_no=1,
+            sku="WIDGET-A",
+            description="W",
             quantity=Decimal(8),  # invoiced 8, received 10 — fine
             unit_price=Decimal("100.00"),
-            currency="USD", total=Decimal("800.00"),
+            currency="USD",
+            total=Decimal("800.00"),
         ),
     ]
     result = matcher.match(
@@ -261,10 +277,14 @@ def test_price_variance_above_tolerance():
     matcher = ThreeWayMatcher()
     inv_lines = [
         InvoiceLine(
-            line_no=1, po_line_no=1, sku="WIDGET-A", description="W",
+            line_no=1,
+            po_line_no=1,
+            sku="WIDGET-A",
+            description="W",
             quantity=Decimal(10),
             unit_price=Decimal("105.00"),  # PO is 100; 5% diff (above 0.5%)
-            currency="USD", total=Decimal("1050.00"),
+            currency="USD",
+            total=Decimal("1050.00"),
         ),
     ]
     result = matcher.match(
@@ -283,10 +303,14 @@ def test_price_within_pct_tolerance():
     matcher = ThreeWayMatcher()
     inv_lines = [
         InvoiceLine(
-            line_no=1, po_line_no=1, sku="WIDGET-A", description="W",
+            line_no=1,
+            po_line_no=1,
+            sku="WIDGET-A",
+            description="W",
             quantity=Decimal(10),
             unit_price=Decimal("100.40"),  # 0.4% diff
-            currency="USD", total=Decimal("1004.00"),
+            currency="USD",
+            total=Decimal("1004.00"),
         ),
     ]
     result = matcher.match(
@@ -305,12 +329,29 @@ def test_price_within_absolute_tolerance():
     matcher = ThreeWayMatcher()
     # Use a low-priced item: PO at $1, invoice at $1.05; absolute=5c, pct=5%.
     # The pct threshold = max(0.05, 1.00*0.005=0.005) = 0.05; passes.
-    po_lines = [POLine(line_no=1, sku="X", description="X",
-                       quantity=Decimal(10), unit_price=Decimal("1.00"),
-                       currency="USD", total=Decimal("10.00"))]
-    inv_lines = [InvoiceLine(line_no=1, po_line_no=1, sku="X", description="X",
-                              quantity=Decimal(10), unit_price=Decimal("1.05"),
-                              currency="USD", total=Decimal("10.50"))]
+    po_lines = [
+        POLine(
+            line_no=1,
+            sku="X",
+            description="X",
+            quantity=Decimal(10),
+            unit_price=Decimal("1.00"),
+            currency="USD",
+            total=Decimal("10.00"),
+        )
+    ]
+    inv_lines = [
+        InvoiceLine(
+            line_no=1,
+            po_line_no=1,
+            sku="X",
+            description="X",
+            quantity=Decimal(10),
+            unit_price=Decimal("1.05"),
+            currency="USD",
+            total=Decimal("10.50"),
+        )
+    ]
     gr_lines = [GRLine(line_no=1, po_line_no=1, sku="X", quantity_received=Decimal(10))]
     result = matcher.match(
         invoice=_invoice(lines=inv_lines),
@@ -334,15 +375,25 @@ def test_free_form_invoice_line_carries_variance_note():
     inv_lines = [
         # Standard line that matches PO
         InvoiceLine(
-            line_no=1, po_line_no=1, sku="WIDGET-A", description="W",
-            quantity=Decimal(10), unit_price=Decimal("100.00"),
-            currency="USD", total=Decimal("1000.00"),
+            line_no=1,
+            po_line_no=1,
+            sku="WIDGET-A",
+            description="W",
+            quantity=Decimal(10),
+            unit_price=Decimal("100.00"),
+            currency="USD",
+            total=Decimal("1000.00"),
         ),
         # Free-form line with no po_line_no
         InvoiceLine(
-            line_no=2, po_line_no=None, sku="EXTRA", description="Shipping",
-            quantity=Decimal(1), unit_price=Decimal("25.00"),
-            currency="USD", total=Decimal("25.00"),
+            line_no=2,
+            po_line_no=None,
+            sku="EXTRA",
+            description="Shipping",
+            quantity=Decimal(1),
+            unit_price=Decimal("25.00"),
+            currency="USD",
+            total=Decimal("25.00"),
         ),
     ]
     result = matcher.match(
@@ -363,14 +414,19 @@ def test_invoice_references_unknown_po_line():
     matcher = ThreeWayMatcher()
     inv_lines = [
         InvoiceLine(
-            line_no=1, po_line_no=99, sku="W", description="W",
-            quantity=Decimal(10), unit_price=Decimal("100.00"),
-            currency="USD", total=Decimal("1000.00"),
+            line_no=1,
+            po_line_no=99,
+            sku="W",
+            description="W",
+            quantity=Decimal(10),
+            unit_price=Decimal("100.00"),
+            currency="USD",
+            total=Decimal("1000.00"),
         ),
     ]
     result = matcher.match(
         invoice=_invoice(lines=inv_lines),
-        po=_po(),       # only has line_no=1
+        po=_po(),  # only has line_no=1
         goods_receipts=[_gr()],
         vendor_master=None,
         match_id="M-1",
@@ -387,16 +443,18 @@ def test_aggregated_grs_satisfy_split_delivery():
     matcher = ThreeWayMatcher()
     # PO for 10 units; received 6 + 4 = 10 across two GRs
     gr1 = GoodsReceipt(
-        gr_id="GR-A", po_id="PO-1",
-        received_at=datetime(2026, 4, 10, tzinfo=UTC), received_by="human:carol",
-        lines=[GRLine(line_no=1, po_line_no=1, sku="WIDGET-A",
-                      quantity_received=Decimal(6))],
+        gr_id="GR-A",
+        po_id="PO-1",
+        received_at=datetime(2026, 4, 10, tzinfo=UTC),
+        received_by="human:carol",
+        lines=[GRLine(line_no=1, po_line_no=1, sku="WIDGET-A", quantity_received=Decimal(6))],
     )
     gr2 = GoodsReceipt(
-        gr_id="GR-B", po_id="PO-1",
-        received_at=datetime(2026, 4, 12, tzinfo=UTC), received_by="human:carol",
-        lines=[GRLine(line_no=1, po_line_no=1, sku="WIDGET-A",
-                      quantity_received=Decimal(4))],
+        gr_id="GR-B",
+        po_id="PO-1",
+        received_at=datetime(2026, 4, 12, tzinfo=UTC),
+        received_by="human:carol",
+        lines=[GRLine(line_no=1, po_line_no=1, sku="WIDGET-A", quantity_received=Decimal(4))],
     )
     result = matcher.match(
         invoice=_invoice(),

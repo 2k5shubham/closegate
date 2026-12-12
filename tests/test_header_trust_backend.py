@@ -8,13 +8,11 @@ oauth2-proxy, or any reverse proxy that uses a non-default header convention.
 from __future__ import annotations
 
 import pytest
-
 from closegate_agent.auth_backend import (
     AuthError,
     HeaderTrustBackend,
     get_auth_backend,
 )
-
 
 # --- Defaults ---------------------------------------------------------------
 

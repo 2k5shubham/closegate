@@ -76,4 +76,5 @@ def run_http(host: str = "127.0.0.1", port: int = 8001) -> None:
         lifespan=asgi.router.lifespan_context,
     )
     import uvicorn
+
     uvicorn.run(wrapped, host=host, port=port, log_level="info")

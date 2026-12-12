@@ -86,9 +86,7 @@ class Transaction:
 
         `payload` must be JSON-serializable.
         """
-        self.outbox_entries.append(
-            OutboxEntry(event_type=event_type, payload=payload)
-        )
+        self.outbox_entries.append(OutboxEntry(event_type=event_type, payload=payload))
 
     def _commit_outbox(self) -> None:
         """Internal: persist pending outbox entries before COMMIT."""
@@ -174,8 +172,7 @@ def lookup_idempotency(
     response verbatim".
     """
     row = cx.execute(
-        "SELECT key, scope, response_blob, created_at_utc "
-        "FROM idempotency_keys WHERE key = ?",
+        "SELECT key, scope, response_blob, created_at_utc FROM idempotency_keys WHERE key = ?",
         (key,),
     ).fetchone()
     if row is None:

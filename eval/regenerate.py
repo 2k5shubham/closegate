@@ -46,8 +46,6 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SEED_DIR = REPO_ROOT / "seed"
@@ -105,7 +103,12 @@ def _amount_stats(entries: list[dict], path: Path) -> AmountStats:
         return AmountStats(
             path=str(path.relative_to(REPO_ROOT)),
             sample_count=0,
-            min=0.0, max=0.0, mean=0.0, p10=0.0, p50=0.0, p90=0.0,
+            min=0.0,
+            max=0.0,
+            mean=0.0,
+            p10=0.0,
+            p50=0.0,
+            p90=0.0,
         )
     return AmountStats(
         path=str(path.relative_to(REPO_ROOT)),
@@ -248,16 +251,21 @@ def diff_manifests(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--rebless", action="store_true",
+        "--rebless",
+        action="store_true",
         help="Overwrite the baseline with the current shape. Use after an "
-             "intentional fixture or generator change.",
+        "intentional fixture or generator change.",
     )
     parser.add_argument(
-        "--sample-tol", type=float, default=DEFAULT_SAMPLE_TOLERANCE,
+        "--sample-tol",
+        type=float,
+        default=DEFAULT_SAMPLE_TOLERANCE,
         help="Relative-difference tolerance for sample-count fields (default 0.05).",
     )
     parser.add_argument(
-        "--stat-tol", type=float, default=DEFAULT_STAT_TOLERANCE,
+        "--stat-tol",
+        type=float,
+        default=DEFAULT_STAT_TOLERANCE,
         help="Relative-difference tolerance for amount stat fields (default 0.05).",
     )
     args = parser.parse_args(argv)
@@ -273,14 +281,15 @@ def main(argv: list[str] | None = None) -> int:
     if baseline is None:
         save_baseline(current)
         print(
-            f"no baseline found; wrote initial manifest to "
-            f"{BASELINE_PATH.relative_to(REPO_ROOT)}"
+            f"no baseline found; wrote initial manifest to {BASELINE_PATH.relative_to(REPO_ROOT)}"
         )
         return 0
 
     failures = diff_manifests(
-        current, baseline,
-        sample_tol=args.sample_tol, stat_tol=args.stat_tol,
+        current,
+        baseline,
+        sample_tol=args.sample_tol,
+        stat_tol=args.stat_tol,
     )
     if failures:
         print("✗ eval fixture parity check FAILED:", file=sys.stderr)

@@ -16,11 +16,11 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
 
 from closegate_policy.clock import gate_now_utc
+
 from closegate_engine.domain.models import EntryState, MatchState
 from closegate_engine.engine.service import ReconciliationService
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.repos import AuditRepo, EntryRepo, MatchRepo
-
 
 _DEFAULT_LIMIT = 20
 _MAX_LIMIT = 100
@@ -91,15 +91,14 @@ def register_resources(app, service: ReconciliationService) -> None:
             for e in entries:
                 if e.side.value == "GL":
                     exposure += (
-                        e.amount * settings.fixed_fx_eur_usd
-                        if e.currency == "EUR"
-                        else e.amount
+                        e.amount * settings.fixed_fx_eur_usd if e.currency == "EUR" else e.amount
                     )
             # Oldest open exceptions (UNMATCHED or EXCEPTION) on GL side.
             now = gate_now_utc()
             oldest = sorted(
                 [
-                    e for e in entries
+                    e
+                    for e in entries
                     if e.side.value == "GL"
                     and e.state in (EntryState.UNMATCHED, EntryState.EXCEPTION)
                 ],
@@ -180,13 +179,16 @@ def register_resources(app, service: ReconciliationService) -> None:
             cx.close()
         total = len(entries)
         page = entries[offset : offset + limit]
-        return json.dumps({
-            "total": total,
-            "offset": offset,
-            "limit": limit,
-            "next_offset": offset + limit if offset + limit < total else None,
-            "items": [_entry_summary(e) for e in page],
-        }, indent=2)
+        return json.dumps(
+            {
+                "total": total,
+                "offset": offset,
+                "limit": limit,
+                "next_offset": offset + limit if offset + limit < total else None,
+                "items": [_entry_summary(e) for e in page],
+            },
+            indent=2,
+        )
 
     @app.resource("recon://exceptions")
     def recon_exceptions() -> str:
@@ -208,21 +210,24 @@ def register_resources(app, service: ReconciliationService) -> None:
         cx = dbmod.connect(settings.db_path)
         try:
             entries = [
-                e for e in EntryRepo.list_all(cx)
-                if e.side.value == "GL"
-                and e.state in (EntryState.UNMATCHED, EntryState.EXCEPTION)
+                e
+                for e in EntryRepo.list_all(cx)
+                if e.side.value == "GL" and e.state in (EntryState.UNMATCHED, EntryState.EXCEPTION)
             ]
             total = len(entries)
             page = entries[offset : offset + limit]
         finally:
             cx.close()
-        return json.dumps({
-            "total": total,
-            "offset": offset,
-            "limit": limit,
-            "next_offset": offset + limit if offset + limit < total else None,
-            "items": [_entry_summary(e) for e in page],
-        }, indent=2)
+        return json.dumps(
+            {
+                "total": total,
+                "offset": offset,
+                "limit": limit,
+                "next_offset": offset + limit if offset + limit < total else None,
+                "items": [_entry_summary(e) for e in page],
+            },
+            indent=2,
+        )
 
     @app.resource("recon://matches/{state}")
     def recon_matches_by_state(state: str) -> str:
@@ -237,13 +242,16 @@ def register_resources(app, service: ReconciliationService) -> None:
         finally:
             cx.close()
         page = matches[:_DEFAULT_LIMIT]
-        return json.dumps({
-            "state": state,
-            "total": len(matches),
-            "limit": _DEFAULT_LIMIT,
-            "next_offset": _DEFAULT_LIMIT if len(matches) > _DEFAULT_LIMIT else None,
-            "items": [_match_summary(m) for m in page],
-        }, indent=2)
+        return json.dumps(
+            {
+                "state": state,
+                "total": len(matches),
+                "limit": _DEFAULT_LIMIT,
+                "next_offset": _DEFAULT_LIMIT if len(matches) > _DEFAULT_LIMIT else None,
+                "items": [_match_summary(m) for m in page],
+            },
+            indent=2,
+        )
 
     @app.resource("recon://entry/{entry_id}")
     def recon_entry(entry_id: str) -> str:
@@ -280,22 +288,25 @@ def register_resources(app, service: ReconciliationService) -> None:
             rows = AuditRepo.tail(cx, n=_DEFAULT_LIMIT)
         finally:
             cx.close()
-        return json.dumps({
-            "limit": _DEFAULT_LIMIT,
-            "items": [
-                {
-                    "id": r.id,
-                    "ts": r.ts.isoformat() if isinstance(r.ts, datetime) else str(r.ts),
-                    "actor_id": r.actor_id,
-                    "event_type": r.event_type,
-                    "match_id": r.match_id,
-                    "entry_id": r.entry_id,
-                    "rationale": r.rationale,
-                    "payload": r.payload_json,
-                }
-                for r in rows
-            ],
-        }, indent=2)
+        return json.dumps(
+            {
+                "limit": _DEFAULT_LIMIT,
+                "items": [
+                    {
+                        "id": r.id,
+                        "ts": r.ts.isoformat() if isinstance(r.ts, datetime) else str(r.ts),
+                        "actor_id": r.actor_id,
+                        "event_type": r.event_type,
+                        "match_id": r.match_id,
+                        "entry_id": r.entry_id,
+                        "rationale": r.rationale,
+                        "payload": r.payload_json,
+                    }
+                    for r in rows
+                ],
+            },
+            indent=2,
+        )
 
     @app.resource("recon://audit/match/{match_id}")
     def recon_audit_for_match(match_id: str) -> str:
@@ -304,20 +315,23 @@ def register_resources(app, service: ReconciliationService) -> None:
             rows = AuditRepo.filter(cx, match_id=match_id, limit=50)
         finally:
             cx.close()
-        return json.dumps({
-            "match_id": match_id,
-            "items": [
-                {
-                    "id": r.id,
-                    "ts": r.ts.isoformat() if isinstance(r.ts, datetime) else str(r.ts),
-                    "actor_id": r.actor_id,
-                    "event_type": r.event_type,
-                    "rationale": r.rationale,
-                    "payload": r.payload_json,
-                }
-                for r in rows
-            ],
-        }, indent=2)
+        return json.dumps(
+            {
+                "match_id": match_id,
+                "items": [
+                    {
+                        "id": r.id,
+                        "ts": r.ts.isoformat() if isinstance(r.ts, datetime) else str(r.ts),
+                        "actor_id": r.actor_id,
+                        "event_type": r.event_type,
+                        "rationale": r.rationale,
+                        "payload": r.payload_json,
+                    }
+                    for r in rows
+                ],
+            },
+            indent=2,
+        )
 
     @app.resource("recon://kpi-history")
     def recon_kpi_history() -> str:
@@ -375,9 +389,12 @@ def register_resources(app, service: ReconciliationService) -> None:
         period_end = _date(today.year, today.month, monthrange(today.year, today.month)[1])
 
         if not path.is_file():
-            return json.dumps(overlap_analysis_to_dict(
-                detect_overlap_windows([], period_end),
-            ), indent=2)
+            return json.dumps(
+                overlap_analysis_to_dict(
+                    detect_overlap_windows([], period_end),
+                ),
+                indent=2,
+            )
 
         rows = json.loads(path.read_text())
         entities = parse_entities_from_dicts(rows)
@@ -431,10 +448,13 @@ def register_resources(app, service: ReconciliationService) -> None:
             sensitive_accounts=frozenset(spec.always_human_accounts),
         )
         signals = detect_all(snaps, ctx)
-        return json.dumps({
-            "as_of": gate_now_utc().isoformat(),
-            "materiality_threshold_usd": str(spec.materiality_threshold_usd),
-            "sensitive_accounts": list(spec.always_human_accounts),
-            "total": len(signals),
-            "signals": [s.to_dict() for s in signals],
-        }, indent=2)
+        return json.dumps(
+            {
+                "as_of": gate_now_utc().isoformat(),
+                "materiality_threshold_usd": str(spec.materiality_threshold_usd),
+                "sensitive_accounts": list(spec.always_human_accounts),
+                "total": len(signals),
+                "signals": [s.to_dict() for s in signals],
+            },
+            indent=2,
+        )

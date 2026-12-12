@@ -36,7 +36,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
-
 # ---------------------------------------------------------------------------
 # Result type
 # ---------------------------------------------------------------------------
@@ -135,17 +134,14 @@ class HeaderTrustBackend:
         auto_prefix: str | None = None,
     ):
         import os
+
         # Header name: explicit arg → env var → default.
-        resolved_header = header or os.environ.get(
-            "CLOSEGATE_HEADER_TRUST_HEADER", "x-actor-id"
-        )
+        resolved_header = header or os.environ.get("CLOSEGATE_HEADER_TRUST_HEADER", "x-actor-id")
         self.header = resolved_header.lower()
         # Auto-prefix for bare values (Cloudflare Access etc. send
         # bare emails). None → read env; empty string disables.
         if auto_prefix is None:
-            auto_prefix = os.environ.get(
-                "CLOSEGATE_HEADER_TRUST_PREFIX", "human:proxy"
-            )
+            auto_prefix = os.environ.get("CLOSEGATE_HEADER_TRUST_PREFIX", "human:proxy")
         self.auto_prefix = auto_prefix
 
     def resolve(self, request_headers: dict[str, str]) -> AuthResult:

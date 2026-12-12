@@ -6,11 +6,9 @@ table + closegate_engine.store.db connection helpers are exercised.
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings
 from closegate_engine.store import db as dbmod
 from closegate_engine.workers.outbox import (
@@ -27,7 +25,7 @@ def db_path(tmp_path: Path) -> Path:
     db = tmp_path / "test.db"
     cx = dbmod.connect(db)
     try:
-        dbmod.apply_schema(cx)   # populate the schema (caller-applied)
+        dbmod.apply_schema(cx)  # populate the schema (caller-applied)
     finally:
         cx.close()
     return db
@@ -45,7 +43,7 @@ def _seed_outbox(db_path: Path, *, n: int) -> list[str]:
     try:
         with atomic(cx) as txn:
             for i in range(n):
-                txn.add_outbox(f"test.event", {"i": i})
+                txn.add_outbox("test.event", {"i": i})
         ids = [r[0] for r in cx.execute("SELECT id FROM outbox").fetchall()]
     finally:
         cx.close()
@@ -101,7 +99,10 @@ def test_repo_mark_failed_at_threshold_dead_letters(db_path):
         for i in range(3):
             with dbmod.tx(cx):
                 is_dead = OutboxRepo.mark_failed(
-                    cx, ids[0], f"err-{i}", max_attempts=3,
+                    cx,
+                    ids[0],
+                    f"err-{i}",
+                    max_attempts=3,
                 )
         dead = OutboxRepo.list_dead_letter(cx)
         pending = OutboxRepo.list_pending(cx)
@@ -202,7 +203,9 @@ def test_worker_processed_rows_dont_reappear_in_subsequent_drains(db_path):
         pass  # success
 
     worker = OutboxWorker(
-        db_path=db_path, dispatcher=dispatch, max_attempts=3,
+        db_path=db_path,
+        dispatcher=dispatch,
+        max_attempts=3,
         backoff_base_seconds=0.0,
     )
     worker.drain()
@@ -219,12 +222,14 @@ def test_worker_handles_mixed_outcomes(db_path):
         # odd succeeds
 
     worker = OutboxWorker(
-        db_path=db_path, dispatcher=dispatch, max_attempts=5,
+        db_path=db_path,
+        dispatcher=dispatch,
+        max_attempts=5,
         backoff_base_seconds=0.0,
     )
     counts = worker.drain()
     assert counts["processed"] == 2  # the odd ones
-    assert counts["failed"] == 2     # the even ones
+    assert counts["failed"] == 2  # the even ones
     assert counts["dead_letter"] == 0
 
 
@@ -245,7 +250,9 @@ def test_worker_atomic_outbox_decimal_payload_round_trips(db_path):
         received.append(payload)
 
     worker = OutboxWorker(
-        db_path=db_path, dispatcher=dispatch, max_attempts=3,
+        db_path=db_path,
+        dispatcher=dispatch,
+        max_attempts=3,
         backoff_base_seconds=0.0,
     )
     worker.drain()
@@ -262,12 +269,13 @@ def test_dead_letter_emits_audit_event(db_path):
     SOC 2 CC4.2 / CC7.2 evidence: undelivered side-effects must surface
     through the same monitoring channel as gate decisions (the audit log).
     """
+    import json
+
     from closegate_engine.workers.outbox import (
         DEAD_LETTER_ACTOR_ID,
         DEAD_LETTER_EVENT_TYPE,
         DispatcherFailed,
     )
-    import json
 
     _seed_outbox(db_path, n=1)
 
@@ -275,7 +283,9 @@ def test_dead_letter_emits_audit_event(db_path):
         raise DispatcherFailed("downstream unreachable")
 
     worker = OutboxWorker(
-        db_path=db_path, dispatcher=always_fail, max_attempts=2,
+        db_path=db_path,
+        dispatcher=always_fail,
+        max_attempts=2,
         backoff_base_seconds=0.0,
     )
     # First drain: attempt 1 fails (FAILED, not yet dead).
@@ -290,8 +300,7 @@ def test_dead_letter_emits_audit_event(db_path):
     cx = dbmod.connect(db_path)
     try:
         rows = cx.execute(
-            "SELECT actor_id, rationale, payload_json FROM audit_events "
-            "WHERE event_type = ?",
+            "SELECT actor_id, rationale, payload_json FROM audit_events WHERE event_type = ?",
             (DEAD_LETTER_EVENT_TYPE,),
         ).fetchall()
     finally:
@@ -320,7 +329,9 @@ def test_no_audit_event_when_not_dead_letter(db_path):
         raise DispatcherFailed("recoverable")
 
     worker = OutboxWorker(
-        db_path=db_path, dispatcher=always_fail, max_attempts=5,
+        db_path=db_path,
+        dispatcher=always_fail,
+        max_attempts=5,
         backoff_base_seconds=0.0,
     )
     worker.drain()  # one failure, attempts=1 of 5

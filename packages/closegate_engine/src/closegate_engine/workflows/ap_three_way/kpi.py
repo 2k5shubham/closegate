@@ -32,12 +32,11 @@ from __future__ import annotations
 import json
 import sqlite3
 from dataclasses import asdict, dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
 from closegate_policy.clock import gate_now_utc
-
 
 # Invoice states that count as "unpaid" for aging + exposure.
 _UNPAID_STATES = frozenset({"RECEIVED", "CODED", "MATCHED", "DISPUTED"})
@@ -58,13 +57,13 @@ class AgingBuckets:
 class ApKpiPeriod:
     """One period's worth of AP KPIs."""
 
-    period: str                              # "YYYY-MM"
+    period: str  # "YYYY-MM"
     invoice_count: int
     pending_approvals: int
     exceptions: int
     aging: AgingBuckets = field(default_factory=AgingBuckets)
     dpo: float | None = None
-    exposure_usd: str = "0"                  # Decimal-canonical string
+    exposure_usd: str = "0"  # Decimal-canonical string
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -87,9 +86,7 @@ def _bucket_for_age(age_days: int) -> str:
 
 def _iter_invoice_rows(cx: sqlite3.Connection) -> list[dict[str, Any]]:
     """Yield denormalized invoice rows: state, invoice_date, total, due_date, settled_at."""
-    rows = cx.execute(
-        "SELECT payload FROM ap_records WHERE record_kind = 'invoice'"
-    ).fetchall()
+    rows = cx.execute("SELECT payload FROM ap_records WHERE record_kind = 'invoice'").fetchall()
     out: list[dict[str, Any]] = []
     for r in rows:
         payload = json.loads(r["payload"], parse_float=Decimal)
@@ -100,8 +97,7 @@ def _iter_invoice_rows(cx: sqlite3.Connection) -> list[dict[str, Any]]:
 def _iter_settled_payment_runs(cx: sqlite3.Connection) -> list[dict[str, Any]]:
     """Yield payment runs that have reached SETTLED — used for DPO calc."""
     rows = cx.execute(
-        "SELECT payload FROM ap_records "
-        "WHERE record_kind = 'payment_run' AND state = 'SETTLED'"
+        "SELECT payload FROM ap_records WHERE record_kind = 'payment_run' AND state = 'SETTLED'"
     ).fetchall()
     out: list[dict[str, Any]] = []
     for r in rows:
@@ -155,7 +151,9 @@ def aggregate_history(
         # PaymentRun has invoice_ids: list[str] and a state-transition timestamp
         # stored on the model. We approximate settle_date from `submitted_at`
         # or fall back to `created_at` if neither is set.
-        settle_at = _parse_dt(run.get("settled_at") or run.get("submitted_at") or run.get("created_at"))
+        settle_at = _parse_dt(
+            run.get("settled_at") or run.get("submitted_at") or run.get("created_at")
+        )
         if settle_at is None:
             continue
         for invoice_id in run.get("invoice_ids", []):
@@ -207,13 +205,15 @@ def aggregate_history(
             deltas_days.append((settled_at.date() - invd.date()).days)
         dpo = (sum(deltas_days) / len(deltas_days)) if deltas_days else None
 
-        out.append(ApKpiPeriod(
-            period=key,
-            invoice_count=invoice_count,
-            pending_approvals=pending,
-            exceptions=exceptions,
-            aging=aging,
-            dpo=dpo,
-            exposure_usd=str(exposure),
-        ))
+        out.append(
+            ApKpiPeriod(
+                period=key,
+                invoice_count=invoice_count,
+                pending_approvals=pending,
+                exceptions=exceptions,
+                aging=aging,
+                dpo=dpo,
+                exposure_usd=str(exposure),
+            )
+        )
     return out

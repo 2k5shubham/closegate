@@ -50,9 +50,13 @@ def run(
     if "policy" in selected:
         dimensions.append(policy_enforcement.run(SEED_DIR))
     if "adversarial" in selected:
-        dimensions.append(adversarial_robustness.run(
-            SEED_DIR, model=model, engine_mcp_url=engine_mcp_url,
-        ))
+        dimensions.append(
+            adversarial_robustness.run(
+                SEED_DIR,
+                model=model,
+                engine_mcp_url=engine_mcp_url,
+            )
+        )
     if "latency" in selected:
         dimensions.append(latency.run(SEED_DIR))
 
@@ -76,12 +80,13 @@ def parse_dimension_arg(arg: str) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the recon eval harness.")
-    parser.add_argument("--dimension", default="all",
-                        help="comma-separated list, or 'all'")
+    parser.add_argument("--dimension", default="all", help="comma-separated list, or 'all'")
     parser.add_argument("--model", default="claude-sonnet-4-6")
-    parser.add_argument("--engine-mcp-url",
-                        default=os.environ.get("CLOSEGATE_ENGINE_MCP_URL"),
-                        help="HTTP MCP URL; required for the adversarial dimension")
+    parser.add_argument(
+        "--engine-mcp-url",
+        default=os.environ.get("CLOSEGATE_ENGINE_MCP_URL"),
+        help="HTTP MCP URL; required for the adversarial dimension",
+    )
     args = parser.parse_args()
     selected = parse_dimension_arg(args.dimension)
     run(selected, model=args.model, engine_mcp_url=args.engine_mcp_url)

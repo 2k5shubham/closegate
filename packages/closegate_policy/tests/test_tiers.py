@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.tiers import (
     Tier,
-    ToolInfo,
     get_tool_info,
     list_registered_tools,
     register_tool,
@@ -92,6 +90,7 @@ def test_register_tool_conflict_raises():
         """A."""
 
     with pytest.raises(ValueError, match="already registered"):
+
         @register_tool(tier=Tier.T2)  # different tier
         def conflicting():  # noqa: F811
             """A."""

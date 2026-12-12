@@ -21,18 +21,25 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-
 from closegate_policy.money import Money
-
 
 # ---------------------------------------------------------------------------
 # Sanity: every supported locale renders something
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("locale", [
-    "en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "en_IN", "hi_IN",
-])
+@pytest.mark.parametrize(
+    "locale",
+    [
+        "en_US",
+        "en_GB",
+        "de_DE",
+        "fr_FR",
+        "ja_JP",
+        "en_IN",
+        "hi_IN",
+    ],
+)
 @pytest.mark.parametrize("currency", ["USD", "EUR", "GBP", "JPY", "INR"])
 def test_format_for_locale_returns_non_empty(locale, currency):
     """Smoke: every (locale, currency) pair produces a non-empty string."""

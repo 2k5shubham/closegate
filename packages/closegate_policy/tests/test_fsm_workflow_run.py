@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.fsm.base import TransitionError, reachable_states
 from closegate_policy.fsm.workflow_run import (
     CANCELLED,
@@ -26,7 +25,12 @@ def test_terminal_states():
 
 def test_all_states_reachable_from_initiated():
     assert reachable_states(WORKFLOW_RUN_FSM, initial=[INITIATED]) == {
-        INITIATED, RUNNING, SUCCESS, FAILED, CANCELLED, TIMED_OUT
+        INITIATED,
+        RUNNING,
+        SUCCESS,
+        FAILED,
+        CANCELLED,
+        TIMED_OUT,
     }
 
 
@@ -50,13 +54,9 @@ def test_timeout_has_default_timeout_seconds():
 
 def test_start_blocked_for_human():
     with pytest.raises(TransitionError, match="system_only"):
-        WORKFLOW_RUN_FSM.transition(
-            from_state=INITIATED, name="start", actor_id="human:alice"
-        )
+        WORKFLOW_RUN_FSM.transition(from_state=INITIATED, name="start", actor_id="human:alice")
 
 
 def test_human_cancel_allowed():
-    t = WORKFLOW_RUN_FSM.transition(
-        from_state=RUNNING, name="cancel", actor_id="human:alice"
-    )
+    t = WORKFLOW_RUN_FSM.transition(from_state=RUNNING, name="cancel", actor_id="human:alice")
     assert t.to_state == CANCELLED

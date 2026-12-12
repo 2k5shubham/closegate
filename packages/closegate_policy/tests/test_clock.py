@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 import pytest
-
 from closegate_policy.clock import fake_now, gate_now_utc
 
 

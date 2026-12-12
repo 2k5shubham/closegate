@@ -192,19 +192,25 @@ async def chat_turn(
                 for block in msg.content:
                     if isinstance(block, TextBlock):
                         text_segments.append(block.text)
-                        ChatRepo.append(cx, session_id, "assistant",
-                                        {"text": block.text})
+                        ChatRepo.append(cx, session_id, "assistant", {"text": block.text})
                     elif isinstance(block, ToolUseBlock):
-                        tool_calls.append({
-                            "tool": block.name,
-                            "input": block.input,
-                            "id": block.id,
-                        })
-                        ChatRepo.append(cx, session_id, "tool_use", {
-                            "tool": block.name,
-                            "input": block.input,
-                            "id": block.id,
-                        })
+                        tool_calls.append(
+                            {
+                                "tool": block.name,
+                                "input": block.input,
+                                "id": block.id,
+                            }
+                        )
+                        ChatRepo.append(
+                            cx,
+                            session_id,
+                            "tool_use",
+                            {
+                                "tool": block.name,
+                                "input": block.input,
+                                "id": block.id,
+                            },
+                        )
                 # Per-turn telemetry.
                 usage = msg.usage if msg.usage else None
                 if usage:
@@ -216,7 +222,10 @@ async def chat_turn(
                     cache_read = cache_creation = input_tokens = output_tokens = None
                 # We don't yet know per-message latency from the SDK; use cumulative.
                 TraceRepo.record(
-                    cx, session_id, turn_number, "agent_turn",
+                    cx,
+                    session_id,
+                    turn_number,
+                    "agent_turn",
                     latency_ms=(time.perf_counter() - turn_start) * 1000,
                     cache_read_tokens=cache_read,
                     cache_creation_tokens=cache_creation,
@@ -229,17 +238,20 @@ async def chat_turn(
                 if content:
                     for block in content:
                         if isinstance(block, ToolResultBlock):
-                            ChatRepo.append(cx, session_id, "tool_result", {
-                                "tool_use_id": block.tool_use_id,
-                                "content": _serialize_block_content(block.content),
-                            })
+                            ChatRepo.append(
+                                cx,
+                                session_id,
+                                "tool_result",
+                                {
+                                    "tool_use_id": block.tool_use_id,
+                                    "content": _serialize_block_content(block.content),
+                                },
+                            )
                             matched, env = _is_approval_envelope(
                                 _serialize_block_content(block.content)
                             )
                             if matched and env:
-                                approval = _persist_pending_approval(
-                                    cx, session_id, env
-                                )
+                                approval = _persist_pending_approval(cx, session_id, env)
                                 pending.append(approval)
                 if isinstance(msg, ResultMessage):
                     result_msg = msg
@@ -304,7 +316,7 @@ def _brief_tool_result(content: Any) -> str:
             # amount_usd arrives from the MCP layer as a JSON string (Decimal-canonical)
             # — render verbatim without float-formatting.
             amount = m.get("amount_usd", "0")
-            return f"match {m.get('id','?')[:8]}… {m.get('match_type','')} ${amount}"
+            return f"match {m.get('id', '?')[:8]}… {m.get('match_type', '')} ${amount}"
     if isinstance(parsed, str):
         return parsed[:120]
     return "ok"
@@ -355,8 +367,7 @@ async def chat_turn_stream(
                     for block in msg.content:
                         if isinstance(block, TextBlock):
                             text_segments.append(block.text)
-                            ChatRepo.append(cx, session_id, "assistant",
-                                            {"text": block.text})
+                            ChatRepo.append(cx, session_id, "assistant", {"text": block.text})
                             yield {"event": "text", "text": block.text}
                         elif isinstance(block, ToolUseBlock):
                             entry = {"tool": block.name, "input": block.input, "id": block.id}
@@ -370,10 +381,15 @@ async def chat_turn_stream(
                             }
                     usage = msg.usage if msg.usage else None
                     TraceRepo.record(
-                        cx, session_id, turn_number, "agent_turn",
+                        cx,
+                        session_id,
+                        turn_number,
+                        "agent_turn",
                         latency_ms=(time.perf_counter() - turn_start) * 1000,
                         cache_read_tokens=usage.get("cache_read_input_tokens") if usage else None,
-                        cache_creation_tokens=usage.get("cache_creation_input_tokens") if usage else None,
+                        cache_creation_tokens=usage.get("cache_creation_input_tokens")
+                        if usage
+                        else None,
                         input_tokens=usage.get("input_tokens") if usage else None,
                         output_tokens=usage.get("output_tokens") if usage else None,
                     )
@@ -383,10 +399,15 @@ async def chat_turn_stream(
                         for block in content:
                             if isinstance(block, ToolResultBlock):
                                 serialized = _serialize_block_content(block.content)
-                                ChatRepo.append(cx, session_id, "tool_result", {
-                                    "tool_use_id": block.tool_use_id,
-                                    "content": serialized,
-                                })
+                                ChatRepo.append(
+                                    cx,
+                                    session_id,
+                                    "tool_result",
+                                    {
+                                        "tool_use_id": block.tool_use_id,
+                                        "content": serialized,
+                                    },
+                                )
                                 matched, env = _is_approval_envelope(serialized)
                                 yield {
                                     "event": "tool_result",
@@ -444,17 +465,13 @@ def _serialize_block_content(content: Any) -> Any:
     return str(content)
 
 
-def _persist_pending_approval(
-    cx, session_id: str, envelope: dict
-) -> PendingApprovalSummary:
+def _persist_pending_approval(cx, session_id: str, envelope: dict) -> PendingApprovalSummary:
     """Persist a pending_approvals row from a tool-response envelope."""
     match_id = envelope.get("match", {}).get("id") or "unknown"
     pv = envelope.get("policy_violation", {})
     reason = pv.get("reason", "UNKNOWN")
     approval_id = str(ulid.new())
-    PendingApprovalRepo.create(
-        cx, approval_id, session_id, match_id, reason, envelope
-    )
+    PendingApprovalRepo.create(cx, approval_id, session_id, match_id, reason, envelope)
     return PendingApprovalSummary(
         approval_id=approval_id,
         match_id=match_id,

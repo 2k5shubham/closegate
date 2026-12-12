@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.fsm.base import (
-    InvariantViolation,
     TransitionError,
     reachable_states,
 )

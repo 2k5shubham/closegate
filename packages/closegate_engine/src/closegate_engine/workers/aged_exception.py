@@ -42,12 +42,13 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from closegate_engine.domain.models import AuditEvent, EntryState, EntrySide
-from closegate_engine.store import db as dbmod
-from closegate_engine.store.repos import AuditRepo, EntryRepo
 from closegate_policy.calendar import Calendar, business_days_between
 from closegate_policy.clock import gate_now_utc
 from closegate_policy.txn import atomic
+
+from closegate_engine.domain.models import AuditEvent, EntrySide, EntryState
+from closegate_engine.store import db as dbmod
+from closegate_engine.store.repos import AuditRepo, EntryRepo
 
 logger = logging.getLogger("closegate_engine.workers.aged_exception")
 
@@ -110,7 +111,9 @@ class AgedExceptionSweeper:
                     counts.skipped_already_escalated += 1
                     continue
                 age = business_days_between(
-                    entry.ts.date(), today, self.calendar,
+                    entry.ts.date(),
+                    today,
+                    self.calendar,
                 )
                 if age >= self.threshold_business_days:
                     self._escalate(cx, entry, age=age, now=now)
@@ -189,5 +192,6 @@ class AgedExceptionSweeper:
                 )
         logger.info(
             "escalated aged exception entry_id=%s age=%d days",
-            entry.entry_id, age,
+            entry.entry_id,
+            age,
         )

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_agent.auth_backend import (
     AuthBackend,
     AuthError,
@@ -14,7 +13,6 @@ from closegate_agent.auth_backend import (
     get_auth_backend,
     register_auth_backend,
 )
-
 
 # ---------------------------------------------------------------------------
 # Protocol conformance
@@ -148,7 +146,9 @@ def test_get_auth_backend_unknown_raises():
 def test_register_auth_backend_makes_custom_resolvable():
     class _DummyAuth:
         name = "dummy"
-        def resolve(self, headers): return AuthResult(actor_id="human:dummy")
+
+        def resolve(self, headers):
+            return AuthResult(actor_id="human:dummy")
 
     dummy = _DummyAuth()
     register_auth_backend("dummy", dummy)
@@ -156,4 +156,5 @@ def test_register_auth_backend_makes_custom_resolvable():
         assert get_auth_backend("dummy") is dummy
     finally:
         from closegate_agent import auth_backend as _ab
+
         _ab._BACKENDS.pop("dummy", None)

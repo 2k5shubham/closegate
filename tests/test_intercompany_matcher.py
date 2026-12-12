@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
-
-from closegate_engine.domain.models import Entry, EntrySide, EntryState, MatchType
+from closegate_engine.domain.models import Entry, EntrySide, EntryState
 from closegate_engine.engine.matchers.intercompany import (
     AccountCodePairMatcher,
-    IntercompanyMatch,
     IntercompanyMatcher,
     JsonRulesMatcher,
     NoOpMatcher,
@@ -18,7 +16,6 @@ from closegate_engine.engine.matchers.intercompany import (
     get_ic_matcher,
     register_ic_matcher,
 )
-
 
 # --- Test helpers -----------------------------------------------------------
 
@@ -42,15 +39,19 @@ def _entry(
         currency=currency,
         counterparty="counterparty",
         reference=f"{entity_id}::ref-{entry_id}" if entity_id else f"ref-{entry_id}",
-        ts=datetime(2026, 5, 22, tzinfo=timezone.utc),
+        ts=datetime(2026, 5, 22, tzinfo=UTC),
         state=EntryState.UNMATCHED,
     )
 
 
 def _entities(*ids: str) -> list[dict]:
     return [
-        {"entity_id": i, "timezone": "America/New_York",
-         "cutoff_time": "23:59", "calendar": "US_FEDERAL"}
+        {
+            "entity_id": i,
+            "timezone": "America/New_York",
+            "cutoff_time": "23:59",
+            "calendar": "US_FEDERAL",
+        }
         for i in ids
     ]
 
@@ -169,23 +170,35 @@ def test_account_code_matcher_custom_prefixes():
 
 def test_json_rules_empty_returns_empty():
     m = JsonRulesMatcher(rules=[])
-    pairs = m.find_pairs([_entry(entry_id="A", account_code="1500", amount="1000")], _entities("us"))
+    pairs = m.find_pairs(
+        [_entry(entry_id="A", account_code="1500", amount="1000")], _entities("us")
+    )
     assert pairs == []
 
 
 def test_json_rules_matches_declared_pair():
-    rules = [{
-        "name": "JP-IN services",
-        "from_entity": "jp-parent",
-        "from_account": "1510",
-        "to_entity": "in-sub",
-        "to_account": "3050",
-        "currency_pair": "JPY:INR",
-    }]
+    rules = [
+        {
+            "name": "JP-IN services",
+            "from_entity": "jp-parent",
+            "from_account": "1510",
+            "to_entity": "in-sub",
+            "to_account": "3050",
+            "currency_pair": "JPY:INR",
+        }
+    ]
     m = JsonRulesMatcher(rules=rules)
     entries = [
-        _entry(entry_id="A", account_code="1510", amount="100000", entity_id="jp-parent", currency="JPY"),
-        _entry(entry_id="B", account_code="3050", amount="100000", entity_id="in-sub", currency="INR"),
+        _entry(
+            entry_id="A",
+            account_code="1510",
+            amount="100000",
+            entity_id="jp-parent",
+            currency="JPY",
+        ),
+        _entry(
+            entry_id="B", account_code="3050", amount="100000", entity_id="in-sub", currency="INR"
+        ),
     ]
     pairs = m.find_pairs(entries, _entities("jp-parent", "in-sub"))
     assert len(pairs) == 1
@@ -198,10 +211,14 @@ def test_json_rules_matches_declared_pair():
 
 def test_json_rules_consumes_each_pair_once():
     """One rule pairs three sources with three matching destinations."""
-    rules = [{
-        "from_entity": "us", "from_account": "1500",
-        "to_entity": "uk", "to_account": "2500",
-    }]
+    rules = [
+        {
+            "from_entity": "us",
+            "from_account": "1500",
+            "to_entity": "uk",
+            "to_account": "2500",
+        }
+    ]
     m = JsonRulesMatcher(rules=rules)
     entries = [
         _entry(entry_id="A", account_code="1500", amount="100", entity_id="us"),
@@ -219,8 +236,13 @@ def test_json_rules_consumes_each_pair_once():
 def test_json_rules_skips_malformed_rule():
     """Missing fields → log + skip; doesn't crash."""
     rules = [
-        {"name": "ok", "from_entity": "us", "from_account": "1500",
-         "to_entity": "uk", "to_account": "2500"},
+        {
+            "name": "ok",
+            "from_entity": "us",
+            "from_account": "1500",
+            "to_entity": "uk",
+            "to_account": "2500",
+        },
         {"name": "missing fields"},  # invalid
     ]
     m = JsonRulesMatcher(rules=rules)
@@ -248,10 +270,15 @@ def test_env_selects_ic_matcher(monkeypatch):
 
 
 def test_configure_json_rules_registers():
-    rules = [{
-        "name": "test", "from_entity": "us", "from_account": "1500",
-        "to_entity": "uk", "to_account": "2500",
-    }]
+    rules = [
+        {
+            "name": "test",
+            "from_entity": "us",
+            "from_account": "1500",
+            "to_entity": "uk",
+            "to_account": "2500",
+        }
+    ]
     matcher = configure_json_rules(rules)
     assert matcher.rules == rules
     resolved = get_ic_matcher("json_rules")

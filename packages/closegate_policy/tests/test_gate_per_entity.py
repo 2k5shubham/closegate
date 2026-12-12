@@ -35,10 +35,7 @@ def _config(
     entity_overrides: dict[str, str] | None = None,
 ) -> PolicyConfig:
     """PolicyConfig with optional per-entity materiality overrides."""
-    overrides = {
-        eid: Decimal(amount)
-        for eid, amount in (entity_overrides or {}).items()
-    }
+    overrides = {eid: Decimal(amount) for eid, amount in (entity_overrides or {}).items()}
     return PolicyConfig(
         materiality_threshold_usd=Decimal(materiality),
         always_human_accounts=frozenset({"1030"}),
@@ -206,8 +203,8 @@ def test_multi_entity_thresholds_route_independently():
     config = _config(
         materiality="10000",
         entity_overrides={
-            "jp-sub": "6700",   # JPY 1M in USD equivalent
-            "in-sub": "6000",   # INR 500K in USD equivalent
+            "jp-sub": "6700",  # JPY 1M in USD equivalent
+            "in-sub": "6000",  # INR 500K in USD equivalent
             "us-parent": "10000",
         },
     )

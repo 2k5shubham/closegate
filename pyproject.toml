@@ -115,6 +115,16 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+ignore = [
+    # The formatter owns line length for code; the remaining long lines are
+    # verbatim policy text, ASCII state diagrams and user-facing strings.
+    "E501",
+    # `class Foo(str, Enum)` -> `StrEnum` changes `str()`/f-string output of
+    # enum members, which leaks into audit-log payloads. Keep the explicit form.
+    "UP042",
+    # Typer/FastAPI declare options and dependencies as call defaults.
+    "B008",
+]
 
 [tool.pytest.ini_options]
 testpaths = [

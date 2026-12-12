@@ -7,13 +7,12 @@ goes out and no respx dep is needed.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
 import httpx
 import pytest
-
 from closegate_engine.notifiers import (
     ApprovalEnvelope,
     EscalationEnvelope,
@@ -22,7 +21,6 @@ from closegate_engine.notifiers import (
 )
 from closegate_engine.notifiers.slack import SlackPostFailed
 from closegate_engine.notifiers.teams import TeamsPostFailed
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -42,7 +40,7 @@ def _approval(**overrides) -> ApprovalEnvelope:
         amount=Decimal("26106.97"),
         currency="USD",
         requires_distinct_from=["engine:v1"],
-        created_at_utc=datetime(2026, 5, 17, 14, 30, tzinfo=timezone.utc),
+        created_at_utc=datetime(2026, 5, 17, 14, 30, tzinfo=UTC),
     )
     base.update(overrides)
     return ApprovalEnvelope(**base)
@@ -101,14 +99,13 @@ def test_slack_notify_posts_with_token_and_block_kit(slack_env, monkeypatch):
 
     _mock_httpx(monkeypatch, handler)
 
-    SlackNotifier(channel_id="C123", web_base_url="https://app.example.com").notify(
-        _approval()
-    )
+    SlackNotifier(channel_id="C123", web_base_url="https://app.example.com").notify(_approval())
 
     assert captured["url"] == "https://slack.com/api/chat.postMessage"
     assert captured["auth"] == "Bearer xoxb-test-token"
 
     import json
+
     body = json.loads(captured["body"])
     assert body["channel"] == "C123"
     assert body["text"]  # fallback for non-Block clients
@@ -131,6 +128,7 @@ def test_slack_notify_escalation_posts_with_escalation_metadata(slack_env, monke
     )
 
     import json
+
     body = json.loads(captured["body"])
     assert body["metadata"]["event_type"] == "closegate_escalation"
     assert body["metadata"]["event_payload"]["escalation_id"]
@@ -197,6 +195,7 @@ def test_teams_notify_posts_adaptive_card_to_webhook(teams_env, monkeypatch):
     assert captured["url"] == "https://example.webhook.office.com/test"
 
     import json
+
     body = json.loads(captured["body"])
     assert body["type"] == "message"
     card = body["attachments"][0]["content"]
@@ -213,11 +212,10 @@ def test_teams_notify_escalation_posts_escalation_card(teams_env, monkeypatch):
 
     _mock_httpx(monkeypatch, handler)
 
-    TeamsNotifier(web_base_url="https://app.example.com").notify_escalation(
-        _escalation()
-    )
+    TeamsNotifier(web_base_url="https://app.example.com").notify_escalation(_escalation())
 
     import json
+
     body = json.loads(captured["body"])
     card = body["attachments"][0]["content"]
     action = card["actions"][0]
@@ -275,12 +273,15 @@ def test_dispatcher_routes_escalation_to_real_slack_notifier(slack_env, monkeypa
 
     _mock_httpx(monkeypatch, handler)
 
-    dispatcher = NotifierDispatcher(notifiers=[
-        SlackNotifier(channel_id="C", web_base_url="https://a.b"),
-    ])
+    dispatcher = NotifierDispatcher(
+        notifiers=[
+            SlackNotifier(channel_id="C", web_base_url="https://a.b"),
+        ]
+    )
     dispatcher(ESCALATION_NOTIFY_EVENT, escalation_to_payload(_escalation()))
 
     assert len(seen) == 1
     import json
+
     body = json.loads(seen[0])
     assert body["metadata"]["event_type"] == "closegate_escalation"

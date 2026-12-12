@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from datetime import date
+from zoneinfo import ZoneInfoNotFoundError
 
 import pytest
-
 from closegate_policy.calendar import (
     Calendar,
     EntityCalendarPolicy,
@@ -16,7 +16,6 @@ from closegate_policy.calendar import (
     next_business_day,
     previous_business_day,
 )
-
 
 # --- TARGET2 (no external deps required) --------------------------------------
 
@@ -77,9 +76,7 @@ def test_business_days_between_zero_for_same_date():
 
 def test_business_days_between_one_week():
     # Wed 2026-05-13 → next Wed 2026-05-20 = 5 business days (Th, Fr, Mo, Tu, We).
-    assert business_days_between(
-        date(2026, 5, 13), date(2026, 5, 20), Calendar.EU_TARGET2
-    ) == 5
+    assert business_days_between(date(2026, 5, 13), date(2026, 5, 20), Calendar.EU_TARGET2) == 5
 
 
 def test_business_days_between_negative_for_reversed_range():
@@ -121,7 +118,7 @@ def test_entity_policy_validates_timezone():
 
 
 def test_entity_policy_rejects_bad_timezone():
-    with pytest.raises(Exception):  # ZoneInfoNotFoundError
+    with pytest.raises(ZoneInfoNotFoundError):
         EntityCalendarPolicy(
             entity_id="x",
             timezone="Mars/Olympus",
@@ -279,11 +276,15 @@ def test_business_days_between_skips_golden_week_on_tse():
 def test_business_days_between_skips_republic_day_on_rbi():
     """26 Jan should reduce business-day count between Jan 20-30."""
     with_holiday = business_days_between(
-        date(2026, 1, 20), date(2026, 1, 30), Calendar.IN_RBI,
+        date(2026, 1, 20),
+        date(2026, 1, 30),
+        Calendar.IN_RBI,
     )
     # Compare against a 10-day window that doesn't include Republic Day.
     without_holiday = business_days_between(
-        date(2026, 2, 16), date(2026, 2, 26), Calendar.IN_RBI,
+        date(2026, 2, 16),
+        date(2026, 2, 26),
+        Calendar.IN_RBI,
     )
     # The Jan window should have at least 1 fewer business day than the
     # February window (because of Republic Day), but the exact delta

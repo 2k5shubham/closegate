@@ -7,11 +7,10 @@ that catch regressions if a Block Kit field shape changes upstream.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
-
 from closegate_engine.notifiers import (
     ApprovalEnvelope,
     ApprovalNotifier,
@@ -19,7 +18,6 @@ from closegate_engine.notifiers import (
     SlackNotifier,
     TeamsNotifier,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -39,7 +37,7 @@ def _envelope(**overrides) -> ApprovalEnvelope:
         amount=Decimal("42000.00"),
         currency="USD",
         requires_distinct_from=["human:alice"],
-        created_at_utc=datetime(2026, 5, 15, 14, 30, tzinfo=timezone.utc),
+        created_at_utc=datetime(2026, 5, 15, 14, 30, tzinfo=UTC),
     )
     base.update(overrides)
     return ApprovalEnvelope(**base)
@@ -112,11 +110,7 @@ def test_slack_blocks_quote_verbatim_rule_text():
     n = SlackNotifier(channel_id="C123", web_base_url="https://app.example.com")
     env = _envelope()
     blocks = n._render_blocks(env)
-    body = " ".join(
-        b.get("text", {}).get("text", "")
-        for b in blocks
-        if b.get("type") == "section"
-    )
+    body = " ".join(b.get("text", {}).get("text", "") for b in blocks if b.get("type") == "section")
     assert env.rule_text in body
     assert env.rule_source in body
 
@@ -133,9 +127,7 @@ def test_slack_aged_envelope_inserts_warning_block():
     n = SlackNotifier(channel_id="C123", web_base_url="https://app.example.com")
     blocks = n._render_blocks(_envelope(aged_business_days=7))
     flat = "".join(
-        e.get("text", "")
-        for b in blocks if b["type"] == "context"
-        for e in b.get("elements", [])
+        e.get("text", "") for b in blocks if b["type"] == "context" for e in b.get("elements", [])
     )
     assert "Aged" in flat
     assert "7 business days" in flat
@@ -147,9 +139,7 @@ def test_slack_envelope_id_appears_in_context_footer():
     env = _envelope()
     blocks = n._render_blocks(env)
     context_text = "".join(
-        e.get("text", "")
-        for b in blocks if b["type"] == "context"
-        for e in b.get("elements", [])
+        e.get("text", "") for b in blocks if b["type"] == "context" for e in b.get("elements", [])
     )
     assert env.envelope_id in context_text
 
@@ -201,7 +191,8 @@ def test_teams_aged_envelope_inserts_warning():
     n = TeamsNotifier(web_base_url="https://app.example.com")
     card = n._render_adaptive_card(_envelope(aged_business_days=12))["attachments"][0]["content"]
     aged_blocks = [
-        item for item in card["body"]
+        item
+        for item in card["body"]
         if item.get("type") == "TextBlock" and "Aged" in item.get("text", "")
     ]
     assert aged_blocks
@@ -228,18 +219,12 @@ def test_notifier_does_not_expose_approve_action(name, notifier):
             for el in a["elements"]:
                 # Must be an OpenUrl-equivalent. Reject anything with a
                 # `value` field (Block Kit's submit-style action signal).
-                assert "url" in el, (
-                    f"Slack notifier must use deeplink only — got {el!r}"
-                )
-                assert "value" not in el, (
-                    f"Slack notifier must NOT expose submit-style actions"
-                )
+                assert "url" in el, f"Slack notifier must use deeplink only — got {el!r}"
+                assert "value" not in el, "Slack notifier must NOT expose submit-style actions"
     else:  # teams
         card = notifier._render_adaptive_card(_envelope())["attachments"][0]["content"]
         for action in card.get("actions", []):
             assert action["type"] == "Action.OpenUrl", (
                 f"Teams notifier must use Action.OpenUrl only — got {action['type']!r}"
             )
-            assert "data" not in action, (
-                f"Teams notifier must NOT expose Action.Submit data"
-            )
+            assert "data" not in action, "Teams notifier must NOT expose Action.Submit data"

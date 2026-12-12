@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.fsm.base import (
     Invariant,
     InvariantViolation,
@@ -24,8 +23,9 @@ def _toy_fsm() -> StateMachine:
         transitions=[
             Transition("DRAFT", "PUBLISHED", "publish", tier=Tier.T1),
             Transition("PUBLISHED", "DRAFT", "unpublish", tier=Tier.T1),
-            Transition("PUBLISHED", "ARCHIVED", "archive", tier=Tier.T2,
-                       requires_distinct_actor=True),
+            Transition(
+                "PUBLISHED", "ARCHIVED", "archive", tier=Tier.T2, requires_distinct_actor=True
+            ),
         ],
     )
 
@@ -201,24 +201,32 @@ def test_distinct_human_requires_human_kind():
         name="dual",
         states=frozenset({"A", "B"}),
         terminal=frozenset({"B"}),
-        transitions=[Transition("A", "B", "approve", tier=Tier.T3,
-                                requires_distinct_human=True)],
+        transitions=[Transition("A", "B", "approve", tier=Tier.T3, requires_distinct_human=True)],
     )
     # LLM actor cannot fire a dual-human transition
     with pytest.raises(TransitionError, match="requires a human"):
         fsm.transition(
-            from_state="A", name="approve", actor_id="llm:1", actor_kind="llm",
+            from_state="A",
+            name="approve",
+            actor_id="llm:1",
+            actor_kind="llm",
             previous_actor_id="alice",
         )
     # Same human twice — rejected
     with pytest.raises(TransitionError, match="distinct human"):
         fsm.transition(
-            from_state="A", name="approve", actor_id="alice", actor_kind="human",
+            from_state="A",
+            name="approve",
+            actor_id="alice",
+            actor_kind="human",
             previous_actor_id="alice",
         )
     # Two distinct humans — allowed
     fsm.transition(
-        from_state="A", name="approve", actor_id="bob", actor_kind="human",
+        from_state="A",
+        name="approve",
+        actor_id="bob",
+        actor_kind="human",
         previous_actor_id="alice",
     )
 

@@ -4,20 +4,16 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.domain.models import (
-    Actor,
     ActorKind,
-    Entry,
     EntrySide,
     EntryState,
 )
 from closegate_engine.store import db as dbmod
-from closegate_engine.store.repos import ActorRepo, EntryRepo
+from closegate_engine.store.repos import ActorRepo
 from closegate_engine.workers.aged_exception import (
     ESCALATED_EVENT_TYPE,
     SWEEPER_ACTOR_ID,
@@ -131,7 +127,9 @@ def test_sweeper_idempotent(db_path):
     _seed_exception_entry(db_path, entry_id="E-IDEM", days_ago=14)
 
     sweeper = AgedExceptionSweeper(
-        db_path=db_path, threshold_business_days=5, calendar=Calendar.US_FEDERAL,
+        db_path=db_path,
+        threshold_business_days=5,
+        calendar=Calendar.US_FEDERAL,
     )
     counts1 = sweeper.run()
     counts2 = sweeper.run()
@@ -149,11 +147,13 @@ def test_sweeper_skips_sl_side_entries(db_path):
     _seed_exception_entry(db_path, entry_id="SL-AGED", days_ago=14, side=EntrySide.SL)
 
     sweeper = AgedExceptionSweeper(
-        db_path=db_path, threshold_business_days=5, calendar=Calendar.US_FEDERAL,
+        db_path=db_path,
+        threshold_business_days=5,
+        calendar=Calendar.US_FEDERAL,
     )
     counts = sweeper.run()
 
-    assert counts.scanned == 1   # only the GL row scanned
+    assert counts.scanned == 1  # only the GL row scanned
     assert counts.escalated == 1
     rows = _audit_rows(db_path, event_type=ESCALATED_EVENT_TYPE)
     assert len(rows) == 1
@@ -162,7 +162,9 @@ def test_sweeper_skips_sl_side_entries(db_path):
 
 def test_sweeper_handles_no_exceptions(db_path):
     sweeper = AgedExceptionSweeper(
-        db_path=db_path, threshold_business_days=5, calendar=Calendar.US_FEDERAL,
+        db_path=db_path,
+        threshold_business_days=5,
+        calendar=Calendar.US_FEDERAL,
     )
     counts = sweeper.run()
 
@@ -175,7 +177,9 @@ def test_sweeper_provisions_sweeper_actor(db_path):
     _seed_exception_entry(db_path, entry_id="E1", days_ago=14)
 
     sweeper = AgedExceptionSweeper(
-        db_path=db_path, threshold_business_days=5, calendar=Calendar.US_FEDERAL,
+        db_path=db_path,
+        threshold_business_days=5,
+        calendar=Calendar.US_FEDERAL,
     )
     sweeper.run()
 
@@ -246,7 +250,9 @@ def test_sweeper_uses_clock_module(db_path):
     fake_future = datetime.now(UTC) + timedelta(days=30)
 
     sweeper = AgedExceptionSweeper(
-        db_path=db_path, threshold_business_days=5, calendar=Calendar.US_FEDERAL,
+        db_path=db_path,
+        threshold_business_days=5,
+        calendar=Calendar.US_FEDERAL,
     )
 
     with fake_now(fake_future):

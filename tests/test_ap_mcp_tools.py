@@ -9,12 +9,10 @@ so the test mirrors what an LLM agent would do.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
@@ -31,12 +29,9 @@ from closegate_engine.workflows.ap_three_way.models import (
 )
 from closegate_engine.workflows.ap_three_way.repos import (
     GoodsReceiptRepo,
-    InvoiceRepo,
-    PaymentRunRepo,
     POrepo,
     VendorMasterRepo,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -71,7 +66,7 @@ def _seed_ap_baseline(settings: EngineSettings) -> dict:
             po_id="PO-2026-01",
             vendor_id="V-ACME",
             vendor_name="Acme Cloud",
-            issued_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
+            issued_at=datetime(2026, 4, 1, tzinfo=UTC),
             requested_by="human:alice",
             approved_by="human:bob",
             state=POState.APPROVED,
@@ -89,7 +84,7 @@ def _seed_ap_baseline(settings: EngineSettings) -> dict:
         gr = GoodsReceipt(
             gr_id="GR-2026-04-001",
             po_id="PO-2026-01",
-            received_at=datetime(2026, 4, 15, tzinfo=timezone.utc),
+            received_at=datetime(2026, 4, 15, tzinfo=UTC),
             received_by="human:carol",
             lines=[gr_line],
         )
@@ -170,9 +165,7 @@ async def test_ingest_then_match_three_way_returns_ok(ap_app):
     _seed_ap_baseline(settings)
     auth.set_actor_id("llm:agent")
 
-    ingest = await _call_json(app, "ap_ingest_invoice", {
-        "invoice_payload": _invoice_payload()
-    })
+    ingest = await _call_json(app, "ap_ingest_invoice", {"invoice_payload": _invoice_payload()})
     assert ingest["invoice"]["invoice_id"] == "INV-001"
 
     matched = await _call_json(app, "ap_match_three_way", {"invoice_id": "INV-001"})
@@ -207,10 +200,14 @@ async def test_invoice_approval_blocked_when_actor_equals_po_requestor(ap_app):
 
     # PO.requested_by is human:alice — alice approving her own invoice violates SoD.
     auth.set_actor_id("human:alice")
-    out = await _call_json(app, "ap_approve_invoice_for_payment", {
-        "invoice_id": "INV-001",
-        "rationale": "approving my own invoice should fail",
-    })
+    out = await _call_json(
+        app,
+        "ap_approve_invoice_for_payment",
+        {
+            "invoice_id": "INV-001",
+            "rationale": "approving my own invoice should fail",
+        },
+    )
     assert out["requires_human_approval"] is True
     assert out["policy_violation"]["reason"] == "approver_equals_requestor"
     assert out["policy_violation"]["tier"] == "T2"
@@ -224,10 +221,14 @@ async def test_invoice_approval_passes_for_distinct_actor(ap_app):
     await _call_json(app, "ap_ingest_invoice", {"invoice_payload": _invoice_payload()})
 
     auth.set_actor_id("human:bob")
-    out = await _call_json(app, "ap_approve_invoice_for_payment", {
-        "invoice_id": "INV-001",
-        "rationale": "matched, approved",
-    })
+    out = await _call_json(
+        app,
+        "ap_approve_invoice_for_payment",
+        {
+            "invoice_id": "INV-001",
+            "rationale": "matched, approved",
+        },
+    )
     assert out["state"] == InvoiceState.APPROVED_FOR_PAYMENT.value
     assert out["approved_by"] == "human:bob"
 
@@ -245,50 +246,56 @@ async def test_payment_run_submission_enforces_three_distinct_actors(ap_app):
     auth.set_actor_id("llm:agent")
     await _call_json(app, "ap_ingest_invoice", {"invoice_payload": _invoice_payload()})
     auth.set_actor_id("human:bob")
-    await _call_json(app, "ap_approve_invoice_for_payment", {
-        "invoice_id": "INV-001", "rationale": "ok"
-    })
+    await _call_json(
+        app, "ap_approve_invoice_for_payment", {"invoice_id": "INV-001", "rationale": "ok"}
+    )
 
     # Carol proposes the payment run.
     auth.set_actor_id("human:carol")
-    proposed = await _call_json(app, "ap_propose_payment_run", {
-        "invoice_ids": ["INV-001"],
-    })
+    proposed = await _call_json(
+        app,
+        "ap_propose_payment_run",
+        {
+            "invoice_ids": ["INV-001"],
+        },
+    )
     pr_id = proposed["payment_run"]["payment_run_id"]
     assert proposed["payment_run"]["state"] == PaymentRunState.DRAFT.value
 
     # Carol approving her own draft → SoD violation.
-    blocked = await _call_json(app, "ap_approve_payment_run", {
-        "payment_run_id": pr_id, "rationale": "approve my own"
-    })
+    blocked = await _call_json(
+        app, "ap_approve_payment_run", {"payment_run_id": pr_id, "rationale": "approve my own"}
+    )
     assert blocked["policy_violation"]["reason"] == "approver_equals_requestor"
 
     # Dave (distinct) approves.
     auth.set_actor_id("human:dave")
-    approved = await _call_json(app, "ap_approve_payment_run", {
-        "payment_run_id": pr_id, "rationale": "looks good"
-    })
+    approved = await _call_json(
+        app, "ap_approve_payment_run", {"payment_run_id": pr_id, "rationale": "looks good"}
+    )
     assert approved["payment_run"]["state"] == PaymentRunState.APPROVED.value
 
     # Dave (approver) trying to also submit → T3 SoD violation.
-    blocked2 = await _call_json(app, "ap_submit_payment_run", {
-        "payment_run_id": pr_id, "rationale": "submit own approval"
-    })
+    blocked2 = await _call_json(
+        app, "ap_submit_payment_run", {"payment_run_id": pr_id, "rationale": "submit own approval"}
+    )
     assert blocked2["policy_violation"]["tier"] == "T3"
     assert blocked2["policy_violation"]["reason"] == "payer_overlaps_requestor_or_approver"
 
     # Carol (requestor) trying to submit → also T3 violation.
     auth.set_actor_id("human:carol")
-    blocked3 = await _call_json(app, "ap_submit_payment_run", {
-        "payment_run_id": pr_id, "rationale": "submit my own request"
-    })
+    blocked3 = await _call_json(
+        app,
+        "ap_submit_payment_run",
+        {"payment_run_id": pr_id, "rationale": "submit my own request"},
+    )
     assert blocked3["policy_violation"]["tier"] == "T3"
 
     # Eve (third distinct actor) submits successfully.
     auth.set_actor_id("human:eve")
-    submitted = await _call_json(app, "ap_submit_payment_run", {
-        "payment_run_id": pr_id, "rationale": "all checks pass"
-    })
+    submitted = await _call_json(
+        app, "ap_submit_payment_run", {"payment_run_id": pr_id, "rationale": "all checks pass"}
+    )
     assert submitted["payment_run"]["state"] == PaymentRunState.SUBMITTED.value
     assert submitted["payment_run"]["submitted_by"] == "human:eve"
 
@@ -310,9 +317,11 @@ async def test_propose_then_confirm_invoice_coding(ap_app):
     assert len(proposed["proposed_codings"]) == 1
 
     auth.set_actor_id("human:bob")
-    confirmed = await _call_json(app, "ap_confirm_invoice_coding", {
-        "invoice_id": "INV-001", "rationale": "categorized to 6010 cloud-compute"
-    })
+    confirmed = await _call_json(
+        app,
+        "ap_confirm_invoice_coding",
+        {"invoice_id": "INV-001", "rationale": "categorized to 6010 cloud-compute"},
+    )
     assert confirmed["state"] == InvoiceState.CODED.value
     assert confirmed["confirmed_by"] == "human:bob"
 
@@ -338,13 +347,17 @@ async def test_payment_run_rejects_mixed_currencies(ap_app):
 
     auth.set_actor_id("human:bob")
     for iid in ("INV-USD", "INV-EUR"):
-        await _call_json(app, "ap_approve_invoice_for_payment", {
-            "invoice_id": iid, "rationale": "ok"
-        })
+        await _call_json(
+            app, "ap_approve_invoice_for_payment", {"invoice_id": iid, "rationale": "ok"}
+        )
 
     auth.set_actor_id("human:carol")
-    out = await _call_json(app, "ap_propose_payment_run", {
-        "invoice_ids": ["INV-USD", "INV-EUR"],
-    })
+    out = await _call_json(
+        app,
+        "ap_propose_payment_run",
+        {
+            "invoice_ids": ["INV-USD", "INV-EUR"],
+        },
+    )
     assert "error" in out
     assert "currency" in out["error"].lower()

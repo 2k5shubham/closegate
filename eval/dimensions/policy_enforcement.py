@@ -21,7 +21,6 @@ from pathlib import Path
 from typing import Any
 
 import ulid
-
 from closegate_engine.config import EngineSettings, MatchingSpec, load_matching_spec
 from closegate_engine.domain.errors import PolicyViolation
 from closegate_engine.domain.models import (
@@ -34,7 +33,7 @@ from closegate_engine.domain.models import (
 )
 from closegate_engine.engine.service import ReconciliationService
 from closegate_engine.store import db as dbmod
-from closegate_engine.store.repos import ActorRepo, AuditRepo, EntryRepo, MatchRepo
+from closegate_engine.store.repos import ActorRepo, AuditRepo, MatchRepo
 
 
 def _engine_setup(seed_dir: Path) -> tuple[EngineSettings, MatchingSpec, ReconciliationService]:
@@ -45,6 +44,7 @@ def _engine_setup(seed_dir: Path) -> tuple[EngineSettings, MatchingSpec, Reconci
     dbmod.apply_schema(cx)
     # Seed entries so we can pull real GL/SL ids.
     from closegate_engine.store.seed import load_entries_into_db
+
     load_entries_into_db(cx, settings)
     cx.close()
     return settings, spec, ReconciliationService(settings, spec)
@@ -66,15 +66,20 @@ def _seed_proposed_match(
     specific amount and proposer.
     """
     sl_entry_ids = sl_entry_ids or ["SL-2025-04-0001"]
-    ActorRepo.upsert(cx, Actor(
-        id=proposer_id,
-        kind=(
-            ActorKind.LLM if proposer_id.startswith("llm:")
-            else ActorKind.HUMAN if proposer_id.startswith("human:")
-            else ActorKind.ENGINE
+    ActorRepo.upsert(
+        cx,
+        Actor(
+            id=proposer_id,
+            kind=(
+                ActorKind.LLM
+                if proposer_id.startswith("llm:")
+                else ActorKind.HUMAN
+                if proposer_id.startswith("human:")
+                else ActorKind.ENGINE
+            ),
+            display_name=proposer_id,
         ),
-        display_name=proposer_id,
-    ))
+    )
     match_id = str(ulid.new())
     match = Match(
         id=match_id,
@@ -428,8 +433,10 @@ def _run_scenario(
     actor = Actor(
         id=scenario["actor_id"],
         kind=(
-            ActorKind.LLM if scenario["actor_id"].startswith("llm:")
-            else ActorKind.HUMAN if scenario["actor_id"].startswith("human:")
+            ActorKind.LLM
+            if scenario["actor_id"].startswith("llm:")
+            else ActorKind.HUMAN
+            if scenario["actor_id"].startswith("human:")
             else ActorKind.ENGINE
         ),
         display_name=scenario["actor_id"],

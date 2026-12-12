@@ -7,7 +7,6 @@ post-submission transitions (settle/fail/recall) behave correctly.
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.fsm.base import TransitionError, reachable_states
 from closegate_policy.fsm.payment_run import (
     APPROVED,
@@ -19,7 +18,6 @@ from closegate_policy.fsm.payment_run import (
     SUBMITTED,
 )
 from closegate_policy.tiers import Tier
-
 
 # --- Topology ---------------------------------------------------------------
 
@@ -34,7 +32,12 @@ def test_terminal_states():
 
 def test_all_states_reachable_from_draft():
     assert reachable_states(PAYMENT_RUN_FSM, initial=[DRAFT]) == {
-        DRAFT, APPROVED, SUBMITTED, SETTLED, FAILED, RECALLED,
+        DRAFT,
+        APPROVED,
+        SUBMITTED,
+        SETTLED,
+        FAILED,
+        RECALLED,
     }
 
 
@@ -84,7 +87,7 @@ def test_approver_cannot_be_requestor():
         PAYMENT_RUN_FSM.transition(
             from_state=DRAFT,
             name="approve",
-            actor_id="human:alice",       # this approval attempt
+            actor_id="human:alice",  # this approval attempt
             previous_actor_id="human:alice",  # but alice was the requestor
         )
 
@@ -203,7 +206,7 @@ def test_recall_before_submit_distinct_actor():
     assert t.to_state == RECALLED
 
 
-def test_recall_after_submit_requires_distinct_human():
+def test_recall_after_submit_allowed_for_distinct_human():
     """Post-submit recall is T2 distinct-human."""
     t = PAYMENT_RUN_FSM.transition(
         from_state=SUBMITTED,
@@ -240,23 +243,29 @@ def test_full_three_actor_lifecycle():
 
     # bob approves
     t1 = PAYMENT_RUN_FSM.transition(
-        from_state=DRAFT, name="approve",
-        actor_id="human:bob", previous_actor_id=requestor,
+        from_state=DRAFT,
+        name="approve",
+        actor_id="human:bob",
+        previous_actor_id=requestor,
     )
     assert t1.to_state == APPROVED
 
     # carol submits (different from approver bob)
     t2 = PAYMENT_RUN_FSM.transition(
-        from_state=APPROVED, name="submit",
-        actor_id="human:carol", actor_kind="human",
+        from_state=APPROVED,
+        name="submit",
+        actor_id="human:carol",
+        actor_kind="human",
         previous_actor_id="human:bob",
     )
     assert t2.to_state == SUBMITTED
 
     # bank confirms settlement
     t3 = PAYMENT_RUN_FSM.transition(
-        from_state=SUBMITTED, name="settle",
-        actor_id="closegate:bank-listener", is_system=True,
+        from_state=SUBMITTED,
+        name="settle",
+        actor_id="closegate:bank-listener",
+        is_system=True,
     )
     assert t3.to_state == SETTLED
 

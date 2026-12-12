@@ -20,8 +20,6 @@ from __future__ import annotations
 import string
 
 import pytest
-from hypothesis import HealthCheck, assume, given, settings, strategies as st
-
 from closegate_policy.fsm.agent_session import AGENT_SESSION_FSM
 from closegate_policy.fsm.approval import APPROVAL_FSM
 from closegate_policy.fsm.base import (
@@ -37,11 +35,17 @@ from closegate_policy.fsm.match import MATCH_FSM
 from closegate_policy.fsm.period_close import PERIOD_CLOSE_FSM
 from closegate_policy.fsm.workflow_run import WORKFLOW_RUN_FSM
 from closegate_policy.tiers import Tier
-
+from hypothesis import HealthCheck, assume, given, settings
+from hypothesis import strategies as st
 
 _REAL_FSMS = [
-    MATCH_FSM, APPROVAL_FSM, WORKFLOW_RUN_FSM, AGENT_SESSION_FSM,
-    INGESTION_JOB_FSM, EXCEPTION_FSM, PERIOD_CLOSE_FSM,
+    MATCH_FSM,
+    APPROVAL_FSM,
+    WORKFLOW_RUN_FSM,
+    AGENT_SESSION_FSM,
+    INGESTION_JOB_FSM,
+    EXCEPTION_FSM,
+    PERIOD_CLOSE_FSM,
 ]
 
 
@@ -65,14 +69,13 @@ def small_fsms(draw, *, max_states: int = 6):
     leaving terminals). Does not enforce reachability — that's a property
     of the *real* FSMs, not arbitrary ones.
     """
-    states = draw(
-        st.sets(_state_strategy, min_size=2, max_size=max_states)
-    )
+    states = draw(st.sets(_state_strategy, min_size=2, max_size=max_states))
     states_list = sorted(states)
     # Pick a non-empty set of terminals (but leave at least one non-terminal).
     n_terminal = draw(st.integers(min_value=0, max_value=len(states_list) - 1))
-    terminal = frozenset(draw(st.sets(st.sampled_from(states_list),
-                                       min_size=n_terminal, max_size=n_terminal)))
+    terminal = frozenset(
+        draw(st.sets(st.sampled_from(states_list), min_size=n_terminal, max_size=n_terminal))
+    )
 
     non_terminal = [s for s in states_list if s not in terminal]
     assume(non_terminal)  # we need at least one non-terminal source
@@ -85,8 +88,7 @@ def small_fsms(draw, *, max_states: int = 6):
     for _ in range(n_transitions):
         from_s = draw(st.sampled_from(non_terminal))
         to_s = draw(st.sampled_from(states_list))
-        name = draw(st.text(alphabet=string.ascii_lowercase + "_",
-                            min_size=2, max_size=10))
+        name = draw(st.text(alphabet=string.ascii_lowercase + "_", min_size=2, max_size=10))
         if (from_s, name) in used_keys:
             continue
         used_keys.add((from_s, name))
@@ -94,8 +96,7 @@ def small_fsms(draw, *, max_states: int = 6):
         transitions.append(Transition(from_s, to_s, name, tier=tier))
 
     return StateMachine(
-        name=draw(st.text(alphabet=string.ascii_lowercase + "_",
-                          min_size=2, max_size=10)),
+        name=draw(st.text(alphabet=string.ascii_lowercase + "_", min_size=2, max_size=10)),
         states=frozenset(states_list),
         terminal=terminal,
         transitions=transitions,
@@ -194,9 +195,7 @@ def test_real_fsm_all_states_reachable_from_some_initial(fsm: StateMachine):
     if not fsm.transitions:
         # FSMs with no transitions trivially have no "reachable" expectation.
         return
-    initial_candidates = sorted(
-        {t.from_state for t in fsm.transitions} - fsm.terminal
-    )
+    initial_candidates = sorted({t.from_state for t in fsm.transitions} - fsm.terminal)
     assume(initial_candidates)
     reachable = set()
     for initial in initial_candidates:
@@ -275,8 +274,12 @@ _actor_strategy = st.builds(
 def test_real_fsm_unrestricted_transitions_accept_any_actor(fsm, actor):
     """Transitions with no identity flags accept any prefixed actor."""
     for t in fsm.transitions:
-        if t.requires_distinct_actor or t.requires_distinct_human or \
-           t.system_only or t.only_originator:
+        if (
+            t.requires_distinct_actor
+            or t.requires_distinct_human
+            or t.system_only
+            or t.only_originator
+        ):
             continue
         # No identity restrictions — should never raise on actor identity.
         result = fsm.transition(

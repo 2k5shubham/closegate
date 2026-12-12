@@ -96,10 +96,10 @@ class MatchContext:
     """
 
     match_id: str
-    state: str           # MatchState name, e.g. "PROPOSED_MATCH"
-    proposed_by: str     # Actor id of whoever proposed
-    source: str          # "engine" | "llm" | "human"
-    match_type: str      # e.g. "exact_match", "fuzzy_match", "multi_to_one"
+    state: str  # MatchState name, e.g. "PROPOSED_MATCH"
+    proposed_by: str  # Actor id of whoever proposed
+    source: str  # "engine" | "llm" | "human"
+    match_type: str  # e.g. "exact_match", "fuzzy_match", "multi_to_one"
     amount_usd: Decimal
     entity_id: str | None = None
 
@@ -109,7 +109,7 @@ class ActorContext:
     """Boundary type — adapts an Actor record into gate input."""
 
     id: str
-    kind: str            # "human" | "engine" | "llm"
+    kind: str  # "human" | "engine" | "llm"
 
 
 @dataclass(frozen=True)
@@ -154,9 +154,7 @@ _LLM_SOURCE = "llm"
 _ENGINE_SOURCE = "engine"
 
 
-def _effective_materiality(
-    match: "MatchContext", config: "PolicyConfig"
-) -> Decimal:
+def _effective_materiality(match: MatchContext, config: PolicyConfig) -> Decimal:
     """Resolve the materiality threshold for this match.
 
     Per-entity override wins when the match carries an `entity_id` AND
@@ -206,18 +204,14 @@ def evaluate(
         # 3. Account-level forced human review (e.g. customer funds).
         accounts_set = frozenset(match_account_codes)
         if (accounts_set & config.always_human_accounts) and actor.kind != _HUMAN:
-            return RequireHumanApproval(
-                config.clauses[PolicyReason.ACCOUNT_FORCED_HUMAN]
-            )
+            return RequireHumanApproval(config.clauses[PolicyReason.ACCOUNT_FORCED_HUMAN])
 
         # 4. Materiality cap on auto-confirm. Per-entity override applies
         # when the match carries an entity_id with a custom threshold;
         # otherwise the global default kicks in.
         threshold = _effective_materiality(match, config)
         if actor.kind == _ENGINE and match.amount_usd > threshold:
-            return RequireHumanApproval(
-                config.clauses[PolicyReason.MATERIALITY_OVER_THRESHOLD]
-            )
+            return RequireHumanApproval(config.clauses[PolicyReason.MATERIALITY_OVER_THRESHOLD])
 
         # 5. Strategies the spec says never auto-confirm.
         if actor.kind == _ENGINE and match.match_type in config.no_auto_confirm_match_types:
@@ -237,10 +231,7 @@ def evaluate(
         # Re-use the per-entity threshold from step 4 — humans get the
         # same materiality bar engines do, just allowed to cross it
         # with a recorded rationale.
-        if (
-            match.amount_usd > threshold
-            and not (rationale and rationale.strip())
-        ):
+        if match.amount_usd > threshold and not (rationale and rationale.strip()):
             return Deny(config.clauses[PolicyReason.MISSING_RATIONALE])
 
         return Allow()

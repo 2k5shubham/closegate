@@ -6,17 +6,14 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from closegate_policy.migrations import (
     Migration,
-    MigrationSummary,
     latest_version,
     migrate_dict,
     migrate_file,
     register,
     registered_migrations,
 )
-
 
 # ---------------------------------------------------------------------------
 # Registry sanity
@@ -32,7 +29,7 @@ def test_at_least_one_migration_registered():
 def test_chain_is_contiguous():
     """Each migration's `to_version` must be the next one's `from_version`."""
     chain = registered_migrations()
-    for prev, nxt in zip(chain, chain[1:]):
+    for prev, nxt in zip(chain, chain[1:], strict=False):
         assert prev.to_version == nxt.from_version, (
             f"Gap in migration chain: {prev.from_version}→{prev.to_version} "
             f"then {nxt.from_version}→{nxt.to_version}"
@@ -59,32 +56,38 @@ def test_migrate_v1_0_adds_tier_routes():
 
 
 def test_migrate_v1_0_coerces_threshold_to_string():
-    upgraded, _ = migrate_dict({
-        "version": "1.0",
-        "materiality_threshold_usd": 25000,  # int — must become string
-    })
+    upgraded, _ = migrate_dict(
+        {
+            "version": "1.0",
+            "materiality_threshold_usd": 25000,  # int — must become string
+        }
+    )
     assert upgraded["materiality_threshold_usd"] == "25000"
     assert isinstance(upgraded["materiality_threshold_usd"], str)
 
 
 def test_migrate_v1_0_preserves_user_customizations():
     """A custom field on the input must round-trip untouched."""
-    upgraded, _ = migrate_dict({
-        "version": "1.0",
-        "description": "My custom policy",
-        "constraint_hard_rules": ["no auto-confirm above $5,000"],
-        "account_sensitivity": {"1030": {"reason": "customer funds"}},
-    })
+    upgraded, _ = migrate_dict(
+        {
+            "version": "1.0",
+            "description": "My custom policy",
+            "constraint_hard_rules": ["no auto-confirm above $5,000"],
+            "account_sensitivity": {"1030": {"reason": "customer funds"}},
+        }
+    )
     assert upgraded["description"] == "My custom policy"
     assert upgraded["constraint_hard_rules"] == ["no auto-confirm above $5,000"]
     assert upgraded["account_sensitivity"] == {"1030": {"reason": "customer funds"}}
 
 
 def test_migrate_v1_0_does_not_overwrite_existing_reporting_framework():
-    upgraded, _ = migrate_dict({
-        "version": "1.0",
-        "reporting_framework": "IFRS",  # already set
-    })
+    upgraded, _ = migrate_dict(
+        {
+            "version": "1.0",
+            "reporting_framework": "IFRS",  # already set
+        }
+    )
     assert upgraded["reporting_framework"] == "IFRS"
 
 
@@ -125,11 +128,15 @@ def test_unknown_from_version_raises():
 
 def test_migrate_file_writes_backup_and_upgrades(tmp_path: Path):
     policy_path = tmp_path / "policy.yaml"
-    policy_path.write_text(yaml.safe_dump({
-        "version": "1.0",
-        "description": "Test policy",
-        "materiality_threshold_usd": 10000,
-    }))
+    policy_path.write_text(
+        yaml.safe_dump(
+            {
+                "version": "1.0",
+                "description": "Test policy",
+                "materiality_threshold_usd": 10000,
+            }
+        )
+    )
 
     summary = migrate_file(policy_path)
     assert summary.no_op is False
@@ -192,4 +199,5 @@ def test_register_appends_to_chain():
         # so it doesn't leak into other tests.
         registered_migrations()  # touch (to assert above)
         from closegate_policy import migrations as _m
+
         _m._MIGRATIONS.pop()

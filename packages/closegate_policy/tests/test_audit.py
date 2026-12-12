@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 
 import pytest
-
 from closegate_policy.audit import (
     AuditEvent,
     emit,
@@ -45,7 +45,7 @@ def test_subscribe_delivers_event():
 def test_subscribe_idempotent():
     received: list[AuditEvent] = []
     subscribe(received.append)
-    subscribe(received.append)   # same callable twice
+    subscribe(received.append)  # same callable twice
     emit(_event())
     assert len(received) == 1
 
@@ -96,13 +96,12 @@ def test_subscriber_failure_does_not_propagate(caplog):
     subscribe(received.append)
 
     with caplog.at_level(logging.ERROR, logger="closegate_policy.audit"):
-        emit(_event())            # must NOT raise
+        emit(_event())  # must NOT raise
 
     # The well-behaved subscriber still received the event.
     assert len(received) == 1
     # The failure is in the log.
-    assert any("subscriber broke" in r.message or "raised" in r.message
-               for r in caplog.records)
+    assert any("subscriber broke" in r.message or "raised" in r.message for r in caplog.records)
 
 
 def test_subscriber_failure_does_not_stop_later_subscribers():
@@ -133,5 +132,5 @@ def test_audit_event_minimal_construction():
 
 def test_audit_event_is_immutable():
     e = _event()
-    with pytest.raises(Exception):  # frozen dataclass -> FrozenInstanceError
+    with pytest.raises(dataclasses.FrozenInstanceError):
         e.event_type = "X"  # type: ignore[misc]

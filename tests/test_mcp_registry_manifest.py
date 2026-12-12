@@ -15,10 +15,8 @@ import json
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server.server import build_app
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = REPO_ROOT / "mcp" / "server.json"
@@ -91,8 +89,7 @@ def test_every_manifest_tool_has_a_tier(manifest):
     valid_tiers = {"T0", "T1", "T2", "T3"}
     for tool in manifest["tools"]:
         assert tool["tier"] in valid_tiers, (
-            f"Tool {tool['name']} has invalid tier {tool['tier']!r}; "
-            f"valid: {valid_tiers}"
+            f"Tool {tool['name']} has invalid tier {tool['tier']!r}; valid: {valid_tiers}"
         )
 
 

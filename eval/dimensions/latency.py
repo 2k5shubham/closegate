@@ -13,7 +13,6 @@ this as a separate budget: tool calls + agent turns are typically additive.
 from __future__ import annotations
 
 import asyncio
-import json
 import statistics
 import tempfile
 import time
@@ -27,7 +26,6 @@ from closegate_engine.mcp_server import auth as mcp_auth
 from closegate_engine.mcp_server.server import build_app
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.seed import load_entries_into_db
-
 
 N_RECON_RUNS = 20
 N_TOOL_RUNS = 5
@@ -109,7 +107,9 @@ def run(seed_dir: Path) -> dict[str, Any]:
         results["tool:run_recon_pass_via_mcp"] = await _time_tool("run_recon_pass", {}, 1)
         # The rest are read-only, safe to repeat.
         results["tool:investigate_exception"] = await _time_tool(
-            "investigate_exception", {"entry_id": "GL-2025-04-0006"}, N_TOOL_RUNS,
+            "investigate_exception",
+            {"entry_id": "GL-2025-04-0006"},
+            N_TOOL_RUNS,
         )
         results["resource:status"] = await _time_resource("recon://status", N_TOOL_RUNS)
         results["resource:policy"] = await _time_resource("recon://policy", N_TOOL_RUNS)

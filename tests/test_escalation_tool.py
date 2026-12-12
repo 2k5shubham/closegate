@@ -6,7 +6,6 @@ import json
 import sqlite3
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
@@ -77,11 +76,15 @@ async def test_escalate_records_row_audit_and_outbox(esc_app):
     auth.set_actor_id("human:alice")
     mid = await _any_match_id(app, settings)
 
-    out = await _call_json(app, "escalate_match", {
-        "match_id": mid,
-        "reason": "amount is unusual for this vendor",
-        "escalated_to": "human:bob",
-    })
+    out = await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": mid,
+            "reason": "amount is unusual for this vendor",
+            "escalated_to": "human:bob",
+        },
+    )
     assert out["match_id"] == mid
     assert out["escalated_by"] == "human:alice"
     assert out["escalated_to"] == "human:bob"
@@ -129,11 +132,15 @@ async def test_escalate_rejects_self_assignment(esc_app):
     auth.set_actor_id("human:alice")
     mid = await _any_match_id(app, settings)
 
-    out = await _call_json(app, "escalate_match", {
-        "match_id": mid,
-        "reason": "trying to self-route",
-        "escalated_to": "human:alice",
-    })
+    out = await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": mid,
+            "reason": "trying to self-route",
+            "escalated_to": "human:alice",
+        },
+    )
     assert "error" in out
     assert "self" in out["error"].lower()
 
@@ -142,11 +149,15 @@ async def test_escalate_requires_reason(esc_app):
     app, _service, settings = esc_app
     auth.set_actor_id("human:alice")
     mid = await _any_match_id(app, settings)
-    out = await _call_json(app, "escalate_match", {
-        "match_id": mid,
-        "reason": "   ",
-        "escalated_to": "human:bob",
-    })
+    out = await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": mid,
+            "reason": "   ",
+            "escalated_to": "human:bob",
+        },
+    )
     assert "error" in out
     assert "reason" in out["error"].lower()
 
@@ -154,11 +165,15 @@ async def test_escalate_requires_reason(esc_app):
 async def test_escalate_unknown_match_returns_error(esc_app):
     app, _service, _settings = esc_app
     auth.set_actor_id("human:alice")
-    out = await _call_json(app, "escalate_match", {
-        "match_id": "MATCH-NOPE",
-        "reason": "investigating",
-        "escalated_to": "human:bob",
-    })
+    out = await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": "MATCH-NOPE",
+            "reason": "investigating",
+            "escalated_to": "human:bob",
+        },
+    )
     assert "error" in out
     assert "not found" in out["error"].lower()
 
@@ -173,20 +188,22 @@ async def test_list_pending_filters_by_addressee(esc_app):
     auth.set_actor_id("human:alice")
     mid = await _any_match_id(app, settings)
 
-    await _call_json(app, "escalate_match", {
-        "match_id": mid,
-        "reason": "for bob",
-        "escalated_to": "human:bob",
-    })
+    await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": mid,
+            "reason": "for bob",
+            "escalated_to": "human:bob",
+        },
+    )
 
-    out = await _call_json(app, "list_pending_escalations",
-                            {"escalated_to": "human:bob"})
+    out = await _call_json(app, "list_pending_escalations", {"escalated_to": "human:bob"})
     assert out["total"] == 1
     assert out["items"][0]["match_id"] == mid
 
     # Filtering to a different approver returns nothing.
-    out2 = await _call_json(app, "list_pending_escalations",
-                             {"escalated_to": "human:charlie"})
+    out2 = await _call_json(app, "list_pending_escalations", {"escalated_to": "human:charlie"})
     assert out2["total"] == 0
 
 
@@ -195,11 +212,15 @@ async def test_list_pending_no_filter_returns_all(esc_app):
     auth.set_actor_id("human:alice")
     mid = await _any_match_id(app, settings)
 
-    await _call_json(app, "escalate_match", {
-        "match_id": mid,
-        "reason": "broadcast",
-        "escalated_to": None,
-    })
+    await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": mid,
+            "reason": "broadcast",
+            "escalated_to": None,
+        },
+    )
 
     out = await _call_json(app, "list_pending_escalations", {"escalated_to": None})
     assert out["total"] >= 1
@@ -215,6 +236,7 @@ def test_escalation_repo_resolves_pending(seeded_db: EngineSettings):
     try:
         # Need a match to reference — pick one from the seed.
         from closegate_engine.store.repos import MatchRepo
+
         ms = MatchRepo.list_all(cx)
         if not ms:
             pytest.skip("no matches in seed")
@@ -228,9 +250,7 @@ def test_escalation_repo_resolves_pending(seeded_db: EngineSettings):
             escalated_to="human:bob",
             reason="x",
         )
-        EscalationRepo.resolve(cx, "E-001",
-                                status="RESOLVED_CONFIRM",
-                                resolved_by="human:bob")
+        EscalationRepo.resolve(cx, "E-001", status="RESOLVED_CONFIRM", resolved_by="human:bob")
         rows = cx.execute(
             "SELECT status, resolved_by FROM escalations WHERE id='E-001'",
         ).fetchall()

@@ -120,8 +120,7 @@ class Money:
     def _check_same_currency(self, other: Money, op: str) -> None:
         if self.currency != other.currency:
             raise ValueError(
-                f"Cannot {op} {self.currency} with {other.currency}; "
-                f"convert first via FX."
+                f"Cannot {op} {self.currency} with {other.currency}; convert first via FX."
             )
 
     def __add__(self, other: Money) -> Money:
@@ -186,9 +185,7 @@ class Money:
         handoff). Internal arithmetic stays at full precision.
         """
         if mode not in _MODE_MAP:
-            raise ValueError(
-                f"Unknown rounding mode {mode!r}; must be one of {sorted(_MODE_MAP)}"
-            )
+            raise ValueError(f"Unknown rounding mode {mode!r}; must be one of {sorted(_MODE_MAP)}")
         if places < 0:
             raise ValueError(f"places must be >= 0, got {places}")
         exp = Decimal(10) ** -places

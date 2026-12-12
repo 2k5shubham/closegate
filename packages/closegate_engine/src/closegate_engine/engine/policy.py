@@ -20,9 +20,6 @@ adapter and call :func:`closegate_policy.gate.evaluate` directly.
 
 from __future__ import annotations
 
-from closegate_engine.config import MatchingSpec
-from closegate_engine.domain.models import Actor, Match
-from closegate_engine.engine.policy_clauses import strategy_clause
 from closegate_policy.clauses import build_policy_clauses
 from closegate_policy.gate import (
     Action,
@@ -36,6 +33,9 @@ from closegate_policy.gate import (
     evaluate,
 )
 
+from closegate_engine.config import MatchingSpec
+from closegate_engine.domain.models import Actor, Match
+from closegate_engine.engine.policy_clauses import strategy_clause
 
 __all__ = [
     "Action",
@@ -61,6 +61,7 @@ class Policy:
         # Build per-strategy clauses up-front so the pure function gets a
         # ready map rather than a closure over the engine's MatchType enum.
         from closegate_engine.domain.models import MatchType
+
         self._strategy_clauses_by_match_type = {
             mt.value: strategy_clause(spec, mt)
             for mt in MatchType

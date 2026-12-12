@@ -9,8 +9,6 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-import pytest
-
 from closegate_policy.clauses import PolicyClause, PolicyReason
 from closegate_policy.gate import (
     Action,
@@ -22,7 +20,6 @@ from closegate_policy.gate import (
     RequireHumanApproval,
     evaluate,
 )
-
 
 # ---------------------------------------------------------------------------
 # Test fixtures — minimal PolicyConfig + clause map
@@ -44,17 +41,12 @@ def _config(
     return PolicyConfig(
         materiality_threshold_usd=Decimal(materiality),
         always_human_accounts=frozenset(always_human or {"1030"}),
-        no_auto_confirm_match_types=frozenset(
-            no_auto_confirm or {"fuzzy_match", "multi_to_one"}
-        ),
+        no_auto_confirm_match_types=frozenset(no_auto_confirm or {"fuzzy_match", "multi_to_one"}),
         clauses={r: _clause(r, f"clause:{r.value}") for r in PolicyReason},
-        strategy_clauses_by_match_type=strategy_clauses or {
-            "fuzzy_match": _clause(
-                PolicyReason.STRATEGY_REQUIRES_HUMAN, "fuzzy requires human"
-            ),
-            "multi_to_one": _clause(
-                PolicyReason.STRATEGY_REQUIRES_HUMAN, "multi requires human"
-            ),
+        strategy_clauses_by_match_type=strategy_clauses
+        or {
+            "fuzzy_match": _clause(PolicyReason.STRATEGY_REQUIRES_HUMAN, "fuzzy requires human"),
+            "multi_to_one": _clause(PolicyReason.STRATEGY_REQUIRES_HUMAN, "multi requires human"),
         },
     )
 
@@ -189,8 +181,9 @@ def test_deny_llm_self_confirm_defense_in_depth():
     # First: same-id LLM (caught by SoD)
     decision = evaluate(
         action=Action.CONFIRM,
-        match=_match(source="llm", proposed_by="llm:s1", match_type="exact_match",
-                     amount_usd="100"),
+        match=_match(
+            source="llm", proposed_by="llm:s1", match_type="exact_match", amount_usd="100"
+        ),
         actor=_actor(id="llm:s1", kind="llm"),
         match_account_codes=frozenset(),
         rationale=None,

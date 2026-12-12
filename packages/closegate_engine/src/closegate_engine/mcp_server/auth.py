@@ -54,9 +54,7 @@ def derive_actor_kind(actor_id: str) -> ActorKind:
         return ActorKind.LLM
     if actor_id.startswith("engine:"):
         return ActorKind.ENGINE
-    raise ValueError(
-        f"Actor id {actor_id!r} has no known kind prefix (human:/llm:/engine:)"
-    )
+    raise ValueError(f"Actor id {actor_id!r} has no known kind prefix (human:/llm:/engine:)")
 
 
 def resolve_actor(settings: EngineSettings) -> Actor:

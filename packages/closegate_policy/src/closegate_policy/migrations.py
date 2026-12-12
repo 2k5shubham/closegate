@@ -29,14 +29,15 @@ automatically.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
 
 # Use the stdlib yaml; keep ruamel.yaml as an opt-in dep so the package
 # stays light-weight.
 try:
     import yaml as _yaml
+
     _HAS_YAML = True
 except ImportError:  # pragma: no cover
     _HAS_YAML = False
@@ -142,12 +143,14 @@ def _migrate_1_0_to_1_1(policy: dict) -> tuple[dict, list[str]]:
     return out, changes
 
 
-register(Migration(
-    from_version="1.0",
-    to_version="1.1",
-    description="Add reporting_framework + automation_tier_routes; Decimal-coerce thresholds",
-    apply=_migrate_1_0_to_1_1,
-))
+register(
+    Migration(
+        from_version="1.0",
+        to_version="1.1",
+        description="Add reporting_framework + automation_tier_routes; Decimal-coerce thresholds",
+        apply=_migrate_1_0_to_1_1,
+    )
+)
 
 
 # ---------------------------------------------------------------------------
@@ -207,9 +210,7 @@ def migrate_file(
     swap the loader/dumper.
     """
     if not _HAS_YAML:
-        raise RuntimeError(
-            "PyYAML not installed — `pip install pyyaml` to use migrate_file."
-        )
+        raise RuntimeError("PyYAML not installed — `pip install pyyaml` to use migrate_file.")
     raw = path.read_text()
     policy = _yaml.safe_load(raw) or {}
     upgraded, summary = migrate_dict(policy, target=target)

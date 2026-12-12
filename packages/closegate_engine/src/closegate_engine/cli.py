@@ -140,9 +140,7 @@ def init(
 
     target = Path(project_name)
     if target.exists() and not force:
-        console.print(
-            f"[red]✗ {target} already exists. Use --force to overwrite.[/red]"
-        )
+        console.print(f"[red]✗ {target} already exists. Use --force to overwrite.[/red]")
         raise typer.Exit(1)
 
     template_dir = Path(__file__).parent / "init_template"
@@ -184,18 +182,16 @@ def init(
     console.print()
     console.print("Next steps:")
     console.print(f"  cd {project_name}")
-    console.print(f"  cp .env.example .env  # add your ANTHROPIC_API_KEY")
-    console.print(f"  closegate-engine validate")
+    console.print("  cp .env.example .env  # add your ANTHROPIC_API_KEY")
+    console.print("  closegate-engine validate")
     if workflow in ("reconciliation", "both"):
-        console.print(f"  closegate-engine seed         # load reconciliation seed")
-        console.print(f"  closegate-engine recon        # run the matcher")
+        console.print("  closegate-engine seed         # load reconciliation seed")
+        console.print("  closegate-engine recon        # run the matcher")
     if workflow in ("ap-three-way", "both"):
-        console.print(f"  closegate-engine ap seed      # load AP synthetic data")
-        console.print(f"  closegate-engine ap match-all # run the AP matcher")
+        console.print("  closegate-engine ap seed      # load AP synthetic data")
+        console.print("  closegate-engine ap match-all # run the AP matcher")
     console.print()
-    console.print(
-        "Read [bold]README.md[/bold] in your new project for the full quickstart."
-    )
+    console.print("Read [bold]README.md[/bold] in your new project for the full quickstart.")
 
 
 @ap_app.command("seed")
@@ -278,6 +274,7 @@ def ap_match_all(
     audit trail unless --no-persist is set.
     """
     from collections import Counter
+
     from closegate_engine.workflows.ap_three_way.matchers import ThreeWayMatcher
     from closegate_engine.workflows.ap_three_way.models import MatchOutcome
     from closegate_engine.workflows.ap_three_way.repos import (
@@ -304,13 +301,12 @@ def ap_match_all(
             with dbmod.tx(cx):
                 for invoice in invoices:
                     po = POrepo.get(cx, invoice.po_id) if invoice.po_id else None
-                    grs = (
-                        GoodsReceiptRepo.list_by_po(cx, invoice.po_id)
-                        if invoice.po_id else []
-                    )
+                    grs = GoodsReceiptRepo.list_by_po(cx, invoice.po_id) if invoice.po_id else []
                     vm = VendorMasterRepo.get(cx, invoice.vendor_id)
                     result = matcher.match(
-                        invoice=invoice, po=po, goods_receipts=grs,
+                        invoice=invoice,
+                        po=po,
+                        goods_receipts=grs,
                         vendor_master=vm,
                         match_id=f"M-{invoice.invoice_id}",
                         proposed_by="engine:matcher",
@@ -320,13 +316,12 @@ def ap_match_all(
         else:
             for invoice in invoices:
                 po = POrepo.get(cx, invoice.po_id) if invoice.po_id else None
-                grs = (
-                    GoodsReceiptRepo.list_by_po(cx, invoice.po_id)
-                    if invoice.po_id else []
-                )
+                grs = GoodsReceiptRepo.list_by_po(cx, invoice.po_id) if invoice.po_id else []
                 vm = VendorMasterRepo.get(cx, invoice.vendor_id)
                 result = matcher.match(
-                    invoice=invoice, po=po, goods_receipts=grs,
+                    invoice=invoice,
+                    po=po,
+                    goods_receipts=grs,
                     vendor_master=vm,
                     match_id=f"M-{invoice.invoice_id}",
                     proposed_by="engine:matcher",
@@ -345,9 +340,9 @@ def ap_match_all(
         table.add_row(outcome.value, str(n), f"{pct:.1f}%")
     console.print(table)
     if persist:
-        console.print(
-            f"[green]Persisted {total} ThreeWayMatch records to ap_records.[/green]"
-        )
+        console.print(f"[green]Persisted {total} ThreeWayMatch records to ap_records.[/green]")
+
+
 app.add_typer(sweeper_app, name="sweeper")
 
 console = Console()
@@ -369,8 +364,7 @@ def sweeper_aged_exception(
         None,
         "--outbox-event",
         help=(
-            "Optional outbox event_type to queue per escalation "
-            "(e.g. 'exception.escalated.slack')."
+            "Optional outbox event_type to queue per escalation (e.g. 'exception.escalated.slack')."
         ),
     ),
 ) -> None:
@@ -380,8 +374,9 @@ def sweeper_aged_exception(
     audit rows. Suitable for nightly cron; close-week deployments may
     want hourly.
     """
-    from closegate_engine.workers.aged_exception import AgedExceptionSweeper
     from closegate_policy.calendar import Calendar
+
+    from closegate_engine.workers.aged_exception import AgedExceptionSweeper
 
     settings = load_settings()
     sweeper = AgedExceptionSweeper(
@@ -430,8 +425,7 @@ def sweeper_recovery(
     )
     counts = sweeper.run()
     console.print(
-        f"[green]recovery sweep:[/green] "
-        f"scanned={counts.scanned} recovered={counts.recovered}"
+        f"[green]recovery sweep:[/green] scanned={counts.scanned} recovered={counts.recovered}"
     )
 
 
@@ -481,9 +475,7 @@ def outbox_status(
     settings = load_settings()
     cx = dbmod.connect(settings.db_path)
     try:
-        rows = cx.execute(
-            "SELECT status, COUNT(*) c FROM outbox GROUP BY status"
-        ).fetchall()
+        rows = cx.execute("SELECT status, COUNT(*) c FROM outbox GROUP BY status").fetchall()
         counts = {r["status"]: r["c"] for r in rows}
         dead_letter = OutboxRepo.list_dead_letter(cx, limit=limit)
     finally:
@@ -587,16 +579,17 @@ def demo_multi_jurisdiction(
     from datetime import datetime as _datetime
     from decimal import Decimal as _Decimal
 
-    from closegate_engine.domain.models import Entry, EntrySide, EntryState
-    from closegate_engine.engine.matchers.intercompany import get_ic_matcher
-    from closegate_engine.store import db as dbmod
-    from closegate_engine.store.seed import load_entries_into_db
     from closegate_policy.entity_overlap import (
         detect_overlap_windows,
         overlap_analysis_to_dict,
         parse_entities_from_dicts,
     )
     from closegate_policy.fx import get_fx_adapter
+
+    from closegate_engine.domain.models import Entry, EntrySide, EntryState
+    from closegate_engine.engine.matchers.intercompany import get_ic_matcher
+    from closegate_engine.store import db as dbmod
+    from closegate_engine.store.seed import load_entries_into_db
 
     pack_dir = Path("seeds") / pack
     if not pack_dir.is_dir():
@@ -607,11 +600,13 @@ def demo_multi_jurisdiction(
         )
         raise typer.Exit(code=1)
 
-    settings = load_settings().model_copy(update={
-        "seed_dir": pack_dir,
-        "fx_adapter_name": fx_adapter,
-        "ic_matcher_name": ic_matcher,
-    })
+    settings = load_settings().model_copy(
+        update={
+            "seed_dir": pack_dir,
+            "fx_adapter_name": fx_adapter,
+            "ic_matcher_name": ic_matcher,
+        }
+    )
 
     # Env-driven resolvers pick up the chosen adapters.
     _os.environ["CLOSEGATE_FX_ADAPTER"] = fx_adapter
@@ -635,18 +630,20 @@ def demo_multi_jurisdiction(
     entries: list[Entry] = []
     for r in rows:
         try:
-            entries.append(Entry(
-                entry_id=r["entry_id"],
-                side=EntrySide(r["side"]),
-                account_code=r["account_code"],
-                account_name=r["account_name"],
-                amount=_Decimal(str(r["amount"])),
-                currency=r["currency"],
-                counterparty=r["counterparty"],
-                reference=r["reference"],
-                ts=_datetime.fromisoformat(r["ts"]),
-                state=EntryState(r["state"]),
-            ))
+            entries.append(
+                Entry(
+                    entry_id=r["entry_id"],
+                    side=EntrySide(r["side"]),
+                    account_code=r["account_code"],
+                    account_name=r["account_name"],
+                    amount=_Decimal(str(r["amount"])),
+                    currency=r["currency"],
+                    counterparty=r["counterparty"],
+                    reference=r["reference"],
+                    ts=_datetime.fromisoformat(r["ts"]),
+                    state=EntryState(r["state"]),
+                )
+            )
         except Exception:
             continue
 
@@ -713,10 +710,7 @@ def demo_multi_jurisdiction(
         f"[bold]FX adapter:[/bold] {fx.name} — "
         f"{'[green]healthy[/green]' if fx.health().healthy else '[red]unhealthy[/red]'}"
     )
-    console.print(
-        f"[bold]IC matcher:[/bold] {ic.name} → "
-        f"{len(ic_pairs)} pairs found"
-    )
+    console.print(f"[bold]IC matcher:[/bold] {ic.name} → {len(ic_pairs)} pairs found")
     if ic_pairs:
         for p in ic_pairs[:5]:
             console.print(
@@ -841,9 +835,7 @@ def seed(
     if pack:
         valid = {"saas", "acme", "holdco", "fintech"}
         if pack not in valid:
-            console.print(
-                f"[red]✗ unknown pack {pack!r}; expected one of {sorted(valid)}[/red]"
-            )
+            console.print(f"[red]✗ unknown pack {pack!r}; expected one of {sorted(valid)}[/red]")
             raise typer.Exit(code=1)
         pack_dir = Path("seeds") / pack
         if not pack_dir.is_dir():
@@ -933,14 +925,12 @@ def validate() -> None:
 
     # 3. DB schema applied (and entries loaded if `seed` was run).
     if not settings.db_path.exists():
-        failed.append(f"DB missing: run `closegate-engine seed` first")
+        failed.append("DB missing: run `closegate-engine seed` first")
         console.print(f"[red]✗[/red] {settings.db_path} not found — run `seed` first")
     else:
         cx = dbmod.connect(settings.db_path)
         try:
-            tables = {
-                r[0] for r in cx.execute("SELECT name FROM sqlite_master WHERE type='table'")
-            }
+            tables = {r[0] for r in cx.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             required = {"actors", "entries", "matches", "audit_events"}
             missing = required - tables
             if missing:
@@ -953,8 +943,10 @@ def validate() -> None:
             console.print(f"[green]✓[/green] entries loaded: {n_entries}")
 
             # 4. Append-only triggers fire.
-            cx.execute("INSERT INTO audit_events(actor_id, event_type) VALUES (?, ?)",
-                       ("engine:v1", "VALIDATE_PROBE"))
+            cx.execute(
+                "INSERT INTO audit_events(actor_id, event_type) VALUES (?, ?)",
+                ("engine:v1", "VALIDATE_PROBE"),
+            )
             audit_id = cx.execute("SELECT last_insert_rowid()").fetchone()[0]
             try:
                 cx.execute("UPDATE audit_events SET rationale='x' WHERE id=?", (audit_id,))
@@ -1019,9 +1011,7 @@ def policy_migrate(
         )
         return
 
-    console.print(
-        f"[bold]{path}[/bold]: {summary.from_version} → {summary.to_version}"
-    )
+    console.print(f"[bold]{path}[/bold]: {summary.from_version} → {summary.to_version}")
     console.print()
     console.print("[bold]Steps applied:[/bold]")
     for step in summary.steps_applied:
@@ -1051,7 +1041,9 @@ def policy() -> None:
     console.print("[bold]Override policy (verbatim)[/bold]")
     console.print(f"  {spec.override_policy}")
     console.print()
-    console.print("[bold]Constraint hard rules (verbatim, source: matching_spec.json#/constraint_hard_rules)[/bold]")
+    console.print(
+        "[bold]Constraint hard rules (verbatim, source: matching_spec.json#/constraint_hard_rules)[/bold]"
+    )
     for i, rule in enumerate(spec.constraint_hard_rules):
         console.print(f"  [{i}] {rule}")
     console.print()
@@ -1072,8 +1064,9 @@ def policy() -> None:
     console.print()
     console.print("[bold]Derived[/bold] (parsed from rule/description text)")
     console.print(f"  always_human_accounts: {spec.always_human_accounts}")
-    console.print(f"  fuzzy: ${spec.fuzzy_amount_tolerance_usd} or "
-                  f"{spec.fuzzy_amount_tolerance_pct:.3%}")
+    console.print(
+        f"  fuzzy: ${spec.fuzzy_amount_tolerance_usd} or {spec.fuzzy_amount_tolerance_pct:.3%}"
+    )
     console.print(f"  multi sum tolerance: ${spec.multi_sum_tolerance_usd}")
     console.print(f"  aged exception business days: {spec.aged_exception_business_days}")
 
@@ -1087,8 +1080,10 @@ def audit_verify() -> None:
         raise typer.Exit(code=1)
     cx = dbmod.connect(settings.db_path)
     try:
-        cx.execute("INSERT INTO audit_events(actor_id, event_type) VALUES (?, ?)",
-                   ("engine:v1", "AUDIT_VERIFY_PROBE"))
+        cx.execute(
+            "INSERT INTO audit_events(actor_id, event_type) VALUES (?, ?)",
+            ("engine:v1", "AUDIT_VERIFY_PROBE"),
+        )
         audit_id = cx.execute("SELECT last_insert_rowid()").fetchone()[0]
         ok = True
         try:
@@ -1125,8 +1120,12 @@ def audit_tail(n: int = typer.Option(50, "-n", help="Number of events to show.")
         table.add_column(col)
     for r in reversed(rows):
         table.add_row(
-            str(r["id"]), r["ts"], r["actor_id"], r["event_type"],
-            r["match_id"] or "—", (r["rationale"] or "")[:60],
+            str(r["id"]),
+            r["ts"],
+            r["actor_id"],
+            r["event_type"],
+            r["match_id"] or "—",
+            (r["rationale"] or "")[:60],
         )
     console.print(table)
 
@@ -1153,8 +1152,11 @@ def recon_run() -> None:
             table.add_column(col)
         for m, clause in result.requires_approval:
             table.add_row(
-                m.id, m.match_type.value, f"${m.amount_usd:,.2f}",
-                clause.reason.value, clause.rule_source,
+                m.id,
+                m.match_type.value,
+                f"${m.amount_usd:,.2f}",
+                clause.reason.value,
+                clause.rule_source,
             )
         console.print(table)
 
@@ -1186,9 +1188,11 @@ def mcp_serve(
     """Start the MCP server (stdio or streamable-http transport)."""
     if transport == "stdio":
         from closegate_engine.mcp_server.transport import run_stdio
+
         run_stdio()
     elif transport == "http":
         from closegate_engine.mcp_server.transport import run_http
+
         console.print(f"[green]→[/green] MCP HTTP serving on http://{host}:{port}")
         console.print("    actor identity is read from the X-Actor-Id header per request.")
         run_http(host=host, port=port)
@@ -1200,8 +1204,10 @@ def mcp_serve(
 @mcp_app.command("inspect")
 def mcp_inspect() -> None:
     """List the registered tools and resources."""
-    from closegate_engine.mcp_server.server import build_app
     import asyncio
+
+    from closegate_engine.mcp_server.server import build_app
+
     app_, _service = build_app()
     tools = asyncio.run(app_.list_tools())
     resources = asyncio.run(app_.list_resources())
@@ -1296,17 +1302,19 @@ def soc2_monitor(
     out.write_text(json.dumps(report.to_dict(), indent=2))
 
     for row in report.deterministic_rows:
-        icon = {"OK": "[green]✓[/green]",
-                "FAIL": "[red]✗[/red]",
-                "MISSING": "[yellow]?[/yellow]",
-                "SKIPPED": "[blue]·[/blue]"}.get(row.status, " ")
+        icon = {
+            "OK": "[green]✓[/green]",
+            "FAIL": "[red]✗[/red]",
+            "MISSING": "[yellow]?[/yellow]",
+            "SKIPPED": "[blue]·[/blue]",
+        }.get(row.status, " ")
         console.print(f"  {icon} {row.dimension}: {row.status} — {row.headline}")
 
     if not report.overall_ok and slack_webhook:
         post_to_slack(slack_webhook, report)
 
     if not report.overall_ok and fail_on_regression:
-        console.print("[red]→[/red] SOC 2 monitor failed: see {out}".format(out=out))
+        console.print(f"[red]→[/red] SOC 2 monitor failed: see {out}")
         raise typer.Exit(code=2)
     console.print(f"[green]✓[/green] monitor artifact: {out}")
 

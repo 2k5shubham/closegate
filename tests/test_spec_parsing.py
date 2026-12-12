@@ -46,7 +46,7 @@ def test_aged_exception_days_extracted():
 def test_strategies_preserved_verbatim():
     raw = json.loads((SEED_DIR / "matching_spec.json").read_text())
     spec = load_matching_spec(SEED_DIR / "matching_spec.json")
-    for original, parsed in zip(raw["strategies"], spec.strategies):
+    for original, parsed in zip(raw["strategies"], spec.strategies, strict=True):
         assert parsed.name == original["name"]
         assert parsed.description == original["description"]
         assert parsed.auto_confirm == original["auto_confirm"]

@@ -11,11 +11,10 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from fastapi.testclient import TestClient
-
 from closegate_agent.agent.loop import ChatResponse, PendingApprovalSummary
 from closegate_agent.config import AgentSettings
 from closegate_agent.main import create_app
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
@@ -71,8 +70,9 @@ def test_chat_returns_response_with_pending_approval(app_client):
                 },
             )
         ],
-        tool_calls=[{"tool": "mcp__recon__confirm_match",
-                     "input": {"match_id": "MATCH-1"}, "id": "tu-1"}],
+        tool_calls=[
+            {"tool": "mcp__recon__confirm_match", "input": {"match_id": "MATCH-1"}, "id": "tu-1"}
+        ],
         duration_ms=842.0,
         total_cost_usd=0.012,
         raw_messages=[],
@@ -81,10 +81,13 @@ def test_chat_returns_response_with_pending_approval(app_client):
         "closegate_agent.main.chat_turn",
         new=AsyncMock(return_value=fake),
     ):
-        r = app_client.post("/chat", json={
-            "session_id": sess["session_id"],
-            "message": "propose matches above threshold",
-        })
+        r = app_client.post(
+            "/chat",
+            json={
+                "session_id": sess["session_id"],
+                "message": "propose matches above threshold",
+            },
+        )
     assert r.status_code == 200
     body = r.json()
     assert "above the threshold" in body["response"]
@@ -112,7 +115,7 @@ def test_human_confirm_calls_engine_with_human_actor(app_client):
 
     with patch("closegate_agent.main.mcp_client.call_tool", new=fake_call_tool):
         r = app_client.post(
-            f"/matches/MATCH-1/confirm",
+            "/matches/MATCH-1/confirm",
             json={"session_id": sess["session_id"], "rationale": "month-end ok"},
         )
     assert r.status_code == 200
@@ -135,13 +138,16 @@ def test_human_confirm_resolves_pending_approval(app_client):
     # Seed a pending approval in agent.db.
     from closegate_agent.store import db as agent_db
     from closegate_agent.store.repos import PendingApprovalRepo
-    from closegate_agent.config import load_agent_settings
+
     settings = app_client.app.state.settings
     cx = agent_db.connect(settings.db_path)
     try:
         with agent_db.tx(cx):
             PendingApprovalRepo.create(
-                cx, "appr-XYZ", sess["session_id"], "MATCH-PENDING",
+                cx,
+                "appr-XYZ",
+                sess["session_id"],
+                "MATCH-PENDING",
                 "MATERIALITY_OVER_THRESHOLD",
                 {"match": {"id": "MATCH-PENDING"}},
             )
@@ -194,10 +200,13 @@ def test_read_proxy_calls_mcp_resource(app_client):
 
 
 def test_chat_unknown_session_404(app_client):
-    r = app_client.post("/chat", json={
-        "session_id": "sess-bogus",
-        "message": "hi",
-    })
+    r = app_client.post(
+        "/chat",
+        json={
+            "session_id": "sess-bogus",
+            "message": "hi",
+        },
+    )
     assert r.status_code == 404
 
 

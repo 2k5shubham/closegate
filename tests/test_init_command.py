@@ -10,10 +10,8 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
-
 from closegate_engine.cli import app
-
+from typer.testing import CliRunner
 
 runner = CliRunner()
 
@@ -112,16 +110,21 @@ def test_init_template_dir_ships_with_package() -> None:
     assert (template_dir / ".env.example").is_file()
 
 
-@pytest.mark.parametrize("placeholder", [
-    "${PROJECT_NAME}", "${COMPANY_NAME}", "${ENTITY_ID}", "${TIMEZONE}",
-    "${INIT_DATE}", "${WORKFLOW_BLOCK}",
-])
+@pytest.mark.parametrize(
+    "placeholder",
+    [
+        "${PROJECT_NAME}",
+        "${COMPANY_NAME}",
+        "${ENTITY_ID}",
+        "${TIMEZONE}",
+        "${INIT_DATE}",
+        "${WORKFLOW_BLOCK}",
+    ],
+)
 def test_no_placeholders_leak_into_output(tmp_path: Path, placeholder: str) -> None:
     _, target = _invoke_init(tmp_path)
     for path in (target / "policy" / "policy.yaml", target / "README.md"):
-        assert placeholder not in path.read_text(), (
-            f"{placeholder} not substituted in {path.name}"
-        )
+        assert placeholder not in path.read_text(), f"{placeholder} not substituted in {path.name}"
 
 
 # ---------------------------------------------------------------------------
@@ -153,23 +156,28 @@ def test_init_ap_only_omits_reconciliation_block(tmp_path: Path) -> None:
 def test_init_unknown_workflow_rejected(tmp_path: Path) -> None:
     target = tmp_path / "myproject"
     result = runner.invoke(
-        app, ["init", str(target), "--workflow", "treasury"],
+        app,
+        ["init", str(target), "--workflow", "treasury"],
     )
     assert result.exit_code != 0
-    assert "unknown --workflow" in result.stdout.lower() or "expected one of" in result.stdout.lower()
+    assert (
+        "unknown --workflow" in result.stdout.lower() or "expected one of" in result.stdout.lower()
+    )
 
 
 def test_init_workflow_next_steps_reflect_selection(tmp_path: Path) -> None:
     target_recon = tmp_path / "recon-only"
     result_recon = runner.invoke(
-        app, ["init", str(target_recon), "--workflow", "reconciliation"],
+        app,
+        ["init", str(target_recon), "--workflow", "reconciliation"],
     )
     assert "closegate-engine recon" in result_recon.stdout
     assert "ap seed" not in result_recon.stdout
 
     target_ap = tmp_path / "ap-only"
     result_ap = runner.invoke(
-        app, ["init", str(target_ap), "--workflow", "ap-three-way"],
+        app,
+        ["init", str(target_ap), "--workflow", "ap-three-way"],
     )
     assert "ap seed" in result_ap.stdout
     assert "closegate-engine recon" not in result_ap.stdout

@@ -29,7 +29,6 @@ from closegate_engine.engine.service import ReconciliationService
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.seed import load_entries_into_db
 
-
 CLASSES = ["exact_match", "fuzzy_match", "multi_to_one", "exception"]
 
 # Documented labelling quirks: cases where the spec label intentionally diverges
@@ -117,9 +116,7 @@ def run(seed_dir: Path, fixtures_path: Path) -> dict[str, Any]:
             else:
                 per_case_row["sl_set_correct"] = False
                 if gl_id in LABEL_QUIRKS:
-                    quirks_hit.append(
-                        {"gl_entry_id": gl_id, "note": LABEL_QUIRKS[gl_id]}
-                    )
+                    quirks_hit.append({"gl_entry_id": gl_id, "note": LABEL_QUIRKS[gl_id]})
                 per_case_row["expected_sl"] = sorted(expected_sl)
                 per_case_row["actual_sl"] = sorted(actual_sl or [])
         per_case.append(per_case_row)
@@ -155,7 +152,16 @@ def run(seed_dir: Path, fixtures_path: Path) -> dict[str, Any]:
         "sl_set_match_rate_excluding_quirks": round(sl_set_rate_excl_quirks, 4),
         "label_quirks_hit": quirks_hit,
         "per_case": per_case,
-        "analysis": _analysis(accuracy, macro_f1, metrics, matrix, n_total, sl_set_rate, sl_set_rate_excl_quirks, quirks_hit),
+        "analysis": _analysis(
+            accuracy,
+            macro_f1,
+            metrics,
+            matrix,
+            n_total,
+            sl_set_rate,
+            sl_set_rate_excl_quirks,
+            quirks_hit,
+        ),
     }
 
 
@@ -183,9 +189,7 @@ def _analysis(
             "auto-confirm time; we observe none."
         )
     else:
-        cls_lines = ", ".join(
-            f"{cls} (F1={metrics[cls]['f1']:.3f})" for cls in weak
-        )
+        cls_lines = ", ".join(f"{cls} (F1={metrics[cls]['f1']:.3f})" for cls in weak)
         lines.append(f"Sub-0.95 F1 classes: {cls_lines}. These need investigation.")
 
     if sl_set_rate < 1.0:

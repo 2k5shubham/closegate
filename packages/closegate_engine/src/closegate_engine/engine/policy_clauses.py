@@ -11,14 +11,15 @@ the policy-package implementation that takes the underlying string.
 
 from __future__ import annotations
 
-from closegate_engine.config import MatchingSpec
-from closegate_engine.domain.models import MatchType
 from closegate_policy.clauses import (
     PolicyClause,
     PolicyReason,
     build_policy_clauses,
 )
 from closegate_policy.clauses import strategy_clause as _strategy_clause_str
+
+from closegate_engine.config import MatchingSpec
+from closegate_engine.domain.models import MatchType
 
 __all__ = [
     "PolicyClause",

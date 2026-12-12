@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from decimal import Decimal
-from typing import Any, Iterable
+from typing import Any
 
 from closegate_engine.workflows.ap_three_way.models import (
     GoodsReceipt,
@@ -32,7 +32,6 @@ from closegate_engine.workflows.ap_three_way.models import (
     ThreeWayMatch,
     VendorMaster,
 )
-
 
 # ---------------------------------------------------------------------------
 # JSON helpers — Decimal-safe round-trip
@@ -91,8 +90,7 @@ class VendorMasterRepo:
     @staticmethod
     def list_all(cx: sqlite3.Connection) -> list[VendorMaster]:
         rows = cx.execute(
-            "SELECT payload FROM ap_records WHERE record_kind = 'vendor_master' "
-            "ORDER BY record_id"
+            "SELECT payload FROM ap_records WHERE record_kind = 'vendor_master' ORDER BY record_id"
         ).fetchall()
         return [VendorMaster.model_validate(_load(r["payload"])) for r in rows]
 
@@ -115,8 +113,12 @@ class POrepo:
             "  payload = excluded.payload, state = excluded.state, "
             "  updated_at_utc = datetime('now')",
             (
-                po.po_id, _dump(_model_dump(po)), po.state.value,
-                po.vendor_id, po.po_id, po.entity_id,
+                po.po_id,
+                _dump(_model_dump(po)),
+                po.state.value,
+                po.vendor_id,
+                po.po_id,
+                po.entity_id,
             ),
         )
 
@@ -173,8 +175,13 @@ class InvoiceRepo:
             "  payload = excluded.payload, state = excluded.state, "
             "  updated_at_utc = datetime('now')",
             (
-                inv.invoice_id, _dump(_model_dump(inv)), inv.state.value,
-                inv.vendor_id, inv.po_id, inv.invoice_id, inv.entity_id,
+                inv.invoice_id,
+                _dump(_model_dump(inv)),
+                inv.state.value,
+                inv.vendor_id,
+                inv.po_id,
+                inv.invoice_id,
+                inv.entity_id,
             ),
         )
 
@@ -268,8 +275,10 @@ class ThreeWayMatchRepo:
             "po_id, invoice_id) "
             "VALUES (?, 'three_way_match', ?, ?, ?)",
             (
-                m.match_id, _dump(_model_dump(m)),
-                m.po_id or None, m.invoice_id,
+                m.match_id,
+                _dump(_model_dump(m)),
+                m.po_id or None,
+                m.invoice_id,
             ),
         )
 
@@ -309,8 +318,10 @@ class PaymentRunRepo:
             "  payload = excluded.payload, state = excluded.state, "
             "  updated_at_utc = datetime('now')",
             (
-                pr.payment_run_id, _dump(_model_dump(pr)),
-                pr.state.value, pr.entity_id,
+                pr.payment_run_id,
+                _dump(_model_dump(pr)),
+                pr.state.value,
+                pr.entity_id,
             ),
         )
 

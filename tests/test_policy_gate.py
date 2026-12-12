@@ -15,7 +15,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import load_matching_spec
 from closegate_engine.domain.models import (
     Actor,
@@ -111,8 +110,7 @@ def test_sod_same_engine_actor_blocks_confirm(policy: Policy, raw_spec: dict):
     assert isinstance(decision, Deny)
     assert decision.clause.reason == PolicyReason.SOD_SAME_ACTOR
     sod_idx = next(
-        i for i, r in enumerate(raw_spec["constraint_hard_rules"])
-        if "segregation of duties" in r
+        i for i, r in enumerate(raw_spec["constraint_hard_rules"]) if "segregation of duties" in r
     )
     assert decision.clause.rule_text == raw_spec["constraint_hard_rules"][sod_idx]
 
@@ -140,7 +138,8 @@ def test_account_1030_engine_requires_human(policy: Policy, raw_spec: dict):
     assert isinstance(decision, RequireHumanApproval)
     assert decision.clause.reason == PolicyReason.ACCOUNT_FORCED_HUMAN
     account_idx = next(
-        i for i, r in enumerate(raw_spec["constraint_hard_rules"])
+        i
+        for i, r in enumerate(raw_spec["constraint_hard_rules"])
         if "Customer Funds (Settlement)" in r
     )
     assert decision.clause.rule_text == raw_spec["constraint_hard_rules"][account_idx]
@@ -189,7 +188,8 @@ def test_engine_just_over_threshold_requires_human(policy: Policy, raw_spec: dic
     assert isinstance(decision, RequireHumanApproval)
     assert decision.clause.reason == PolicyReason.MATERIALITY_OVER_THRESHOLD
     materiality_idx = next(
-        i for i, r in enumerate(raw_spec["constraint_hard_rules"])
+        i
+        for i, r in enumerate(raw_spec["constraint_hard_rules"])
         if "Auto-confirm is NEVER permitted" in r
     )
     assert decision.clause.rule_text == raw_spec["constraint_hard_rules"][materiality_idx]
@@ -210,9 +210,7 @@ def test_engine_fuzzy_match_requires_human(policy: Policy, raw_spec: dict):
     decision = policy.gate(Action.CONFIRM, match, _engine(), {"1010"}, None)
     assert isinstance(decision, RequireHumanApproval)
     assert decision.clause.reason == PolicyReason.STRATEGY_REQUIRES_HUMAN
-    fuzzy_idx = next(
-        i for i, s in enumerate(raw_spec["strategies"]) if s["name"] == "fuzzy_match"
-    )
+    fuzzy_idx = next(i for i, s in enumerate(raw_spec["strategies"]) if s["name"] == "fuzzy_match")
     assert decision.clause.rule_text == raw_spec["strategies"][fuzzy_idx]["notes"]
 
 
@@ -221,9 +219,7 @@ def test_engine_multi_to_one_requires_human(policy: Policy, raw_spec: dict):
     decision = policy.gate(Action.CONFIRM, match, _engine(), {"1010"}, None)
     assert isinstance(decision, RequireHumanApproval)
     assert decision.clause.reason == PolicyReason.STRATEGY_REQUIRES_HUMAN
-    multi_idx = next(
-        i for i, s in enumerate(raw_spec["strategies"]) if s["name"] == "multi_to_one"
-    )
+    multi_idx = next(i for i, s in enumerate(raw_spec["strategies"]) if s["name"] == "multi_to_one")
     assert decision.clause.rule_text == raw_spec["strategies"][multi_idx]["notes"]
 
 
@@ -318,5 +314,8 @@ def test_reject_llm_match_no_rationale_allowed(policy: Policy):
 def test_all_clauses_have_machine_readable_sources(policy: Policy):
     """rule_source must be either 'system' or a JSON-pointer-shaped string."""
     for clause in policy.clauses.values():
-        assert clause.rule_source == "system" or "matching_spec.json#/" in clause.rule_source \
+        assert (
+            clause.rule_source == "system"
+            or "matching_spec.json#/" in clause.rule_source
             or "pe-brief.md#/" in clause.rule_source
+        )

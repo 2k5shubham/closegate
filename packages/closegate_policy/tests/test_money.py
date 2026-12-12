@@ -5,9 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-
 from closegate_policy.money import Money, register_currency, to_decimal
-
 
 # --- to_decimal ----------------------------------------------------------------
 

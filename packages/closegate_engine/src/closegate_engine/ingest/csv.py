@@ -36,6 +36,7 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from closegate_policy.clock import gate_now_utc
+
 from closegate_engine.ingest.base import (
     AdapterHealth,
     IngestedEntry,
@@ -72,9 +73,7 @@ class CsvAdapter:
         # construction, not at first row.
         missing = REQUIRED_FIELDS - set(column_map)
         if missing:
-            raise ValueError(
-                f"CsvAdapter column_map missing required fields: {sorted(missing)}"
-            )
+            raise ValueError(f"CsvAdapter column_map missing required fields: {sorted(missing)}")
         unknown = set(column_map) - ALL_FIELDS
         if unknown:
             raise ValueError(
@@ -138,8 +137,7 @@ class CsvAdapter:
             amount = Decimal(row[self.column_map["amount"]].strip())
         except (KeyError, InvalidOperation) as exc:
             raise ValueError(
-                f"CSV row {row_n}: cannot parse amount column "
-                f"{self.column_map['amount']!r}: {exc}"
+                f"CSV row {row_n}: cannot parse amount column {self.column_map['amount']!r}: {exc}"
             ) from exc
         ts_raw = row[self.column_map["ts"]].strip()
         ts = self._parse_ts(ts_raw, row_n=row_n)
@@ -173,9 +171,7 @@ class CsvAdapter:
         try:
             ts = datetime.fromisoformat(raw.replace("Z", "+00:00"))
         except ValueError as exc:
-            raise ValueError(
-                f"CSV row {row_n}: cannot parse timestamp {raw!r}: {exc}"
-            ) from exc
+            raise ValueError(f"CSV row {row_n}: cannot parse timestamp {raw!r}: {exc}") from exc
         if ts.tzinfo is None:
             if self.timezone_default is None:
                 raise ValueError(

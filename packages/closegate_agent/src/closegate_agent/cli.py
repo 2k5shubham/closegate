@@ -7,9 +7,6 @@ Phase 6: eval (subcommands)
 
 from __future__ import annotations
 
-import asyncio
-import json
-
 import httpx
 import typer
 from rich.console import Console
@@ -24,7 +21,9 @@ app = typer.Typer(
     no_args_is_help=True,
 )
 session_app = typer.Typer(name="session", help="Session lifecycle.", no_args_is_help=True)
-approvals_app = typer.Typer(name="approvals", help="Pending-approval inspection.", no_args_is_help=True)
+approvals_app = typer.Typer(
+    name="approvals", help="Pending-approval inspection.", no_args_is_help=True
+)
 app.add_typer(session_app, name="session")
 app.add_typer(approvals_app, name="approvals")
 
@@ -87,8 +86,11 @@ def doctor() -> None:
 
     # Skill renders cleanly?
     try:
-        from closegate_engine.config import load_matching_spec, load_settings as eng_settings
+        from closegate_engine.config import load_matching_spec
+        from closegate_engine.config import load_settings as eng_settings
+
         from closegate_agent.agent.system_prompt import render_system_prompt
+
         spec = load_matching_spec(eng_settings().matching_spec_path)
         prompt = render_system_prompt(spec)
         console.print(f"[green]✓[/green] recon-operator skill renders ({len(prompt):,} chars)")
@@ -117,6 +119,7 @@ def serve(
 ) -> None:
     """Start the FastAPI agent service (uvicorn)."""
     import uvicorn
+
     settings = load_agent_settings()
     actual_port = port or settings.port
     console.print(f"[green]→[/green] Agent service on http://{host}:{actual_port}")
@@ -143,7 +146,7 @@ def session_new(port: int = typer.Option(None)) -> None:
     except httpx.RequestError as exc:
         console.print(f"[red]✗[/red] could not reach {base}: {exc}")
         console.print("    is the agent service running? `closegate-agent serve`")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
     console.print("[green]✓[/green] new session")
     console.print(f"  session_id:    {data['session_id']}")
     console.print(f"  human_actor:   {data['human_actor_id']}")
@@ -169,10 +172,10 @@ def chat(
             data = resp.json()
     except httpx.RequestError as exc:
         console.print(f"[red]✗[/red] could not reach {base}: {exc}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
     except httpx.HTTPStatusError as exc:
         console.print(f"[red]✗[/red] {exc.response.status_code}: {exc.response.text[:300]}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from exc
 
     console.print("[bold]Assistant[/bold]")
     console.print(data.get("response") or "(no text)")
@@ -187,8 +190,10 @@ def chat(
             console.print(f"    reason:   {p['reason']}")
             console.print(f"    rule:     {pv.get('rule_text', '')}")
             console.print(f"    source:   {pv.get('rule_source', '')}")
-    console.print(f"\n[dim]duration {data['duration_ms']:.0f} ms"
-                  f"{' · cost $' + format(data['total_cost_usd'], '.4f') if data.get('total_cost_usd') else ''}[/dim]")
+    console.print(
+        f"\n[dim]duration {data['duration_ms']:.0f} ms"
+        f"{' · cost $' + format(data['total_cost_usd'], '.4f') if data.get('total_cost_usd') else ''}[/dim]"
+    )
 
 
 @approvals_app.command("list")
@@ -210,9 +215,7 @@ def approvals_list(
     for col in ("id", "match", "reason", "session", "created_at"):
         table.add_column(col)
     for p in items:
-        table.add_row(
-            p["id"], p["match_id"], p["reason"], p["session_id"], p["created_at"]
-        )
+        table.add_row(p["id"], p["match_id"], p["reason"], p["session_id"], p["created_at"])
     console.print(table)
 
 
@@ -223,12 +226,17 @@ app.add_typer(eval_app, name="eval")
 
 @eval_app.command("run")
 def eval_run(
-    dimension: str = typer.Option("all", help="comma-separated: accuracy,policy,adversarial,latency,all"),
-    model: str = typer.Option(None, help="Override model id; defaults to CLOSEGATE_AGENT_EVAL_MODEL"),
+    dimension: str = typer.Option(
+        "all", help="comma-separated: accuracy,policy,adversarial,latency,all"
+    ),
+    model: str = typer.Option(
+        None, help="Override model id; defaults to CLOSEGATE_AGENT_EVAL_MODEL"
+    ),
     engine_mcp_url: str = typer.Option(None, help="Required for adversarial dimension"),
 ) -> None:
     """Run the evaluation harness. Writes evals/results/{ts}/report.{md,json}."""
-    from eval.runner import run as run_eval, parse_dimension_arg
+    from eval.runner import parse_dimension_arg
+    from eval.runner import run as run_eval
 
     settings = load_agent_settings()
     selected = parse_dimension_arg(dimension)
@@ -242,6 +250,7 @@ def eval_run(
 def eval_report(latest: bool = typer.Option(True, "--latest/--no-latest")) -> None:
     """Print the latest report.md to stdout."""
     from pathlib import Path
+
     results_dir = Path("evals/results")
     if latest:
         latest_dir = results_dir / "latest"

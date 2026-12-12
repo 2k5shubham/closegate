@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
-
-import pytest
+from datetime import UTC, date, datetime
 
 from closegate_policy.entity_overlap import (
     EntityCloseConfig,
@@ -14,7 +12,6 @@ from closegate_policy.entity_overlap import (
     parse_entities_from_dicts,
 )
 
-
 # ---------------------------------------------------------------------------
 # Per-entity cutoff resolution
 # ---------------------------------------------------------------------------
@@ -22,48 +19,42 @@ from closegate_policy.entity_overlap import (
 
 def test_us_eastern_close_in_april_resolves_to_utc():
     """April 30, 23:59 New York (EDT, UTC-4) → 03:59 May 1 UTC."""
-    entity = EntityCloseConfig(
-        entity_id="us", name="US", timezone="America/New_York"
-    )
+    entity = EntityCloseConfig(entity_id="us", name="US", timezone="America/New_York")
     out = close_instant_utc(entity, date(2026, 4, 30))
-    assert out == datetime(2026, 5, 1, 3, 59, tzinfo=timezone.utc)
+    assert out == datetime(2026, 5, 1, 3, 59, tzinfo=UTC)
 
 
 def test_uk_close_in_april_is_an_hour_offset():
     """UK in April is BST (UTC+1); 23:59 local → 22:59 UTC same day."""
-    entity = EntityCloseConfig(
-        entity_id="uk", name="UK", timezone="Europe/London"
-    )
+    entity = EntityCloseConfig(entity_id="uk", name="UK", timezone="Europe/London")
     out = close_instant_utc(entity, date(2026, 4, 30))
-    assert out == datetime(2026, 4, 30, 22, 59, tzinfo=timezone.utc)
+    assert out == datetime(2026, 4, 30, 22, 59, tzinfo=UTC)
 
 
 def test_de_close_is_two_hours_offset_in_summer():
     """Berlin in April is CEST (UTC+2); 23:59 local → 21:59 UTC same day."""
-    entity = EntityCloseConfig(
-        entity_id="de", name="DE", timezone="Europe/Berlin"
-    )
+    entity = EntityCloseConfig(entity_id="de", name="DE", timezone="Europe/Berlin")
     out = close_instant_utc(entity, date(2026, 4, 30))
-    assert out == datetime(2026, 4, 30, 21, 59, tzinfo=timezone.utc)
+    assert out == datetime(2026, 4, 30, 21, 59, tzinfo=UTC)
 
 
 def test_winter_close_handles_dst_transition():
     """January = no DST anywhere; New York is EST (UTC-5)."""
-    entity = EntityCloseConfig(
-        entity_id="us", name="US", timezone="America/New_York"
-    )
+    entity = EntityCloseConfig(entity_id="us", name="US", timezone="America/New_York")
     out = close_instant_utc(entity, date(2026, 1, 31))
-    assert out == datetime(2026, 2, 1, 4, 59, tzinfo=timezone.utc)
+    assert out == datetime(2026, 2, 1, 4, 59, tzinfo=UTC)
 
 
 def test_custom_cutoff_time_respected():
     entity = EntityCloseConfig(
-        entity_id="us", name="US", timezone="America/New_York",
+        entity_id="us",
+        name="US",
+        timezone="America/New_York",
         cutoff_time="17:00",
     )
     out = close_instant_utc(entity, date(2026, 4, 30))
     # 17:00 EDT = 21:00 UTC same day
-    assert out == datetime(2026, 4, 30, 21, 0, tzinfo=timezone.utc)
+    assert out == datetime(2026, 4, 30, 21, 0, tzinfo=UTC)
 
 
 # ---------------------------------------------------------------------------
@@ -135,8 +126,8 @@ def test_overlap_window_straddling_utc_midnight_is_flagged():
         ],
         date(2026, 4, 30),
     )
-    de_uk = out.overlap_windows[0]   # DE 21:59 → UK 22:59 UTC, same day
-    uk_us = out.overlap_windows[1]   # UK 22:59 Apr 30 → US 03:59 May 1 UTC
+    de_uk = out.overlap_windows[0]  # DE 21:59 → UK 22:59 UTC, same day
+    uk_us = out.overlap_windows[1]  # UK 22:59 Apr 30 → US 03:59 May 1 UTC
 
     assert de_uk.straddles_utc_midnight is False
     assert uk_us.straddles_utc_midnight is True
@@ -169,11 +160,13 @@ def test_empty_input_is_no_overlap():
 
 def test_cutoff_time_at_noon_still_works():
     entity = EntityCloseConfig(
-        entity_id="us", name="US", timezone="America/New_York",
+        entity_id="us",
+        name="US",
+        timezone="America/New_York",
         cutoff_time="12:00",
     )
     out = close_instant_utc(entity, date(2026, 4, 30))
-    assert out == datetime(2026, 4, 30, 16, 0, tzinfo=timezone.utc)
+    assert out == datetime(2026, 4, 30, 16, 0, tzinfo=UTC)
 
 
 # ---------------------------------------------------------------------------
@@ -216,8 +209,7 @@ def test_parse_entities_from_dicts_handles_missing_cutoff():
 
 def test_parse_entities_from_dicts_respects_explicit_cutoff():
     rows = [
-        {"entity_id": "us", "name": "US",
-         "timezone": "America/New_York", "cutoff_time": "17:30"},
+        {"entity_id": "us", "name": "US", "timezone": "America/New_York", "cutoff_time": "17:30"},
     ]
     out = parse_entities_from_dicts(rows)
     assert out[0].cutoff_time == "17:30"

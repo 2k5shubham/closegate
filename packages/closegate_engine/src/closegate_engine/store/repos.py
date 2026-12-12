@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterable
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Iterable
+from typing import Any
 
 from closegate_engine.domain.models import (
     Actor,
@@ -98,9 +99,7 @@ def _row_to_match(row: sqlite3.Row) -> Match:
         amount_diff=_to_decimal(row["amount_diff"]),
         confidence=_to_decimal_or_none(row["confidence"]),
         created_at=datetime.fromisoformat(row["created_at"]),
-        resolved_at=(
-            datetime.fromisoformat(row["resolved_at"]) if row["resolved_at"] else None
-        ),
+        resolved_at=(datetime.fromisoformat(row["resolved_at"]) if row["resolved_at"] else None),
         resolved_by=row["resolved_by"],
     )
 
@@ -206,7 +205,9 @@ class MatchRepo:
 
     @staticmethod
     def aggregate_by_period(
-        cx: sqlite3.Connection, *, limit: int = 6,
+        cx: sqlite3.Connection,
+        *,
+        limit: int = 6,
     ) -> list[dict[str, Any]]:
         """Group matches by ``YYYY-MM`` of their linked GL entry's ts.
 
@@ -237,15 +238,17 @@ class MatchRepo:
         # Reverse to ascending (sparkline reads left-to-right chronologically).
         out: list[dict[str, Any]] = []
         for r in reversed(rows):
-            out.append({
-                "period": r["period"],
-                "confirmed": int(r["confirmed"] or 0),
-                "proposed": int(r["proposed"] or 0),
-                # Cast back to Decimal-canonical string. SQLite's SUM over a
-                # TEXT column requires CAST AS REAL — we accept the tiny float
-                # round-trip here because sparklines display, not transact.
-                "exposure_usd": str(r["exposure_real"] or 0),
-            })
+            out.append(
+                {
+                    "period": r["period"],
+                    "confirmed": int(r["confirmed"] or 0),
+                    "proposed": int(r["proposed"] or 0),
+                    # Cast back to Decimal-canonical string. SQLite's SUM over a
+                    # TEXT column requires CAST AS REAL — we accept the tiny float
+                    # round-trip here because sparklines display, not transact.
+                    "exposure_usd": str(r["exposure_real"] or 0),
+                }
+            )
         return out
 
 
@@ -290,9 +293,7 @@ class AuditRepo:
 
     @staticmethod
     def tail(cx: sqlite3.Connection, n: int = 50) -> list[AuditEvent]:
-        rows = cx.execute(
-            "SELECT * FROM audit_events ORDER BY id DESC LIMIT ?", (n,)
-        ).fetchall()
+        rows = cx.execute("SELECT * FROM audit_events ORDER BY id DESC LIMIT ?", (n,)).fetchall()
         out: list[AuditEvent] = []
         for r in reversed(rows):
             out.append(
@@ -318,8 +319,8 @@ class AuditRepo:
         match_id: str | None = None,
         actor_id: str | None = None,
         event_type: str | None = None,
-        since: str | None = None,   # ISO-8601, inclusive lower bound on ts
-        until: str | None = None,   # ISO-8601, exclusive upper bound on ts
+        since: str | None = None,  # ISO-8601, inclusive lower bound on ts
+        until: str | None = None,  # ISO-8601, exclusive upper bound on ts
         limit: int = 100,
         offset: int = 0,
     ) -> list[AuditEvent]:
@@ -411,9 +412,7 @@ class EscalationRepo:
         return [dict(r) for r in rows]
 
     @staticmethod
-    def list_for_match(
-        cx: sqlite3.Connection, match_id: str
-    ) -> list[dict[str, Any]]:
+    def list_for_match(cx: sqlite3.Connection, match_id: str) -> list[dict[str, Any]]:
         rows = cx.execute(
             "SELECT * FROM escalations WHERE match_id = ? ORDER BY created_at_utc DESC",
             (match_id,),

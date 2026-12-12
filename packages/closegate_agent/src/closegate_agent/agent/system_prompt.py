@@ -14,7 +14,6 @@ from pathlib import Path
 
 from closegate_engine.config import MatchingSpec
 
-
 SKILL_FILE = Path(__file__).resolve().parent.parent / "skills" / "recon_operator.md"
 
 _PLACEHOLDER_RE = re.compile(r"\{INJECTED_AT_LOAD:\s*spec\.(\w+)\}")
@@ -63,13 +62,10 @@ def render_system_prompt(spec: MatchingSpec, skill_file: Path | None = None) -> 
     rendered = _PLACEHOLDER_RE.sub(repl, text)
     if unresolved:
         raise ValueError(
-            "Failed to render system prompt; unresolved placeholders:\n  "
-            + "\n  ".join(unresolved)
+            "Failed to render system prompt; unresolved placeholders:\n  " + "\n  ".join(unresolved)
         )
     # Sanity: no leftover placeholders.
     leftover = _PLACEHOLDER_RE.findall(rendered)
     if leftover:
-        raise ValueError(
-            f"recon_operator.md still contains unresolved placeholders: {leftover!r}"
-        )
+        raise ValueError(f"recon_operator.md still contains unresolved placeholders: {leftover!r}")
     return rendered

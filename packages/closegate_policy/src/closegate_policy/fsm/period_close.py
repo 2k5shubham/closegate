@@ -35,13 +35,17 @@ PERIOD_CLOSE_FSM = StateMachine(
     terminal=frozenset(),  # CLOSED is reopenable — no terminal states
     transitions=[
         Transition(
-            from_state=OPEN, to_state=CLOSING,
-            name="begin_close", tier=Tier.T1,
+            from_state=OPEN,
+            to_state=CLOSING,
+            name="begin_close",
+            tier=Tier.T1,
             description="Controller initiates close: workflow runs start firing.",
         ),
         Transition(
-            from_state=CLOSING, to_state=CLOSED,
-            name="finalize", tier=Tier.T2,
+            from_state=CLOSING,
+            to_state=CLOSED,
+            name="finalize",
+            tier=Tier.T2,
             requires_distinct_actor=True,
             description=(
                 "Final controller sign-off after all matches confirmed and "
@@ -49,8 +53,10 @@ PERIOD_CLOSE_FSM = StateMachine(
             ),
         ),
         Transition(
-            from_state=CLOSED, to_state=OPEN,
-            name="reopen", tier=Tier.T3,
+            from_state=CLOSED,
+            to_state=OPEN,
+            name="reopen",
+            tier=Tier.T3,
             requires_distinct_human=True,
             description=(
                 "Reopen a closed period for late adjustments. T3 dual-approval: "

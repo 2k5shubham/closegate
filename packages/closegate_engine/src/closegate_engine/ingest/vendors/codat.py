@@ -83,7 +83,6 @@ from closegate_engine.ingest.base import (
     SourceKind,
 )
 
-
 _SCHEMA_VERSION = "codat/v1-2026-04"
 
 
@@ -106,8 +105,8 @@ class CodatAdapter:
 
     def list_periods(self) -> list[Period]:
         """Default: 13 most-recent calendar months."""
-        from datetime import date
         from calendar import monthrange
+        from datetime import date
 
         today = gate_now_utc().date()
         periods: list[Period] = []
@@ -115,12 +114,14 @@ class CodatAdapter:
         for _ in range(13):
             start = date(year, month, 1)
             end = date(year, month, monthrange(year, month)[1])
-            periods.append(Period(
-                key=f"{year:04d}-{month:02d}",
-                label=f"{start.strftime('%B %Y')}",
-                start=start,
-                end=end,
-            ))
+            periods.append(
+                Period(
+                    key=f"{year:04d}-{month:02d}",
+                    label=f"{start.strftime('%B %Y')}",
+                    start=start,
+                    end=end,
+                )
+            )
             month -= 1
             if month == 0:
                 month = 12

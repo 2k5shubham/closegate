@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-
 from closegate_policy.calendar import (
     Calendar,
     business_days_between,
@@ -19,36 +18,45 @@ def adapter():
     return for_calendar(Calendar.CA_TSX)
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 1, 1),    # New Year's Day
-    date(2025, 2, 17),   # Family Day (3rd Mon Feb)
-    date(2025, 5, 19),   # Victoria Day (Mon before May 25)
-    date(2025, 7, 1),    # Canada Day
-    date(2025, 9, 1),    # Labour Day (1st Mon Sept)
-    date(2025, 10, 13),  # Thanksgiving (2nd Mon Oct)
-    date(2025, 12, 25),  # Christmas
-    date(2025, 12, 26),  # Boxing Day
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 1, 1),  # New Year's Day
+        date(2025, 2, 17),  # Family Day (3rd Mon Feb)
+        date(2025, 5, 19),  # Victoria Day (Mon before May 25)
+        date(2025, 7, 1),  # Canada Day
+        date(2025, 9, 1),  # Labour Day (1st Mon Sept)
+        date(2025, 10, 13),  # Thanksgiving (2nd Mon Oct)
+        date(2025, 12, 25),  # Christmas
+        date(2025, 12, 26),  # Boxing Day
+    ],
+)
 def test_ca_national_holidays_are_holidays(adapter, d: date):
     assert adapter.is_holiday(d) is True
     assert adapter.is_business_day(d) is False
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 1, 25),   # Saturday
-    date(2025, 1, 26),   # Sunday
-    date(2025, 6, 7),    # Saturday
-    date(2025, 6, 8),    # Sunday
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 1, 25),  # Saturday
+        date(2025, 1, 26),  # Sunday
+        date(2025, 6, 7),  # Saturday
+        date(2025, 6, 8),  # Sunday
+    ],
+)
 def test_weekends_are_not_business_days(adapter, d: date):
     assert adapter.is_business_day(d) is False
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 6, 4),    # Wednesday, no holiday
-    date(2025, 10, 1),   # Wednesday, no holiday
-    date(2025, 11, 11),  # Remembrance Day — observed in CA but TSX stays open
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 6, 4),  # Wednesday, no holiday
+        date(2025, 10, 1),  # Wednesday, no holiday
+        date(2025, 11, 11),  # Remembrance Day — observed in CA but TSX stays open
+    ],
+)
 def test_ordinary_weekdays_are_business_days(adapter, d: date):
     assert adapter.is_business_day(d) is True
 

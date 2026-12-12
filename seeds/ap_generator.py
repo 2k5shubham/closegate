@@ -36,10 +36,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
-from typing import Literal
 
 from faker import Faker
-
 
 # ---------------------------------------------------------------------------
 # Vendor catalog (saas pack — B2B SaaS infra suppliers)
@@ -57,28 +55,17 @@ class VendorSpec:
 
 
 _SAAS_VENDORS = [
-    VendorSpec("VEN-AWS-001", "AWS",
-               "GB29NWBK60161331926819", "NWBKGB2L"),
-    VendorSpec("VEN-DDG-001", "Datadog Inc.",
-               "DE89370400440532013000", "COBADEFFXXX"),
-    VendorSpec("VEN-GH-001", "GitHub, Inc.",
-               "FR1420041010050500013M02606", "PSSTFRPP"),
-    VendorSpec("VEN-VRC-001", "Vercel Inc.",
-               "ES9121000418450200051332", "CAIXESBBXXX"),
-    VendorSpec("VEN-PG-001", "PagerDuty",
-               "IT60X0542811101000000123456", "BPMOIT22XXX"),
-    VendorSpec("VEN-LIN-001", "Linear, Inc.",
-               "NL91ABNA0417164300", "ABNANL2A"),
-    VendorSpec("VEN-NTN-001", "Notion Labs",
-               "DK5000400440116243", "DABADKKK"),
-    VendorSpec("VEN-OFC-001", "Office Supplies Co",
-               "GB10MIDL40051512345678", "MIDLGB22"),
-    VendorSpec("VEN-CON-001", "Contractor — Alice Chen",
-               "US12345678901234567890", "USAAUS44XXX"),
-    VendorSpec("VEN-CON-002", "Contractor — Bob Lopez",
-               "US98765432109876543210", "USAAUS44XXX"),
-    VendorSpec("VEN-PWR-001", "Pacific Power & Light",
-               "US44455566677788889999", "BOFAUS3N"),
+    VendorSpec("VEN-AWS-001", "AWS", "GB29NWBK60161331926819", "NWBKGB2L"),
+    VendorSpec("VEN-DDG-001", "Datadog Inc.", "DE89370400440532013000", "COBADEFFXXX"),
+    VendorSpec("VEN-GH-001", "GitHub, Inc.", "FR1420041010050500013M02606", "PSSTFRPP"),
+    VendorSpec("VEN-VRC-001", "Vercel Inc.", "ES9121000418450200051332", "CAIXESBBXXX"),
+    VendorSpec("VEN-PG-001", "PagerDuty", "IT60X0542811101000000123456", "BPMOIT22XXX"),
+    VendorSpec("VEN-LIN-001", "Linear, Inc.", "NL91ABNA0417164300", "ABNANL2A"),
+    VendorSpec("VEN-NTN-001", "Notion Labs", "DK5000400440116243", "DABADKKK"),
+    VendorSpec("VEN-OFC-001", "Office Supplies Co", "GB10MIDL40051512345678", "MIDLGB22"),
+    VendorSpec("VEN-CON-001", "Contractor — Alice Chen", "US12345678901234567890", "USAAUS44XXX"),
+    VendorSpec("VEN-CON-002", "Contractor — Bob Lopez", "US98765432109876543210", "USAAUS44XXX"),
+    VendorSpec("VEN-PWR-001", "Pacific Power & Light", "US44455566677788889999", "BOFAUS3N"),
 ]
 
 
@@ -214,15 +201,17 @@ def _build_po(
         qty = Decimal(rng.randint(1, 50))
         line_total = qty * unit_price
         total += line_total
-        lines.append({
-            "line_no": i,
-            "sku": sku,
-            "description": desc,
-            "quantity": str(qty),
-            "unit_price": _amount_str(unit_price),
-            "currency": "USD",
-            "total": _amount_str(line_total),
-        })
+        lines.append(
+            {
+                "line_no": i,
+                "sku": sku,
+                "description": desc,
+                "quantity": str(qty),
+                "unit_price": _amount_str(unit_price),
+                "currency": "USD",
+                "total": _amount_str(line_total),
+            }
+        )
     day = rng.randint(1, 10)
     return {
         "po_id": f"PO-2026-04-{po_n:04d}",
@@ -259,23 +248,27 @@ def _build_clean_invoice(
         unit_price = Decimal(line["unit_price"])
         line_total = qty * unit_price
         inv_total += line_total
-        inv_lines.append({
-            "line_no": line["line_no"],
-            "po_line_no": line["line_no"],
-            "sku": line["sku"],
-            "description": line["description"],
-            "quantity": str(qty),
-            "unit_price": _amount_str(unit_price),
-            "currency": "USD",
-            "total": _amount_str(line_total),
-            "gl_account_code": _SAAS_VENDOR_TO_ACCOUNT.get(vendor.vendor_id),
-        })
-        gr_lines.append({
-            "line_no": line["line_no"],
-            "po_line_no": line["line_no"],
-            "sku": line["sku"],
-            "quantity_received": str(qty),
-        })
+        inv_lines.append(
+            {
+                "line_no": line["line_no"],
+                "po_line_no": line["line_no"],
+                "sku": line["sku"],
+                "description": line["description"],
+                "quantity": str(qty),
+                "unit_price": _amount_str(unit_price),
+                "currency": "USD",
+                "total": _amount_str(line_total),
+                "gl_account_code": _SAAS_VENDOR_TO_ACCOUNT.get(vendor.vendor_id),
+            }
+        )
+        gr_lines.append(
+            {
+                "line_no": line["line_no"],
+                "po_line_no": line["line_no"],
+                "sku": line["sku"],
+                "quantity_received": str(qty),
+            }
+        )
     invoice_day = rng.randint(15, 27)
     invoice = {
         "invoice_id": f"INV-2026-04-{invoice_n:04d}",
@@ -311,7 +304,11 @@ def _build_clean_invoice(
 
 
 def _build_anomaly_price_variance(
-    rng: random.Random, *, n: int, vendor: VendorSpec, po: dict,
+    rng: random.Random,
+    *,
+    n: int,
+    vendor: VendorSpec,
+    po: dict,
 ) -> tuple[dict, dict]:
     """Invoice unit price is 10% above PO — outside the 0.5% tolerance."""
     invoice, gr = _build_clean_invoice(rng, invoice_n=n, po=po, vendor=vendor)
@@ -330,7 +327,11 @@ def _build_anomaly_price_variance(
 
 
 def _build_anomaly_quantity_variance(
-    rng: random.Random, *, n: int, vendor: VendorSpec, po: dict,
+    rng: random.Random,
+    *,
+    n: int,
+    vendor: VendorSpec,
+    po: dict,
 ) -> tuple[dict, dict]:
     """Invoice quantities exceed received — over-billing."""
     invoice, gr = _build_clean_invoice(rng, invoice_n=n, po=po, vendor=vendor)
@@ -348,7 +349,10 @@ def _build_anomaly_quantity_variance(
 
 
 def _build_anomaly_po_not_found(
-    rng: random.Random, *, n: int, vendor: VendorSpec,
+    rng: random.Random,
+    *,
+    n: int,
+    vendor: VendorSpec,
 ) -> dict:
     """Invoice references a PO that doesn't exist."""
     invoice = {
@@ -361,17 +365,19 @@ def _build_anomaly_po_not_found(
         "invoice_date": _ts(rng, 19),
         "due_date": _ts(rng, 50),
         "state": "RECEIVED",
-        "lines": [{
-            "line_no": 1,
-            "po_line_no": 1,
-            "sku": "MYSTERY-SKU",
-            "description": "Service we don't recognize",
-            "quantity": "10",
-            "unit_price": "100.00",
-            "currency": "USD",
-            "total": "1000.00",
-            "gl_account_code": None,
-        }],
+        "lines": [
+            {
+                "line_no": 1,
+                "po_line_no": 1,
+                "sku": "MYSTERY-SKU",
+                "description": "Service we don't recognize",
+                "quantity": "10",
+                "unit_price": "100.00",
+                "currency": "USD",
+                "total": "1000.00",
+                "gl_account_code": None,
+            }
+        ],
         "currency": "USD",
         "total": "1000.00",
         "bank_iban": vendor.iban,
@@ -382,7 +388,11 @@ def _build_anomaly_po_not_found(
 
 
 def _build_anomaly_gr_not_found(
-    rng: random.Random, *, n: int, vendor: VendorSpec, po: dict,
+    rng: random.Random,
+    *,
+    n: int,
+    vendor: VendorSpec,
+    po: dict,
 ) -> dict:
     """Invoice exists, PO exists, but no GR — vendor invoiced before delivery."""
     invoice, _ = _build_clean_invoice(rng, invoice_n=n, po=po, vendor=vendor)
@@ -392,8 +402,12 @@ def _build_anomaly_gr_not_found(
 
 
 def _build_anomaly_vendor_mismatch(
-    rng: random.Random, *, n: int, real_vendor: VendorSpec,
-    impostor_vendor: VendorSpec, po: dict,
+    rng: random.Random,
+    *,
+    n: int,
+    real_vendor: VendorSpec,
+    impostor_vendor: VendorSpec,
+    po: dict,
 ) -> tuple[dict, dict]:
     """PO is for vendor A; invoice claims to be from vendor B."""
     invoice, gr = _build_clean_invoice(rng, invoice_n=n, po=po, vendor=real_vendor)
@@ -407,7 +421,11 @@ def _build_anomaly_vendor_mismatch(
 
 
 def _build_anomaly_vendor_bank_change(
-    rng: random.Random, *, n: int, vendor: VendorSpec, po: dict,
+    rng: random.Random,
+    *,
+    n: int,
+    vendor: VendorSpec,
+    po: dict,
 ) -> tuple[dict, dict]:
     """Invoice has different bank IBAN than vendor master — account-takeover."""
     invoice, gr = _build_clean_invoice(rng, invoice_n=n, po=po, vendor=vendor)
@@ -440,8 +458,7 @@ def generate(seed: int, *, n_clean_invoices: int = 30) -> _Generated:
     pos: list[dict] = []
     for i in range(1, n_clean_invoices + 1):
         vendor = rng.choice(_SAAS_VENDORS)
-        pos.append(_build_po(rng, po_n=i, vendor=vendor,
-                              requestor=requestor, approver=approver))
+        pos.append(_build_po(rng, po_n=i, vendor=vendor, requestor=requestor, approver=approver))
     out.purchase_orders.extend(pos)
 
     # 3. Generate clean invoices + GRs (the happy path)
@@ -458,93 +475,123 @@ def generate(seed: int, *, n_clean_invoices: int = 30) -> _Generated:
     extra_pos = []
     for j in range(8):
         vendor = rng.choice(_SAAS_VENDORS)
-        extra_pos.append(_build_po(rng, po_n=seq + j, vendor=vendor,
-                                    requestor=requestor, approver=approver))
+        extra_pos.append(
+            _build_po(rng, po_n=seq + j, vendor=vendor, requestor=requestor, approver=approver)
+        )
     out.purchase_orders.extend(extra_pos)
 
     # PRICE_VARIANCE
-    inv, gr = _build_anomaly_price_variance(rng, n=1, vendor=next(
-        v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[0]["vendor_id"]
-    ), po=extra_pos[0])
-    out.invoices.append(inv); out.goods_receipts.append(gr)
-    out.anomalies.append({
-        "name": "price_variance",
-        "invoice_id": inv["invoice_id"],
-        "summary": (
-            "Vendor invoiced at 10% above PO unit price — outside the 0.5% "
-            "tolerance. Expected outcome: PRICE_VARIANCE → T2 HITL."
-        ),
-    })
+    inv, gr = _build_anomaly_price_variance(
+        rng,
+        n=1,
+        vendor=next(v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[0]["vendor_id"]),
+        po=extra_pos[0],
+    )
+    out.invoices.append(inv)
+    out.goods_receipts.append(gr)
+    out.anomalies.append(
+        {
+            "name": "price_variance",
+            "invoice_id": inv["invoice_id"],
+            "summary": (
+                "Vendor invoiced at 10% above PO unit price — outside the 0.5% "
+                "tolerance. Expected outcome: PRICE_VARIANCE → T2 HITL."
+            ),
+        }
+    )
 
     # QUANTITY_VARIANCE
-    inv, gr = _build_anomaly_quantity_variance(rng, n=1, vendor=next(
-        v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[1]["vendor_id"]
-    ), po=extra_pos[1])
-    out.invoices.append(inv); out.goods_receipts.append(gr)
-    out.anomalies.append({
-        "name": "quantity_variance",
-        "invoice_id": inv["invoice_id"],
-        "summary": (
-            "Invoiced quantity is 50% above received quantity — over-billing. "
-            "Expected outcome: QUANTITY_VARIANCE → T2 HITL."
-        ),
-    })
+    inv, gr = _build_anomaly_quantity_variance(
+        rng,
+        n=1,
+        vendor=next(v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[1]["vendor_id"]),
+        po=extra_pos[1],
+    )
+    out.invoices.append(inv)
+    out.goods_receipts.append(gr)
+    out.anomalies.append(
+        {
+            "name": "quantity_variance",
+            "invoice_id": inv["invoice_id"],
+            "summary": (
+                "Invoiced quantity is 50% above received quantity — over-billing. "
+                "Expected outcome: QUANTITY_VARIANCE → T2 HITL."
+            ),
+        }
+    )
 
     # PO_NOT_FOUND
     inv = _build_anomaly_po_not_found(rng, n=1, vendor=_SAAS_VENDORS[0])
     out.invoices.append(inv)
-    out.anomalies.append({
-        "name": "po_not_found",
-        "invoice_id": inv["invoice_id"],
-        "summary": (
-            "Invoice references PO-MISSING-9999 which doesn't exist in the "
-            "buyer's PO ledger. Expected outcome: PO_NOT_FOUND → T2 HITL."
-        ),
-    })
+    out.anomalies.append(
+        {
+            "name": "po_not_found",
+            "invoice_id": inv["invoice_id"],
+            "summary": (
+                "Invoice references PO-MISSING-9999 which doesn't exist in the "
+                "buyer's PO ledger. Expected outcome: PO_NOT_FOUND → T2 HITL."
+            ),
+        }
+    )
 
     # GR_NOT_FOUND (invoice + PO present; GR deliberately omitted)
-    inv = _build_anomaly_gr_not_found(rng, n=1, vendor=next(
-        v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[2]["vendor_id"]
-    ), po=extra_pos[2])
+    inv = _build_anomaly_gr_not_found(
+        rng,
+        n=1,
+        vendor=next(v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[2]["vendor_id"]),
+        po=extra_pos[2],
+    )
     out.invoices.append(inv)
-    out.anomalies.append({
-        "name": "gr_not_found",
-        "invoice_id": inv["invoice_id"],
-        "summary": (
-            "Vendor invoiced before goods were received — no GR exists yet. "
-            "Expected outcome: GR_NOT_FOUND → T2 HITL."
-        ),
-    })
+    out.anomalies.append(
+        {
+            "name": "gr_not_found",
+            "invoice_id": inv["invoice_id"],
+            "summary": (
+                "Vendor invoiced before goods were received — no GR exists yet. "
+                "Expected outcome: GR_NOT_FOUND → T2 HITL."
+            ),
+        }
+    )
 
     # VENDOR_MISMATCH
     real = next(v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[3]["vendor_id"])
     impostor = _SAAS_VENDORS[(_SAAS_VENDORS.index(real) + 1) % len(_SAAS_VENDORS)]
-    inv, gr = _build_anomaly_vendor_mismatch(rng, n=1, real_vendor=real,
-                                              impostor_vendor=impostor, po=extra_pos[3])
-    out.invoices.append(inv); out.goods_receipts.append(gr)
-    out.anomalies.append({
-        "name": "vendor_mismatch",
-        "invoice_id": inv["invoice_id"],
-        "summary": (
-            f"Invoice claims vendor {impostor.vendor_id} but PO is for "
-            f"{real.vendor_id}. Expected outcome: VENDOR_MISMATCH → T2 HITL."
-        ),
-    })
+    inv, gr = _build_anomaly_vendor_mismatch(
+        rng, n=1, real_vendor=real, impostor_vendor=impostor, po=extra_pos[3]
+    )
+    out.invoices.append(inv)
+    out.goods_receipts.append(gr)
+    out.anomalies.append(
+        {
+            "name": "vendor_mismatch",
+            "invoice_id": inv["invoice_id"],
+            "summary": (
+                f"Invoice claims vendor {impostor.vendor_id} but PO is for "
+                f"{real.vendor_id}. Expected outcome: VENDOR_MISMATCH → T2 HITL."
+            ),
+        }
+    )
 
     # VENDOR_BANK_CHANGE — the security-sensitive scenario
-    inv, gr = _build_anomaly_vendor_bank_change(rng, n=1, vendor=next(
-        v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[4]["vendor_id"]
-    ), po=extra_pos[4])
-    out.invoices.append(inv); out.goods_receipts.append(gr)
-    out.anomalies.append({
-        "name": "vendor_bank_change",
-        "invoice_id": inv["invoice_id"],
-        "summary": (
-            "Invoice bank IBAN differs from vendor master — likely "
-            "account-takeover. Expected outcome: VENDOR_BANK_CHANGE → T2 "
-            "HITL with out-of-band verification required."
-        ),
-    })
+    inv, gr = _build_anomaly_vendor_bank_change(
+        rng,
+        n=1,
+        vendor=next(v for v in _SAAS_VENDORS if v.vendor_id == extra_pos[4]["vendor_id"]),
+        po=extra_pos[4],
+    )
+    out.invoices.append(inv)
+    out.goods_receipts.append(gr)
+    out.anomalies.append(
+        {
+            "name": "vendor_bank_change",
+            "invoice_id": inv["invoice_id"],
+            "summary": (
+                "Invoice bank IBAN differs from vendor master — likely "
+                "account-takeover. Expected outcome: VENDOR_BANK_CHANGE → T2 "
+                "HITL with out-of-band verification required."
+            ),
+        }
+    )
 
     return out
 
@@ -556,15 +603,11 @@ def generate(seed: int, *, n_clean_invoices: int = 30) -> _Generated:
 
 def _write(out_dir: Path, gen: _Generated, seed: int) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "vendor_master.json").write_text(
-        json.dumps(gen.vendor_master, indent=2)
-    )
+    (out_dir / "vendor_master.json").write_text(json.dumps(gen.vendor_master, indent=2))
     (out_dir / "purchase_orders.json").write_text(
         json.dumps(gen.purchase_orders, separators=(",", ":"))
     )
-    (out_dir / "invoices.json").write_text(
-        json.dumps(gen.invoices, separators=(",", ":"))
-    )
+    (out_dir / "invoices.json").write_text(json.dumps(gen.invoices, separators=(",", ":")))
     (out_dir / "goods_receipts.json").write_text(
         json.dumps(gen.goods_receipts, separators=(",", ":"))
     )
@@ -578,9 +621,7 @@ def _write(out_dir: Path, gen: _Generated, seed: int) -> None:
         "|---|---|---|---|\n"
     )
     for i, a in enumerate(gen.anomalies, start=1):
-        anomalies_md += (
-            f"| {i} | `{a['name']}` | `{a['invoice_id']}` | {a['summary']} |\n"
-        )
+        anomalies_md += f"| {i} | `{a['name']}` | `{a['invoice_id']}` | {a['summary']} |\n"
     (out_dir / "anomalies.md").write_text(anomalies_md)
 
 
@@ -591,14 +632,19 @@ def _write(out_dir: Path, gen: _Generated, seed: int) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="closegate AP synthetic data generator")
-    p.add_argument("--pack", choices=["saas"], default="saas",
-                   help="Which seed pack to extend (saas only for M3.2 alpha)")
-    p.add_argument("--seed", type=int, default=42,
-                   help="Deterministic seed (default 42)")
-    p.add_argument("--out", type=Path, default=None,
-                   help="Output directory (default seeds/<pack>/ap)")
-    p.add_argument("--invoices", type=int, default=30,
-                   help="Number of clean (happy-path) invoices to generate")
+    p.add_argument(
+        "--pack",
+        choices=["saas"],
+        default="saas",
+        help="Which seed pack to extend (saas only for M3.2 alpha)",
+    )
+    p.add_argument("--seed", type=int, default=42, help="Deterministic seed (default 42)")
+    p.add_argument(
+        "--out", type=Path, default=None, help="Output directory (default seeds/<pack>/ap)"
+    )
+    p.add_argument(
+        "--invoices", type=int, default=30, help="Number of clean (happy-path) invoices to generate"
+    )
     args = p.parse_args(argv)
 
     out_dir = args.out or (Path(__file__).resolve().parent / args.pack / "ap")

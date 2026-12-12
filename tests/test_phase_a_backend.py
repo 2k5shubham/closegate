@@ -11,17 +11,15 @@ Covers the new additions across:
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
 from closegate_engine.notifiers import (
-    APPROVAL_NOTIFY_EVENT,
     ESCALATION_NOTIFY_EVENT,
     EscalationEnvelope,
     NotifierDispatcher,
@@ -32,9 +30,8 @@ from closegate_engine.notifiers import (
     payload_to_escalation,
 )
 from closegate_engine.store import db as dbmod
-from closegate_engine.store.repos import EscalationRepo, MatchRepo
+from closegate_engine.store.repos import MatchRepo
 from closegate_engine.workers.outbox import DispatcherFailed
-
 
 # ---------------------------------------------------------------------------
 # Resource readers (async helpers)
@@ -86,14 +83,20 @@ async def test_entities_resource_returns_empty_when_file_absent(app):
 
 
 async def test_entities_resource_returns_parsed_file_when_present(
-    seeded_db: EngineSettings, spec: MatchingSpec, tmp_path: Path,
+    seeded_db: EngineSettings,
+    spec: MatchingSpec,
+    tmp_path: Path,
 ):
     seed = tmp_path / "seed"
     seed.mkdir()
-    (seed / "entities.json").write_text(json.dumps([
-        {"entity_id": "us", "name": "US Parent", "timezone": "America/New_York"},
-        {"entity_id": "uk", "name": "UK Sub", "timezone": "Europe/London"},
-    ]))
+    (seed / "entities.json").write_text(
+        json.dumps(
+            [
+                {"entity_id": "us", "name": "US Parent", "timezone": "America/New_York"},
+                {"entity_id": "uk", "name": "UK Sub", "timezone": "Europe/London"},
+            ]
+        )
+    )
     seeded_db.seed_dir = seed
     a, _ = build_app(settings=seeded_db, spec=spec)
     out = await _read_json(a, "recon://entities")
@@ -170,7 +173,7 @@ def _esc_envelope(**overrides) -> EscalationEnvelope:
         deeplink_url="/matches/01HX2K8MATCH?escalation=01HX2K8AY7M3KJTBNT5RGD0FZA",
         amount=Decimal("42000.00"),
         currency="USD",
-        created_at_utc=datetime(2026, 5, 16, 14, 30, tzinfo=timezone.utc),
+        created_at_utc=datetime(2026, 5, 16, 14, 30, tzinfo=UTC),
     )
     base.update(overrides)
     return EscalationEnvelope(**base)
@@ -200,6 +203,7 @@ class _RecordingEscalationNotifier:
 
     def health(self):
         from closegate_engine.notifiers import NotifierHealth
+
         return NotifierHealth(name=self.name, healthy=True)
 
     def notify_escalation(self, envelope: EscalationEnvelope) -> None:
@@ -214,6 +218,7 @@ class _NoEscalationSupport:
     def notify(self, envelope) -> None: ...
     def health(self):
         from closegate_engine.notifiers import NotifierHealth
+
         return NotifierHealth(name=self.name, healthy=True)
 
 
@@ -247,10 +252,13 @@ def test_dispatcher_does_not_invoke_notify_for_escalation_events():
 def test_dispatcher_raises_when_escalation_notifier_fails():
     class _Exploding:
         name = "exploding-esc"
+
         def notify(self, e) -> None: ...
         def health(self):
             from closegate_engine.notifiers import NotifierHealth
+
             return NotifierHealth(name=self.name, healthy=False)
+
         def notify_escalation(self, e: EscalationEnvelope) -> None:
             raise RuntimeError("boom")
 
@@ -279,10 +287,7 @@ def test_slack_escalation_quotes_reason_verbatim():
     n = SlackNotifier(channel_id="C1", web_base_url="https://app.example.com")
     env = _esc_envelope(reason="please verify the amount, looks fishy")
     blocks = n._render_escalation_blocks(env)
-    body = " ".join(
-        b.get("text", {}).get("text", "")
-        for b in blocks if b.get("type") == "section"
-    )
+    body = " ".join(b.get("text", {}).get("text", "") for b in blocks if b.get("type") == "section")
     assert "please verify the amount, looks fishy" in body
 
 
@@ -327,7 +332,9 @@ def test_teams_escalation_notify_raises_when_webhook_missing(monkeypatch):
 
 
 async def _seed_escalation(
-    app, settings: EngineSettings, *,
+    app,
+    settings: EngineSettings,
+    *,
     escalated_by: str = "human:alice",
     escalated_to: str | None = "human:bob",
 ) -> tuple[str, str]:
@@ -342,10 +349,15 @@ async def _seed_escalation(
     assert ms
     mid = ms[0].id
     auth.set_actor_id(escalated_by)
-    out = await _call_json(app, "escalate_match", {
-        "match_id": mid, "reason": "needs review",
-        "escalated_to": escalated_to,
-    })
+    out = await _call_json(
+        app,
+        "escalate_match",
+        {
+            "match_id": mid,
+            "reason": "needs review",
+            "escalated_to": escalated_to,
+        },
+    )
     return out["escalation_id"], mid
 
 
@@ -354,9 +366,14 @@ async def test_resolve_escalation_happy_path_confirm(app):
     eid, mid = await _seed_escalation(a, settings)
 
     auth.set_actor_id("human:bob")
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "RESOLVED_CONFIRM",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "RESOLVED_CONFIRM",
+        },
+    )
     assert out["status"] == "RESOLVED_CONFIRM"
     assert out["match_id"] == mid
     assert out["resolved_by"] == "human:bob"
@@ -366,7 +383,8 @@ async def test_resolve_escalation_happy_path_confirm(app):
     try:
         rows = cx.execute(
             "SELECT event_type, rationale FROM audit_events "
-            "WHERE event_type='ESCALATION_RESOLVED' AND match_id=?", (mid,),
+            "WHERE event_type='ESCALATION_RESOLVED' AND match_id=?",
+            (mid,),
         ).fetchall()
         assert len(rows) == 1
         assert "RESOLVED_CONFIRM" in rows[0]["rationale"]
@@ -379,9 +397,14 @@ async def test_resolve_escalation_rejects_wrong_addressee(app):
     eid, _ = await _seed_escalation(a, settings)
 
     auth.set_actor_id("human:carol")  # not the addressee (bob)
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "RESOLVED_CONFIRM",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "RESOLVED_CONFIRM",
+        },
+    )
     assert "error" in out
     assert "addressed to" in out["error"].lower()
 
@@ -392,9 +415,14 @@ async def test_resolve_escalation_rejects_originator_confirming_own_request(app)
     eid, _ = await _seed_escalation(a, settings, escalated_to=None)
 
     auth.set_actor_id("human:alice")  # the originator
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "RESOLVED_CONFIRM",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "RESOLVED_CONFIRM",
+        },
+    )
     assert "error" in out
     assert "segregation" in out["error"].lower()
 
@@ -404,9 +432,14 @@ async def test_originator_can_withdraw_own_escalation(app):
     eid, _ = await _seed_escalation(a, settings, escalated_to=None)
 
     auth.set_actor_id("human:alice")
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "WITHDRAWN",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "WITHDRAWN",
+        },
+    )
     assert out["status"] == "WITHDRAWN"
 
 
@@ -415,9 +448,14 @@ async def test_non_originator_cannot_withdraw(app):
     eid, _ = await _seed_escalation(a, settings, escalated_to="human:bob")
 
     auth.set_actor_id("human:bob")  # the addressee, not originator
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "WITHDRAWN",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "WITHDRAWN",
+        },
+    )
     assert "error" in out
     assert "originator" in out["error"].lower()
 
@@ -427,14 +465,24 @@ async def test_resolve_rejects_already_resolved(app):
     eid, _ = await _seed_escalation(a, settings)
 
     auth.set_actor_id("human:bob")
-    first = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "RESOLVED_REJECT",
-    })
+    first = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "RESOLVED_REJECT",
+        },
+    )
     assert first["status"] == "RESOLVED_REJECT"
 
-    second = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "RESOLVED_CONFIRM",
-    })
+    second = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "RESOLVED_CONFIRM",
+        },
+    )
     assert "error" in second
     assert "pending" in second["error"].lower()
 
@@ -444,9 +492,14 @@ async def test_resolve_rejects_invalid_resolution_value(app):
     eid, _ = await _seed_escalation(a, settings)
 
     auth.set_actor_id("human:bob")
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": eid, "resolution": "MAYBE",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": eid,
+            "resolution": "MAYBE",
+        },
+    )
     assert "error" in out
     assert "invalid resolution" in out["error"].lower()
 
@@ -454,8 +507,13 @@ async def test_resolve_rejects_invalid_resolution_value(app):
 async def test_resolve_rejects_unknown_escalation(app):
     a, settings = app
     auth.set_actor_id("human:bob")
-    out = await _call_json(a, "resolve_escalation", {
-        "escalation_id": "ESC-NOPE", "resolution": "RESOLVED_CONFIRM",
-    })
+    out = await _call_json(
+        a,
+        "resolve_escalation",
+        {
+            "escalation_id": "ESC-NOPE",
+            "resolution": "RESOLVED_CONFIRM",
+        },
+    )
     assert "error" in out
     assert "not found" in out["error"].lower()

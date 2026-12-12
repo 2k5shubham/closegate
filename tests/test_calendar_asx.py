@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-
 from closegate_policy.calendar import (
     Calendar,
     business_days_between,
@@ -19,34 +18,43 @@ def adapter():
     return for_calendar(Calendar.AU_ASX)
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 1, 1),    # New Year's Day
-    date(2025, 1, 27),   # Australia Day (observed; Jan 26 falls Sun)
-    date(2025, 4, 18),   # Good Friday
-    date(2025, 4, 25),   # ANZAC Day
-    date(2025, 6, 9),    # King's Birthday (2nd Mon June, AU national)
-    date(2025, 12, 25),  # Christmas Day
-    date(2025, 12, 26),  # Boxing Day
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 1, 1),  # New Year's Day
+        date(2025, 1, 27),  # Australia Day (observed; Jan 26 falls Sun)
+        date(2025, 4, 18),  # Good Friday
+        date(2025, 4, 25),  # ANZAC Day
+        date(2025, 6, 9),  # King's Birthday (2nd Mon June, AU national)
+        date(2025, 12, 25),  # Christmas Day
+        date(2025, 12, 26),  # Boxing Day
+    ],
+)
 def test_au_national_holidays_are_holidays(adapter, d: date):
     assert adapter.is_holiday(d) is True
     assert adapter.is_business_day(d) is False
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 1, 25),   # Saturday
-    date(2025, 1, 26),   # Sunday (Australia Day this year)
-    date(2025, 6, 7),    # Saturday
-    date(2025, 6, 8),    # Sunday
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 1, 25),  # Saturday
+        date(2025, 1, 26),  # Sunday (Australia Day this year)
+        date(2025, 6, 7),  # Saturday
+        date(2025, 6, 8),  # Sunday
+    ],
+)
 def test_weekends_are_not_business_days(adapter, d: date):
     assert adapter.is_business_day(d) is False
 
 
-@pytest.mark.parametrize("d", [
-    date(2025, 6, 4),    # Wednesday, no holiday
-    date(2025, 10, 1),   # Wednesday, no holiday
-])
+@pytest.mark.parametrize(
+    "d",
+    [
+        date(2025, 6, 4),  # Wednesday, no holiday
+        date(2025, 10, 1),  # Wednesday, no holiday
+    ],
+)
 def test_ordinary_weekdays_are_business_days(adapter, d: date):
     assert adapter.is_business_day(d) is True
 

@@ -28,9 +28,7 @@ log = logging.getLogger("mkdocs.fix_llmstxt")
 _LOCALES = ("de", "fr", "ja", "es", "it", "zh", "ko", "pt")
 
 # Matches https://<host>/<locale>/<rest>  →  groups: (host, locale, rest)
-_LOCALE_URL = re.compile(
-    r"(https?://[^/\s]+)/(" + "|".join(_LOCALES) + r")/([^\s)]*)"
-)
+_LOCALE_URL = re.compile(r"(https?://[^/\s]+)/(" + "|".join(_LOCALES) + r")/([^\s)]*)")
 
 # Matches the `/index.md` suffix the plugin tacks on. Strip it so URLs
 # resolve to the canonical HTML page.

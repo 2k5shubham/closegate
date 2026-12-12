@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
@@ -23,7 +22,6 @@ from closegate_engine.workflows.ap_three_way.models import (
 )
 from closegate_engine.workflows.ap_three_way.repos import (
     GoodsReceiptRepo,
-    InvoiceRepo,
     POrepo,
     VendorMasterRepo,
 )
@@ -38,22 +36,35 @@ def ap_app(seeded_db: EngineSettings, spec: MatchingSpec):
 def _seed_ap_baseline(settings: EngineSettings, *, with_invoice: bool = True) -> None:
     cx = dbmod.connect(settings.db_path)
     try:
-        vm = VendorMaster(vendor_id="V-ACME", name="Acme Cloud",
-                          bank_iban="GB29NWBK60161331926819")
-        po_line = POLine(line_no=1, sku="CC-XL", description="Compute",
-                         quantity=Decimal("100"), unit_price=Decimal("12.50"),
-                         currency="USD", total=Decimal("1250.00"))
-        po = PurchaseOrder(po_id="PO-2026-01", vendor_id="V-ACME",
-                           vendor_name="Acme Cloud",
-                           issued_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
-                           requested_by="human:alice", state=POState.APPROVED,
-                           lines=[po_line], currency="USD",
-                           total=Decimal("1250.00"), entity_id="us-parent")
-        gr = GoodsReceipt(gr_id="GR-2026-04-001", po_id="PO-2026-01",
-                          received_at=datetime(2026, 4, 15, tzinfo=timezone.utc),
-                          received_by="human:carol",
-                          lines=[GRLine(line_no=1, po_line_no=1, sku="CC-XL",
-                                        quantity_received=Decimal("100"))])
+        vm = VendorMaster(vendor_id="V-ACME", name="Acme Cloud", bank_iban="GB29NWBK60161331926819")
+        po_line = POLine(
+            line_no=1,
+            sku="CC-XL",
+            description="Compute",
+            quantity=Decimal("100"),
+            unit_price=Decimal("12.50"),
+            currency="USD",
+            total=Decimal("1250.00"),
+        )
+        po = PurchaseOrder(
+            po_id="PO-2026-01",
+            vendor_id="V-ACME",
+            vendor_name="Acme Cloud",
+            issued_at=datetime(2026, 4, 1, tzinfo=UTC),
+            requested_by="human:alice",
+            state=POState.APPROVED,
+            lines=[po_line],
+            currency="USD",
+            total=Decimal("1250.00"),
+            entity_id="us-parent",
+        )
+        gr = GoodsReceipt(
+            gr_id="GR-2026-04-001",
+            po_id="PO-2026-01",
+            received_at=datetime(2026, 4, 15, tzinfo=UTC),
+            received_by="human:carol",
+            lines=[GRLine(line_no=1, po_line_no=1, sku="CC-XL", quantity_received=Decimal("100"))],
+        )
         with dbmod.tx(cx):
             VendorMasterRepo.upsert(cx, vm)
             POrepo.upsert(cx, po)
@@ -83,11 +94,18 @@ def _invoice_payload(invoice_id: str = "INV-001", **overrides) -> dict:
         "invoice_number": invoice_id,
         "invoice_date": "2026-04-20T00:00:00+00:00",
         "state": "RECEIVED",
-        "lines": [{
-            "line_no": 1, "po_line_no": 1, "sku": "CC-XL",
-            "description": "Compute", "quantity": "100",
-            "unit_price": "12.50", "currency": "USD", "total": "1250.00",
-        }],
+        "lines": [
+            {
+                "line_no": 1,
+                "po_line_no": 1,
+                "sku": "CC-XL",
+                "description": "Compute",
+                "quantity": "100",
+                "unit_price": "12.50",
+                "currency": "USD",
+                "total": "1250.00",
+            }
+        ],
         "currency": "USD",
         "total": "1250.00",
         "bank_iban": "GB29NWBK60161331926819",

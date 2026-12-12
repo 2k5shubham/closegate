@@ -38,11 +38,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from closegate_engine.domain.models import AuditEvent
-from closegate_engine.store import db as dbmod
 from closegate_policy.clock import gate_now_utc
 from closegate_policy.locks import release as release_lock
 from closegate_policy.txn import atomic
+
+from closegate_engine.domain.models import AuditEvent
+from closegate_engine.store import db as dbmod
 
 logger = logging.getLogger("closegate_engine.workers.recovery_sweeper")
 
@@ -170,5 +171,6 @@ class RecoverySweeper:
                 )
         logger.info(
             "recovered stale lock key=%s age_seconds=%d",
-            key, int(age_seconds),
+            key,
+            int(age_seconds),
         )

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.identity import (
     Actor,
     ActorKind,
@@ -12,7 +11,6 @@ from closegate_policy.identity import (
     violates_dual_human,
     violates_sod,
 )
-
 
 # --- ActorKind enum ---------------------------------------------------------
 
@@ -62,11 +60,11 @@ def test_derive_actor_kind_recognised_prefixes(actor_id, expected_kind):
 @pytest.mark.parametrize(
     "actor_id",
     [
-        "alice",                    # no prefix
-        "user:alice",               # unknown prefix
-        "system:closegate",         # unknown prefix
-        "HUMAN:alice",              # case-sensitive — must be lowercase
-        "",                         # empty
+        "alice",  # no prefix
+        "user:alice",  # unknown prefix
+        "system:closegate",  # unknown prefix
+        "HUMAN:alice",  # case-sensitive — must be lowercase
+        "",  # empty
     ],
 )
 def test_derive_actor_kind_unknown_prefix_raises(actor_id):
@@ -121,48 +119,63 @@ def test_sod_two_humans_distinct_passes():
 
 
 def test_dual_human_two_distinct_humans_passes():
-    assert violates_dual_human(
-        first_actor_id="human:alice",
-        first_actor_kind=ActorKind.HUMAN,
-        second_actor_id="human:bob",
-        second_actor_kind=ActorKind.HUMAN,
-    ) is False
+    assert (
+        violates_dual_human(
+            first_actor_id="human:alice",
+            first_actor_kind=ActorKind.HUMAN,
+            second_actor_id="human:bob",
+            second_actor_kind=ActorKind.HUMAN,
+        )
+        is False
+    )
 
 
 def test_dual_human_same_person_violates():
-    assert violates_dual_human(
-        first_actor_id="human:alice",
-        first_actor_kind=ActorKind.HUMAN,
-        second_actor_id="human:alice",
-        second_actor_kind=ActorKind.HUMAN,
-    ) is True
+    assert (
+        violates_dual_human(
+            first_actor_id="human:alice",
+            first_actor_kind=ActorKind.HUMAN,
+            second_actor_id="human:alice",
+            second_actor_kind=ActorKind.HUMAN,
+        )
+        is True
+    )
 
 
 def test_dual_human_llm_actor_violates():
     """LLM actors are structurally excluded from T3 dual-human transitions."""
-    assert violates_dual_human(
-        first_actor_id="human:alice",
-        first_actor_kind=ActorKind.HUMAN,
-        second_actor_id="llm:s1",
-        second_actor_kind=ActorKind.LLM,
-    ) is True
+    assert (
+        violates_dual_human(
+            first_actor_id="human:alice",
+            first_actor_kind=ActorKind.HUMAN,
+            second_actor_id="llm:s1",
+            second_actor_kind=ActorKind.LLM,
+        )
+        is True
+    )
 
 
 def test_dual_human_engine_actor_violates():
     """Engine actors are also excluded — only humans count."""
-    assert violates_dual_human(
-        first_actor_id="human:alice",
-        first_actor_kind=ActorKind.HUMAN,
-        second_actor_id="engine:v1",
-        second_actor_kind=ActorKind.ENGINE,
-    ) is True
+    assert (
+        violates_dual_human(
+            first_actor_id="human:alice",
+            first_actor_kind=ActorKind.HUMAN,
+            second_actor_id="engine:v1",
+            second_actor_kind=ActorKind.ENGINE,
+        )
+        is True
+    )
 
 
 def test_dual_human_accepts_string_kinds():
     """The function accepts ActorKind enums or raw strings ("human", "llm")."""
-    assert violates_dual_human(
-        first_actor_id="human:alice",
-        first_actor_kind="human",
-        second_actor_id="human:bob",
-        second_actor_kind="human",
-    ) is False
+    assert (
+        violates_dual_human(
+            first_actor_id="human:alice",
+            first_actor_kind="human",
+            second_actor_id="human:bob",
+            second_actor_kind="human",
+        )
+        is False
+    )

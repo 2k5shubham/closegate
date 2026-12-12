@@ -25,6 +25,7 @@ from collections.abc import Callable, Iterator
 from datetime import datetime
 
 from closegate_policy.clock import gate_now_utc
+
 from closegate_engine.ingest.base import (
     AdapterHealth,
     IngestedEntry,

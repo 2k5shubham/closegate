@@ -7,9 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.ingest import (
-    AdapterHealth,
     IngestedEntry,
     IngestionAdapter,
     Period,
@@ -95,6 +93,7 @@ def test_json_seed_schema_fingerprint_stable():
 
 def _write_csv(tmp_path: Path, rows: list[dict]) -> Path:
     import csv as _csv
+
     p = tmp_path / "rows.csv"
     if not rows:
         p.write_text("")
@@ -107,16 +106,19 @@ def _write_csv(tmp_path: Path, rows: list[dict]) -> Path:
 
 
 def test_csv_adapter_decimal_round_trip(tmp_path):
-    path = _write_csv(tmp_path, [
-        {
-            "id": "TX-1",
-            "code": "1100",
-            "name": "Cash",
-            "amt": "1234.56",
-            "ccy": "USD",
-            "when": "2026-04-30T15:30:00+00:00",
-        },
-    ])
+    path = _write_csv(
+        tmp_path,
+        [
+            {
+                "id": "TX-1",
+                "code": "1100",
+                "name": "Cash",
+                "amt": "1234.56",
+                "ccy": "USD",
+                "when": "2026-04-30T15:30:00+00:00",
+            },
+        ],
+    )
     adapter = CsvAdapter(
         path=path,
         side="GL",
@@ -140,15 +142,29 @@ def test_csv_adapter_decimal_round_trip(tmp_path):
 
 
 def test_csv_adapter_rejects_naive_timestamp_without_default(tmp_path):
-    path = _write_csv(tmp_path, [
-        {"id": "x", "code": "1", "name": "n", "amt": "1.00", "ccy": "USD", "when": "2026-04-30T15:30:00"},
-    ])
+    path = _write_csv(
+        tmp_path,
+        [
+            {
+                "id": "x",
+                "code": "1",
+                "name": "n",
+                "amt": "1.00",
+                "ccy": "USD",
+                "when": "2026-04-30T15:30:00",
+            },
+        ],
+    )
     adapter = CsvAdapter(
         path=path,
         side="GL",
         column_map={
-            "entry_id": "id", "account_code": "code", "account_name": "name",
-            "amount": "amt", "currency": "ccy", "ts": "when",
+            "entry_id": "id",
+            "account_code": "code",
+            "account_name": "name",
+            "amount": "amt",
+            "currency": "ccy",
+            "ts": "when",
         },
     )
     with pytest.raises(ValueError, match="naive"):
@@ -156,15 +172,29 @@ def test_csv_adapter_rejects_naive_timestamp_without_default(tmp_path):
 
 
 def test_csv_adapter_applies_timezone_default(tmp_path):
-    path = _write_csv(tmp_path, [
-        {"id": "x", "code": "1", "name": "n", "amt": "1.00", "ccy": "USD", "when": "2026-04-30T15:30:00"},
-    ])
+    path = _write_csv(
+        tmp_path,
+        [
+            {
+                "id": "x",
+                "code": "1",
+                "name": "n",
+                "amt": "1.00",
+                "ccy": "USD",
+                "when": "2026-04-30T15:30:00",
+            },
+        ],
+    )
     adapter = CsvAdapter(
         path=path,
         side="GL",
         column_map={
-            "entry_id": "id", "account_code": "code", "account_name": "name",
-            "amount": "amt", "currency": "ccy", "ts": "when",
+            "entry_id": "id",
+            "account_code": "code",
+            "account_name": "name",
+            "amount": "amt",
+            "currency": "ccy",
+            "ts": "when",
         },
         timezone_default="America/New_York",
     )
@@ -190,23 +220,41 @@ def test_csv_adapter_unknown_field_in_map(tmp_path):
             path=path,
             side="GL",
             column_map={
-                "entry_id": "a", "account_code": "a", "account_name": "a",
-                "amount": "a", "currency": "a", "ts": "a",
+                "entry_id": "a",
+                "account_code": "a",
+                "account_name": "a",
+                "amount": "a",
+                "currency": "a",
+                "ts": "a",
                 "what_is_this": "a",  # unknown
             },
         )
 
 
 def test_csv_adapter_amount_garbage_raises(tmp_path):
-    path = _write_csv(tmp_path, [
-        {"id": "x", "code": "1", "name": "n", "amt": "not-a-number", "ccy": "USD", "when": "2026-04-30T15:30:00Z"},
-    ])
+    path = _write_csv(
+        tmp_path,
+        [
+            {
+                "id": "x",
+                "code": "1",
+                "name": "n",
+                "amt": "not-a-number",
+                "ccy": "USD",
+                "when": "2026-04-30T15:30:00Z",
+            },
+        ],
+    )
     adapter = CsvAdapter(
         path=path,
         side="GL",
         column_map={
-            "entry_id": "id", "account_code": "code", "account_name": "name",
-            "amount": "amt", "currency": "ccy", "ts": "when",
+            "entry_id": "id",
+            "account_code": "code",
+            "account_name": "name",
+            "amount": "amt",
+            "currency": "ccy",
+            "ts": "when",
         },
     )
     with pytest.raises(ValueError, match="cannot parse amount"):

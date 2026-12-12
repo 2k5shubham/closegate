@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from closegate_agent.agent.system_prompt import render_system_prompt
 from closegate_engine.config import load_matching_spec
 

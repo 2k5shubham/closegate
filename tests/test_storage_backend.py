@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.store.backend import (
     PostgresBackend,
     PostgresBackendNotImplemented,
@@ -14,7 +13,6 @@ from closegate_engine.store.backend import (
     get_backend,
     register_backend,
 )
-
 
 # ---------------------------------------------------------------------------
 # Protocol conformance
@@ -51,9 +49,7 @@ def test_sqlite_backend_connect_open_apply_tx(tmp_path: Path):
                 "INSERT INTO actors(id, kind, display_name) "
                 "VALUES ('human:test', 'human', 'Test User')"
             )
-        rows = cx.execute(
-            "SELECT id, kind FROM actors WHERE id='human:test'"
-        ).fetchall()
+        rows = cx.execute("SELECT id, kind FROM actors WHERE id='human:test'").fetchall()
         assert len(rows) == 1
         assert rows[0]["id"] == "human:test"
     finally:
@@ -72,9 +68,7 @@ def test_sqlite_tx_rolls_back_on_exception(tmp_path: Path):
                     "VALUES ('human:rollback-me', 'human', 'should not exist')"
                 )
                 raise RuntimeError("boom")
-        rows = cx.execute(
-            "SELECT * FROM actors WHERE id='human:rollback-me'"
-        ).fetchall()
+        rows = cx.execute("SELECT * FROM actors WHERE id='human:rollback-me'").fetchall()
         assert rows == [], "transaction should have rolled back"
     finally:
         cx.close()
@@ -138,13 +132,20 @@ def test_get_backend_unknown_name_raises():
 def test_register_backend_makes_a_custom_backend_resolvable():
     class _DummyBackend:
         name = "dummy"
-        def connect(self, *, path_or_dsn): return None
-        def apply_schema(self, cx): return None
+
+        def connect(self, *, path_or_dsn):
+            return None
+
+        def apply_schema(self, cx):
+            return None
+
         def tx(self, cx):
             from contextlib import contextmanager
+
             @contextmanager
             def _ctx():
                 yield None
+
             return _ctx()
 
     dummy = _DummyBackend()
@@ -154,4 +155,5 @@ def test_register_backend_makes_a_custom_backend_resolvable():
     finally:
         # Clean up registry so the test doesn't leak.
         from closegate_engine.store import backend as _b
+
         _b._BACKENDS.pop("dummy", None)

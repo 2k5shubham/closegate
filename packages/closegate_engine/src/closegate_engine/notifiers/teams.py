@@ -92,9 +92,7 @@ class TeamsNotifier:
 
         url = os.environ.get(self.webhook_url_env)
         if not url:
-            raise TeamsPostFailed(
-                f"{self.webhook_url_env} not set; cannot post to Teams"
-            )
+            raise TeamsPostFailed(f"{self.webhook_url_env} not set; cannot post to Teams")
 
         try:
             response = httpx.post(
@@ -135,9 +133,7 @@ class TeamsNotifier:
         for incoming-webhook POSTs.
         """
         amount_str = (
-            f"{envelope.currency or ''} {envelope.amount}"
-            if envelope.amount is not None
-            else "—"
+            f"{envelope.currency or ''} {envelope.amount}" if envelope.amount is not None else "—"
         ).strip()
         url = f"{self.web_base_url}/approvals/{envelope.envelope_id}"
         tier_color = {"T2": "Warning", "T3": "Attention"}.get(envelope.tier, "Default")
@@ -194,12 +190,15 @@ class TeamsNotifier:
             },
         ]
         if envelope.aged_business_days is not None and envelope.aged_business_days > 0:
-            body.insert(2, {
-                "type": "TextBlock",
-                "text": f"⏳ Aged {envelope.aged_business_days} business days — escalation imminent.",
-                "color": "Attention",
-                "wrap": True,
-            })
+            body.insert(
+                2,
+                {
+                    "type": "TextBlock",
+                    "text": f"⏳ Aged {envelope.aged_business_days} business days — escalation imminent.",
+                    "color": "Attention",
+                    "wrap": True,
+                },
+            )
 
         return {
             "type": "message",
@@ -233,9 +232,7 @@ class TeamsNotifier:
     def _render_escalation_card(self, envelope: EscalationEnvelope) -> dict[str, Any]:
         """Adaptive Card 1.5 payload for an escalation envelope."""
         amount_str = (
-            f"{envelope.currency or ''} {envelope.amount}"
-            if envelope.amount is not None
-            else "—"
+            f"{envelope.currency or ''} {envelope.amount}" if envelope.amount is not None else "—"
         ).strip()
         url = f"{self.web_base_url}/matches/{envelope.match_id}?escalation={envelope.escalation_id}"
         target = envelope.escalated_to or "any approver"
@@ -251,8 +248,7 @@ class TeamsNotifier:
             {
                 "type": "TextBlock",
                 "text": (
-                    f"{envelope.escalated_by} escalated match "
-                    f"{envelope.match_id} to {target}."
+                    f"{envelope.escalated_by} escalated match {envelope.match_id} to {target}."
                 ),
                 "wrap": True,
                 "weight": "Bolder",

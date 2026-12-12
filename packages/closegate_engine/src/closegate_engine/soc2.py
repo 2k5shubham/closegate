@@ -26,7 +26,7 @@ import sqlite3
 import subprocess
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -69,9 +69,17 @@ def _query_audit_sample(
         stride = len(rows) // sample_size
         sampled = [rows[i] for i in range(0, len(rows), stride)][:sample_size]
 
-    cols = ["id", "ts", "actor_id", "event_type", "match_id", "entry_id",
-            "rationale", "payload_json"]
-    return [dict(zip(cols, r)) for r in sampled]
+    cols = [
+        "id",
+        "ts",
+        "actor_id",
+        "event_type",
+        "match_id",
+        "entry_id",
+        "rationale",
+        "payload_json",
+    ]
+    return [dict(zip(cols, r, strict=True)) for r in sampled]
 
 
 def _query_actors(conn: sqlite3.Connection, since: str, until: str) -> list[dict[str, Any]]:
@@ -87,14 +95,11 @@ def _query_actors(conn: sqlite3.Connection, since: str, until: str) -> list[dict
         (since, until),
     ).fetchall()
     return [
-        {"actor_id": r[0], "event_count": r[1], "first_seen": r[2], "last_seen": r[3]}
-        for r in rows
+        {"actor_id": r[0], "event_count": r[1], "first_seen": r[2], "last_seen": r[3]} for r in rows
     ]
 
 
-def _query_dead_letters(
-    conn: sqlite3.Connection, since: str, until: str
-) -> list[dict[str, Any]]:
+def _query_dead_letters(conn: sqlite3.Connection, since: str, until: str) -> list[dict[str, Any]]:
     # Outbox table may not exist on older deployments; degrade gracefully.
     try:
         rows = conn.execute(
@@ -110,7 +115,7 @@ def _query_dead_letters(
     except sqlite3.OperationalError:
         return []
     cols = ["id", "event_type", "status", "attempts", "error", "created_at", "updated_at"]
-    return [dict(zip(cols, r)) for r in rows]
+    return [dict(zip(cols, r, strict=True)) for r in rows]
 
 
 def _rows_to_csv_bytes(rows: list[dict[str, Any]], columns: list[str]) -> bytes:
@@ -130,11 +135,15 @@ def _collect_policy_versions(repo_root: Path, since: str, until: str) -> list[di
     try:
         out = subprocess.check_output(
             [
-                "git", "-C", str(repo_root),
+                "git",
+                "-C",
+                str(repo_root),
                 "log",
-                f"--since={since}", f"--until={until}",
+                f"--since={since}",
+                f"--until={until}",
                 "--pretty=format:%H|%aI|%s",
-                "--", "policy.yaml",
+                "--",
+                "policy.yaml",
             ],
             stderr=subprocess.DEVNULL,
             text=True,
@@ -194,8 +203,7 @@ def build_evidence_bundle(
 
     bundle.files["audit_events_sample.csv"] = _rows_to_csv_bytes(
         audit_sample,
-        ["id", "ts", "actor_id", "event_type", "match_id", "entry_id",
-         "rationale", "payload_json"],
+        ["id", "ts", "actor_id", "event_type", "match_id", "entry_id", "rationale", "payload_json"],
     )
     bundle.files["actors.csv"] = _rows_to_csv_bytes(
         actors, ["actor_id", "event_count", "first_seen", "last_seen"]
@@ -221,7 +229,7 @@ def build_evidence_bundle(
     bundle.readme_lines = [
         "# SOC 2 evidence bundle",
         "",
-        f"- Generated: {datetime.now(timezone.utc).isoformat()}",
+        f"- Generated: {datetime.now(UTC).isoformat()}",
         f"- Window: {since} → {until}",
         f"- Source DB: {db_path}",
         f"- Audit sample size: {len(audit_sample)} of available rows in window",
@@ -338,7 +346,7 @@ def evaluate_monitor(repo_root: Path) -> MonitorReport:
         for d in DETERMINISTIC_DIMENSIONS:
             rows.append(MonitorRow(d, "MISSING", "no eval run available", False))
         return MonitorReport(
-            generated_at=datetime.now(timezone.utc).isoformat(),
+            generated_at=datetime.now(UTC).isoformat(),
             eval_run_id=None,
             deterministic_rows=rows,
             overall_ok=False,
@@ -362,7 +370,7 @@ def evaluate_monitor(repo_root: Path) -> MonitorReport:
 
     overall_ok = all(r.threshold_met for r in rows if r.status != "SKIPPED")
     return MonitorReport(
-        generated_at=datetime.now(timezone.utc).isoformat(),
+        generated_at=datetime.now(UTC).isoformat(),
         eval_run_id=run_id,
         deterministic_rows=rows,
         overall_ok=overall_ok,
@@ -395,8 +403,7 @@ def post_to_slack(webhook_url: str, report: MonitorReport) -> None:
         f":closegate: SOC 2 monitor — run `{report.eval_run_id or '?'}` — "
         f"OK {ok_count} · FAIL {fail_count} · MISSING {missing_count}\n"
         + "\n".join(
-            f"• {r.dimension}: {r.status} — {r.headline}"
-            for r in report.deterministic_rows
+            f"• {r.dimension}: {r.status} — {r.headline}" for r in report.deterministic_rows
         )
     )
     body = json.dumps({"text": text}).encode("utf-8")

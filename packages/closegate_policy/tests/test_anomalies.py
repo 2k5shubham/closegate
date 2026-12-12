@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-
-import pytest
 
 from closegate_policy.anomalies import (
     AnomalySeverity,
@@ -18,7 +16,6 @@ from closegate_policy.anomalies import (
     register_detector,
     registered_detectors,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -45,7 +42,7 @@ def _entry(
         currency=currency,
         reference=reference,
         counterparty=counterparty,
-        ts=ts or datetime(2026, 5, 15, tzinfo=timezone.utc),
+        ts=ts or datetime(2026, 5, 15, tzinfo=UTC),
         state=state,
     )
 
@@ -142,10 +139,8 @@ def test_duplicate_reference_distinct_accounts_no_signal():
 
 def test_duplicate_reference_outside_lookback_ignored():
     entries = [
-        _entry(entry_id="E-1", reference="INV-100",
-               ts=datetime(2026, 4, 1, tzinfo=timezone.utc)),
-        _entry(entry_id="E-2", reference="INV-100",
-               ts=datetime(2026, 5, 15, tzinfo=timezone.utc)),
+        _entry(entry_id="E-1", reference="INV-100", ts=datetime(2026, 4, 1, tzinfo=UTC)),
+        _entry(entry_id="E-2", reference="INV-100", ts=datetime(2026, 5, 15, tzinfo=UTC)),
     ]
     # Lookback 7 days — E-1 is 44 days before E-2; filtered out.
     out = detect_duplicate_references(entries, _ctx(lookback_days=7))
@@ -163,7 +158,8 @@ def test_sensitive_account_only_emits_for_listed_accounts():
         _entry(entry_id="E-2", account_code="1110"),
     ]
     out = detect_sensitive_account_postings(
-        entries, _ctx(sensitive_accounts=["1030"]),
+        entries,
+        _ctx(sensitive_accounts=["1030"]),
     )
     assert len(out) == 1
     assert out[0].linked_entry_ids == ["E-1"]
@@ -172,7 +168,8 @@ def test_sensitive_account_only_emits_for_listed_accounts():
 def test_sensitive_account_signal_is_high_severity():
     entries = [_entry(entry_id="E-1", account_code="1030")]
     out = detect_sensitive_account_postings(
-        entries, _ctx(sensitive_accounts=["1030"]),
+        entries,
+        _ctx(sensitive_accounts=["1030"]),
     )
     assert out[0].severity == AnomalySeverity.HIGH
 
@@ -191,7 +188,8 @@ def test_sensitive_account_resolved_entries_not_flagged():
         _entry(entry_id="E-2", account_code="1030", state="UNMATCHED"),
     ]
     out = detect_sensitive_account_postings(
-        entries, _ctx(sensitive_accounts=["1030"]),
+        entries,
+        _ctx(sensitive_accounts=["1030"]),
     )
     assert [s.linked_entry_ids[0] for s in out] == ["E-2"]
 
@@ -250,8 +248,8 @@ def test_detect_all_runs_every_registered_detector():
 
 def test_detect_all_sorts_high_severity_first():
     entries = [
-        _entry(entry_id="E-1", amount="9950.00"),                       # MEDIUM
-        _entry(entry_id="E-2", account_code="1030", state="UNMATCHED"), # HIGH
+        _entry(entry_id="E-1", amount="9950.00"),  # MEDIUM
+        _entry(entry_id="E-2", account_code="1030", state="UNMATCHED"),  # HIGH
     ]
     out = detect_all(entries, _ctx(sensitive_accounts=["1030"]))
     assert out[0].severity == AnomalySeverity.HIGH
@@ -270,6 +268,7 @@ def test_signal_to_dict_is_json_safe():
     out = detect_round_fat_finger(entries, _ctx(threshold="10000"))
     payload = out[0].to_dict()
     import json
+
     rendered = json.dumps(payload)  # must not raise
     assert "9950" in rendered
     assert payload["severity"] == "MEDIUM"
@@ -285,9 +284,7 @@ def test_register_custom_detector_runs_in_detect_all():
 
     def _always_finds(entries, ctx):
         return [
-            __import__(
-                "closegate_policy.anomalies", fromlist=["AnomalySignal"]
-            ).AnomalySignal(
+            __import__("closegate_policy.anomalies", fromlist=["AnomalySignal"]).AnomalySignal(
                 signal="TEST_FOUND",
                 severity=AnomalySeverity.LOW,
                 explanation="test",
@@ -301,5 +298,6 @@ def test_register_custom_detector_runs_in_detect_all():
     finally:
         # Pop the test detector so it doesn't leak.
         from closegate_policy import anomalies as _m
+
         _m._DETECTORS.pop()
         assert len(registered_detectors()) == initial_count

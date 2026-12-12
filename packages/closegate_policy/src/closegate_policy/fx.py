@@ -34,9 +34,9 @@ from __future__ import annotations
 import logging
 import os
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 logger = logging.getLogger("closegate_policy.fx")
 
@@ -152,8 +152,9 @@ class FixedRateAdapter:
 
     @classmethod
     def from_pair_strings(
-        cls, pairs: dict[str, str | Decimal] | None = None,
-    ) -> "FixedRateAdapter":
+        cls,
+        pairs: dict[str, str | Decimal] | None = None,
+    ) -> FixedRateAdapter:
         """Build from ``{"EUR:USD": "1.10", ...}`` strings (the policy.yaml shape)."""
         rates: dict[tuple[str, str], Decimal] = {}
         for key, value in (pairs or {}).items():
@@ -167,7 +168,10 @@ class FixedRateAdapter:
         return cls(rates=rates)
 
     def get_rate(
-        self, from_currency: str, to_currency: str, as_of: date,
+        self,
+        from_currency: str,
+        to_currency: str,
+        as_of: date,
     ) -> FxRate:
         src = from_currency.upper()
         dst = to_currency.upper()
@@ -223,7 +227,10 @@ class EcbDailyRatesAdapter:
     ECB_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 
     def get_rate(
-        self, from_currency: str, to_currency: str, as_of: date,
+        self,
+        from_currency: str,
+        to_currency: str,
+        as_of: date,
     ) -> FxRate:
         src = from_currency.upper()
         dst = to_currency.upper()
@@ -253,15 +260,16 @@ class EcbDailyRatesAdapter:
         return self._cache_eur_rates[currency]
 
     def _ensure_cache(self) -> None:
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         if self._cache_loaded_at is not None:
-            age = (datetime.now(timezone.utc) - self._cache_loaded_at).total_seconds()
+            age = (datetime.now(UTC) - self._cache_loaded_at).total_seconds()
             if age < self.ttl_seconds:
                 return
 
         try:
             import httpx
+
             resp = httpx.get(self.ECB_URL, timeout=self.timeout_seconds)
             resp.raise_for_status()
             as_of, rates = _parse_ecb_xml(resp.text)
@@ -275,10 +283,9 @@ class EcbDailyRatesAdapter:
 
         self._cache_as_of = as_of
         self._cache_eur_rates = rates
-        self._cache_loaded_at = datetime.now(timezone.utc)
+        self._cache_loaded_at = datetime.now(UTC)
 
     def health(self) -> AdapterHealth:
-        from datetime import datetime, timezone
 
         if self._cache_loaded_at is None:
             return AdapterHealth(
@@ -347,7 +354,10 @@ class OpenExchangeRatesAdapter:
     base_url: str = "https://openexchangerates.org/api"
 
     def get_rate(
-        self, from_currency: str, to_currency: str, as_of: date,
+        self,
+        from_currency: str,
+        to_currency: str,
+        as_of: date,
     ) -> FxRate:
         if not os.environ.get(self.api_key_env):
             raise FxRateError(

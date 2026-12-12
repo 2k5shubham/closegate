@@ -84,7 +84,6 @@ from closegate_engine.ingest.base import (
     SourceKind,
 )
 
-
 _SCHEMA_VERSION = "merge/v1-2026-04"
 
 
@@ -109,8 +108,8 @@ class MergeAdapter:
 
     def list_periods(self) -> list[Period]:
         """Default: 13 most-recent calendar months."""
-        from datetime import date
         from calendar import monthrange
+        from datetime import date
 
         today = gate_now_utc().date()
         periods: list[Period] = []
@@ -118,12 +117,14 @@ class MergeAdapter:
         for _ in range(13):
             start = date(year, month, 1)
             end = date(year, month, monthrange(year, month)[1])
-            periods.append(Period(
-                key=f"{year:04d}-{month:02d}",
-                label=f"{start.strftime('%B %Y')}",
-                start=start,
-                end=end,
-            ))
+            periods.append(
+                Period(
+                    key=f"{year:04d}-{month:02d}",
+                    label=f"{start.strftime('%B %Y')}",
+                    start=start,
+                    end=end,
+                )
+            )
             month -= 1
             if month == 0:
                 month = 12
@@ -146,8 +147,7 @@ class MergeAdapter:
         import os
 
         missing = [
-            env for env in (self.api_key_env, self.account_token_env)
-            if not os.environ.get(env)
+            env for env in (self.api_key_env, self.account_token_env) if not os.environ.get(env)
         ]
         if missing:
             return AdapterHealth(

@@ -22,7 +22,6 @@ import os
 import secrets
 import time
 
-import httpx
 from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from itsdangerous import BadSignature, URLSafeTimedSerializer
@@ -74,11 +73,13 @@ def _build_router(config: OIDCConfig) -> APIRouter:
         # PKCE: generate verifier + challenge.
         verifier = secrets.token_urlsafe(48)
         # state: random + signed so we can validate it on callback.
-        state_token = _state_serializer().dumps({
-            "verifier": verifier,
-            "next": next,
-            "ts": time.time(),
-        })
+        state_token = _state_serializer().dumps(
+            {
+                "verifier": verifier,
+                "next": next,
+                "ts": time.time(),
+            }
+        )
 
         async with oauth_client(config) as client:
             url, _state = client.create_authorization_url(
@@ -110,11 +111,9 @@ def _build_router(config: OIDCConfig) -> APIRouter:
         if not state_cookie:
             raise HTTPException(status_code=400, detail="missing OAuth state cookie")
         try:
-            state_payload = _state_serializer().loads(
-                state_cookie, max_age=STATE_TTL_SECONDS
-            )
+            state_payload = _state_serializer().loads(state_cookie, max_age=STATE_TTL_SECONDS)
         except BadSignature:
-            raise HTTPException(status_code=400, detail="invalid OAuth state")
+            raise HTTPException(status_code=400, detail="invalid OAuth state") from None
         verifier = state_payload["verifier"]
         next_url = state_payload.get("next", "/")
 

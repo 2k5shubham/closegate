@@ -12,19 +12,17 @@ under the AP-workflow section (or defaults below).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
 
 from closegate_engine.workflows.ap_three_way.models import (
     GoodsReceipt,
     Invoice,
-    InvoiceLine,
     MatchOutcome,
     POLine,
     PurchaseOrder,
     ThreeWayMatch,
     VendorMaster,
 )
-
 
 # ---------------------------------------------------------------------------
 # Tolerance config (defaults; override via policy.yaml `ap_three_way:` section)
@@ -36,13 +34,13 @@ class MatcherConfig:
     """Tolerance + behavior knobs for the three-way matcher."""
 
     # Per-line price tolerance: max(absolute, percent * unit_price)
-    price_tolerance_absolute: Decimal = Decimal("0.05")   # 5 cents per unit
-    price_tolerance_pct: Decimal = Decimal("0.005")        # 0.5%
+    price_tolerance_absolute: Decimal = Decimal("0.05")  # 5 cents per unit
+    price_tolerance_pct: Decimal = Decimal("0.005")  # 0.5%
 
     # Per-line quantity tolerance: invoiced may be ≤ received + tolerance
     # (some vendors invoice slightly more than received due to rounding;
     # if your tolerance is zero, you'll surface lots of small variances).
-    quantity_tolerance_absolute: Decimal = Decimal("0")    # strict by default
+    quantity_tolerance_absolute: Decimal = Decimal("0")  # strict by default
 
     # Whether to flag invoices with no PO as PO_NOT_FOUND or accept "no-PO" invoices
     # (some categories — utilities, tax — don't have POs).
@@ -170,9 +168,7 @@ class ThreeWayMatcher:
             )
 
         if invoice.vendor_id != po.vendor_id:
-            variances["vendor"] = (
-                f"invoice vendor {invoice.vendor_id} ≠ PO vendor {po.vendor_id}"
-            )
+            variances["vendor"] = f"invoice vendor {invoice.vendor_id} ≠ PO vendor {po.vendor_id}"
             return ThreeWayMatch(
                 match_id=match_id,
                 invoice_id=invoice.invoice_id,
@@ -238,8 +234,7 @@ class ThreeWayMatcher:
                     outcome=MatchOutcome.QUANTITY_VARIANCE,
                     proposed_by=proposed_by,
                     rationale=(
-                        f"Line {inv_line.line_no}: invoiced quantity exceeds "
-                        f"received quantity."
+                        f"Line {inv_line.line_no}: invoiced quantity exceeds received quantity."
                     ),
                     variances=variances,
                 )
@@ -256,8 +251,7 @@ class ThreeWayMatcher:
                     outcome=MatchOutcome.PRICE_VARIANCE,
                     proposed_by=proposed_by,
                     rationale=(
-                        f"Line {inv_line.line_no}: unit price differs from PO "
-                        f"beyond tolerance."
+                        f"Line {inv_line.line_no}: unit price differs from PO beyond tolerance."
                     ),
                     variances=variances,
                 )

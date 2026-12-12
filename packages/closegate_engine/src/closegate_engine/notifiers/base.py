@@ -23,14 +23,14 @@ class ApprovalEnvelope:
     so notifiers can stay decoupled from internal models.
     """
 
-    envelope_id: str               # ULID; same id surfaced in the inbox
-    workflow: str                  # 'reconciliation' | 'ap_three_way' | ...
-    summary: str                   # one-line human-readable
-    deeplink_url: str              # canonical web URL where the action lives
-    rule_text: str                 # verbatim policy clause
-    rule_source: str               # 'policy.yaml#...' pointer
-    tier: str                      # 'T2' | 'T3'
-    requested_by: str              # actor_id (display label upstream)
+    envelope_id: str  # ULID; same id surfaced in the inbox
+    workflow: str  # 'reconciliation' | 'ap_three_way' | ...
+    summary: str  # one-line human-readable
+    deeplink_url: str  # canonical web URL where the action lives
+    rule_text: str  # verbatim policy clause
+    rule_source: str  # 'policy.yaml#...' pointer
+    tier: str  # 'T2' | 'T3'
+    requested_by: str  # actor_id (display label upstream)
     amount: Decimal | None = None
     currency: str | None = None
     requires_distinct_from: list[str] = field(default_factory=list)
@@ -47,13 +47,13 @@ class EscalationEnvelope:
     deeplink back to the canonical web record.
     """
 
-    escalation_id: str             # ULID — matches escalations.id
-    match_id: str                  # the proposed match being escalated
-    workflow: str                  # 'reconciliation' | 'ap_three_way' | ...
-    escalated_by: str              # actor_id of the requestor
-    escalated_to: str | None       # named approver or None for "any manager"
-    reason: str                    # verbatim free-form text
-    deeplink_url: str              # canonical web URL — open this to act
+    escalation_id: str  # ULID — matches escalations.id
+    match_id: str  # the proposed match being escalated
+    workflow: str  # 'reconciliation' | 'ap_three_way' | ...
+    escalated_by: str  # actor_id of the requestor
+    escalated_to: str | None  # named approver or None for "any manager"
+    reason: str  # verbatim free-form text
+    deeplink_url: str  # canonical web URL — open this to act
     amount: Decimal | None = None
     currency: str | None = None
     created_at_utc: datetime | None = None

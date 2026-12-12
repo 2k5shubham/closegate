@@ -72,7 +72,7 @@ class Invariant:
     """
 
     name: str
-    check: Callable[["StateMachine", str | None, Transition | None], bool]
+    check: Callable[[StateMachine, str | None, Transition | None], bool]
     description: str | None = None
 
 
@@ -102,9 +102,7 @@ class StateMachine:
         # Terminal must be a subset of states.
         if not self.terminal <= self.states:
             extra = self.terminal - self.states
-            raise ValueError(
-                f"FSM {self.name!r} terminal states {sorted(extra)} not in states"
-            )
+            raise ValueError(f"FSM {self.name!r} terminal states {sorted(extra)} not in states")
         # Build indices and validate transitions.
         self._by_from = {}
         self._by_name = {}
@@ -127,8 +125,7 @@ class StateMachine:
             key = (t.from_state, t.name)
             if key in self._by_name:
                 raise ValueError(
-                    f"FSM {self.name!r}: duplicate transition {t.name!r} "
-                    f"from {t.from_state!r}"
+                    f"FSM {self.name!r}: duplicate transition {t.name!r} from {t.from_state!r}"
                 )
             self._by_name[key] = t
             self._by_from.setdefault(t.from_state, []).append(t)
@@ -195,7 +192,11 @@ class StateMachine:
                 f"FSM {self.name!r}: transition {name!r} requires only_originator "
                 f"(actor {actor_id!r} != originator {originator_id!r})"
             )
-        if t.requires_distinct_actor and previous_actor_id is not None and actor_id == previous_actor_id:
+        if (
+            t.requires_distinct_actor
+            and previous_actor_id is not None
+            and actor_id == previous_actor_id
+        ):
             raise TransitionError(
                 f"FSM {self.name!r}: transition {name!r} requires distinct actor "
                 f"(SoD: {actor_id!r} == previous {previous_actor_id!r})"

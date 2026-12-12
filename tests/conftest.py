@@ -10,12 +10,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.config import EngineSettings, MatchingSpec, load_matching_spec
 from closegate_engine.engine.service import ReconciliationService
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.seed import load_entries_into_db
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SEED_DIR = REPO_ROOT / "seed"

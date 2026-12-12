@@ -28,13 +28,13 @@ from typing import Literal, Protocol, runtime_checkable
 class SourceKind(str, Enum):
     """What kind of data this adapter produces."""
 
-    GL = "GL"                # General ledger entries
+    GL = "GL"  # General ledger entries
     SUBLEDGER = "SUBLEDGER"  # Subledger entries (AR, AP, etc.)
-    BANK = "BANK"            # Bank statement lines
-    INVOICE = "INVOICE"      # AP/AR invoices
-    EXPENSE = "EXPENSE"      # T&E expenses
-    PAYROLL = "PAYROLL"      # Payroll runs
-    TAX = "TAX"              # Sales tax returns / nexus data
+    BANK = "BANK"  # Bank statement lines
+    INVOICE = "INVOICE"  # AP/AR invoices
+    EXPENSE = "EXPENSE"  # T&E expenses
+    PAYROLL = "PAYROLL"  # Payroll runs
+    TAX = "TAX"  # Sales tax returns / nexus data
 
 
 @dataclass(frozen=True)
@@ -72,8 +72,8 @@ class IngestedEntry:
     side: Literal["GL", "SL"]
     entry_id: str
     source_adapter: str
-    source_id: str            # the upstream's primary key (txn id, invoice no., etc.)
-    source_fingerprint: str   # hash of the upstream record's schema-relevant fields
+    source_id: str  # the upstream's primary key (txn id, invoice no., etc.)
+    source_fingerprint: str  # hash of the upstream record's schema-relevant fields
     ingested_at_utc: datetime
 
     # Accounting fields

@@ -58,7 +58,6 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterator
 from datetime import datetime
-from typing import Any
 
 from closegate_policy.clock import gate_now_utc
 
@@ -68,7 +67,6 @@ from closegate_engine.ingest.base import (
     Period,
     SourceKind,
 )
-
 
 _SCHEMA_VERSION = "netsuite/rest-2026-04"
 
@@ -100,8 +98,8 @@ class NetSuiteAdapter:
 
     def list_periods(self) -> list[Period]:
         """Default: 13 most-recent calendar months. Override for NetSuite-defined fiscal periods."""
-        from datetime import date
         from calendar import monthrange
+        from datetime import date
 
         today = gate_now_utc().date()
         periods: list[Period] = []
@@ -109,12 +107,14 @@ class NetSuiteAdapter:
         for _ in range(13):
             start = date(year, month, 1)
             end = date(year, month, monthrange(year, month)[1])
-            periods.append(Period(
-                key=f"{year:04d}-{month:02d}",
-                label=f"{start.strftime('%B %Y')}",
-                start=start,
-                end=end,
-            ))
+            periods.append(
+                Period(
+                    key=f"{year:04d}-{month:02d}",
+                    label=f"{start.strftime('%B %Y')}",
+                    start=start,
+                    end=end,
+                )
+            )
             month -= 1
             if month == 0:
                 month = 12
@@ -138,9 +138,12 @@ class NetSuiteAdapter:
         import os
 
         missing = [
-            env for env in (
-                self.consumer_key_env, self.consumer_secret_env,
-                self.token_id_env, self.token_secret_env,
+            env
+            for env in (
+                self.consumer_key_env,
+                self.consumer_secret_env,
+                self.token_id_env,
+                self.token_secret_env,
             )
             if not os.environ.get(env)
         ]

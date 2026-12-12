@@ -39,7 +39,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol, runtime_checkable
 
-from closegate_engine.domain.models import Entry, MatchType
+from closegate_engine.domain.models import Entry
 
 logger = logging.getLogger("closegate_engine.engine.matchers.intercompany")
 
@@ -69,7 +69,7 @@ class IntercompanyMatch:
     from_entry_id: str
     to_entry_id: str
     amount: Decimal
-    currency_pair: str          # e.g. "USD:JPY" or "USD:USD"
+    currency_pair: str  # e.g. "USD:JPY" or "USD:USD"
     amount_diff: Decimal = Decimal("0")
     rule_name: str | None = None  # which JsonRulesMatcher rule fired, if applicable
 
@@ -249,7 +249,9 @@ def _owning_entity_id(entry: Entry, known: set[str]) -> str | None:
 
 
 def _opposing_entity_from_suffix(
-    account_code: str, prefix: str, known: set[str],
+    account_code: str,
+    prefix: str,
+    known: set[str],
 ) -> str | None:
     """Extract the opposing entity_id from an IC account code suffix.
 
@@ -258,7 +260,7 @@ def _opposing_entity_from_suffix(
     """
     if not account_code.startswith(prefix):
         return None
-    suffix = account_code[len(prefix):].lstrip("-_.:/")
+    suffix = account_code[len(prefix) :].lstrip("-_.:/")
     if not suffix:
         return None
     if suffix in known:
@@ -296,7 +298,7 @@ class JsonRulesMatcher:
     tolerance: Decimal = Decimal("0")
 
     @classmethod
-    def from_policy(cls, intercompany_rules: list[dict[str, Any]] | None) -> "JsonRulesMatcher":
+    def from_policy(cls, intercompany_rules: list[dict[str, Any]] | None) -> JsonRulesMatcher:
         return cls(rules=list(intercompany_rules or []))
 
     def find_pairs(
@@ -360,8 +362,7 @@ class JsonRulesMatcher:
                         to_entry_id=match.entry_id,
                         amount=src.amount.copy_abs(),
                         currency_pair=(
-                            rule.get("currency_pair")
-                            or f"{src.currency}:{match.currency}"
+                            rule.get("currency_pair") or f"{src.currency}:{match.currency}"
                         ),
                         amount_diff=Decimal("0"),
                         rule_name=rule_name,

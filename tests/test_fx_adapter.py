@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date
 from decimal import Decimal
 from unittest.mock import patch
 
 import pytest
-
 from closegate_policy.fx import (
     AdapterHealth,
     EcbDailyRatesAdapter,
@@ -16,12 +15,11 @@ from closegate_policy.fx import (
     FxRateAdapter,
     FxRateError,
     OpenExchangeRatesAdapter,
+    _parse_ecb_xml,
     configure_fixed_rates,
     get_fx_adapter,
     register_fx_adapter,
-    _parse_ecb_xml,
 )
-
 
 # --- Protocol conformance ---------------------------------------------------
 
@@ -69,11 +67,13 @@ def test_fixed_missing_pair_raises():
 
 
 def test_fixed_from_pair_strings_parses_policy_yaml_format():
-    a = FixedRateAdapter.from_pair_strings({
-        "EUR:USD": "1.10",
-        "GBP:USD": "1.27",
-        "USD:JPY": "150.5",
-    })
+    a = FixedRateAdapter.from_pair_strings(
+        {
+            "EUR:USD": "1.10",
+            "GBP:USD": "1.27",
+            "USD:JPY": "150.5",
+        }
+    )
     assert a.get_rate("EUR", "USD", date(2026, 5, 22)).rate == Decimal("1.10")
     assert a.get_rate("GBP", "USD", date(2026, 5, 22)).rate == Decimal("1.27")
     assert a.get_rate("USD", "JPY", date(2026, 5, 22)).rate == Decimal("150.5")
@@ -136,8 +136,9 @@ def test_ecb_get_rate_eur_to_usd_uses_direct_rate():
         "JPY": Decimal("170.45"),
     }
     a._cache_as_of = date(2026, 5, 22)
-    from datetime import datetime, timezone
-    a._cache_loaded_at = datetime.now(timezone.utc)
+    from datetime import datetime
+
+    a._cache_loaded_at = datetime.now(UTC)
     rate = a.get_rate("EUR", "USD", date(2026, 5, 22))
     assert rate.rate == Decimal("1.0843")
 
@@ -150,8 +151,9 @@ def test_ecb_cross_rate_via_eur():
         "JPY": Decimal("170.45"),
     }
     a._cache_as_of = date(2026, 5, 22)
-    from datetime import datetime, timezone
-    a._cache_loaded_at = datetime.now(timezone.utc)
+    from datetime import datetime
+
+    a._cache_loaded_at = datetime.now(UTC)
     rate = a.get_rate("USD", "JPY", date(2026, 5, 22))
     assert rate.rate == Decimal("170.45") / Decimal("1.0843")
 
@@ -160,8 +162,9 @@ def test_ecb_unknown_currency_raises():
     a = EcbDailyRatesAdapter()
     a._cache_eur_rates = {"USD": Decimal("1.0843")}
     a._cache_as_of = date(2026, 5, 22)
-    from datetime import datetime, timezone
-    a._cache_loaded_at = datetime.now(timezone.utc)
+    from datetime import datetime
+
+    a._cache_loaded_at = datetime.now(UTC)
     with pytest.raises(FxRateError, match="does not publish"):
         a.get_rate("EUR", "BTC", date(2026, 5, 22))
 

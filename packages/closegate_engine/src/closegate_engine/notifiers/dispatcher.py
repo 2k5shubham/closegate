@@ -106,14 +106,10 @@ def payload_to_escalation(payload: dict[str, Any]) -> EscalationEnvelope:
         escalated_by=payload["escalated_by"],
         escalated_to=payload.get("escalated_to"),
         reason=payload["reason"],
-        deeplink_url=payload.get(
-            "deeplink_url", f"/matches/{payload['match_id']}"
-        ),
+        deeplink_url=payload.get("deeplink_url", f"/matches/{payload['match_id']}"),
         amount=Decimal(amount) if amount is not None else None,
         currency=payload.get("currency"),
-        created_at_utc=(
-            datetime.fromisoformat(created_at) if created_at else None
-        ),
+        created_at_utc=(datetime.fromisoformat(created_at) if created_at else None),
     )
 
 
@@ -134,9 +130,7 @@ def payload_to_envelope(payload: dict[str, Any]) -> ApprovalEnvelope:
         currency=payload.get("currency"),
         requires_distinct_from=list(payload.get("requires_distinct_from", [])),
         aged_business_days=payload.get("aged_business_days"),
-        created_at_utc=(
-            datetime.fromisoformat(created_at) if created_at else None
-        ),
+        created_at_utc=(datetime.fromisoformat(created_at) if created_at else None),
     )
 
 
@@ -160,9 +154,7 @@ class NotifierDispatcher:
     def __init__(self, notifiers: list[ApprovalNotifier]):
         for n in notifiers:
             if not isinstance(n, ApprovalNotifier):
-                raise TypeError(
-                    f"{n!r} does not satisfy the ApprovalNotifier Protocol"
-                )
+                raise TypeError(f"{n!r} does not satisfy the ApprovalNotifier Protocol")
         self.notifiers = list(notifiers)
 
     def __call__(self, event_type: str, payload: dict[str, Any]) -> None:
@@ -182,7 +174,9 @@ class NotifierDispatcher:
             except Exception as exc:
                 logger.warning(
                     "notifier %s failed for envelope %s: %s",
-                    notifier.name, envelope.envelope_id, exc,
+                    notifier.name,
+                    envelope.envelope_id,
+                    exc,
                 )
                 failures.append((notifier.name, exc))
 
@@ -209,7 +203,9 @@ class NotifierDispatcher:
             except Exception as exc:
                 logger.warning(
                     "notifier %s failed for escalation %s: %s",
-                    notifier.name, envelope.escalation_id, exc,
+                    notifier.name,
+                    envelope.escalation_id,
+                    exc,
                 )
                 failures.append((notifier.name, exc))
 

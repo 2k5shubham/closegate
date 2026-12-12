@@ -20,7 +20,6 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Literal
 
 from closegate_policy.clock import gate_now_utc
 from pydantic import BaseModel, Field, field_validator
@@ -37,17 +36,17 @@ def _utcnow() -> datetime:
 
 class POState(str, Enum):
     DRAFT = "DRAFT"
-    APPROVED = "APPROVED"          # ready to send to vendor
+    APPROVED = "APPROVED"  # ready to send to vendor
     PARTIALLY_RECEIVED = "PARTIALLY_RECEIVED"
     FULLY_RECEIVED = "FULLY_RECEIVED"
-    CLOSED = "CLOSED"               # paid + reconciled
+    CLOSED = "CLOSED"  # paid + reconciled
     CANCELLED = "CANCELLED"
 
 
 class InvoiceState(str, Enum):
-    RECEIVED = "RECEIVED"           # vendor's invoice ingested
-    CODED = "CODED"                 # GL account assigned per line
-    MATCHED = "MATCHED"             # 3-way match passed
+    RECEIVED = "RECEIVED"  # vendor's invoice ingested
+    CODED = "CODED"  # GL account assigned per line
+    MATCHED = "MATCHED"  # 3-way match passed
     APPROVED_FOR_PAYMENT = "APPROVED_FOR_PAYMENT"
     PAID = "PAID"
     DISPUTED = "DISPUTED"
@@ -56,29 +55,29 @@ class InvoiceState(str, Enum):
 
 class GRState(str, Enum):
     RECORDED = "RECORDED"
-    RECONCILED = "RECONCILED"       # tied to an invoice via 3-way match
-    DISCREPANT = "DISCREPANT"       # quantity / item mismatch with PO
+    RECONCILED = "RECONCILED"  # tied to an invoice via 3-way match
+    DISCREPANT = "DISCREPANT"  # quantity / item mismatch with PO
 
 
 class PaymentRunState(str, Enum):
     DRAFT = "DRAFT"
-    APPROVED = "APPROVED"           # T2 — preparer + approver distinct
-    SUBMITTED = "SUBMITTED"         # T3 — payer is a third distinct human
-    SETTLED = "SETTLED"             # ACH cleared
+    APPROVED = "APPROVED"  # T2 — preparer + approver distinct
+    SUBMITTED = "SUBMITTED"  # T3 — payer is a third distinct human
+    SETTLED = "SETTLED"  # ACH cleared
     FAILED = "FAILED"
-    RECALLED = "RECALLED"           # withdrawn before settlement
+    RECALLED = "RECALLED"  # withdrawn before settlement
 
 
 class MatchOutcome(str, Enum):
     """Outcome of the matcher's pass over a (Invoice, PO, GR) triple."""
 
-    OK = "OK"                       # all three legs pass tolerance
-    PRICE_VARIANCE = "PRICE_VARIANCE"            # invoice unit_price ≠ PO unit_price beyond tolerance
-    QUANTITY_VARIANCE = "QUANTITY_VARIANCE"      # invoiced qty > received qty
-    PO_NOT_FOUND = "PO_NOT_FOUND"                # invoice references unknown PO
-    GR_NOT_FOUND = "GR_NOT_FOUND"                # no GR for the PO yet
-    VENDOR_MISMATCH = "VENDOR_MISMATCH"          # invoice vendor ≠ PO vendor
-    VENDOR_BANK_CHANGE = "VENDOR_BANK_CHANGE"    # invoice bank ≠ vendor master
+    OK = "OK"  # all three legs pass tolerance
+    PRICE_VARIANCE = "PRICE_VARIANCE"  # invoice unit_price ≠ PO unit_price beyond tolerance
+    QUANTITY_VARIANCE = "QUANTITY_VARIANCE"  # invoiced qty > received qty
+    PO_NOT_FOUND = "PO_NOT_FOUND"  # invoice references unknown PO
+    GR_NOT_FOUND = "GR_NOT_FOUND"  # no GR for the PO yet
+    VENDOR_MISMATCH = "VENDOR_MISMATCH"  # invoice vendor ≠ PO vendor
+    VENDOR_BANK_CHANGE = "VENDOR_BANK_CHANGE"  # invoice bank ≠ vendor master
 
 
 # ---------------------------------------------------------------------------
@@ -95,38 +94,40 @@ class POLine(BaseModel):
     quantity: Decimal
     unit_price: Decimal
     currency: str
-    total: Decimal       # quantity * unit_price (carried; matchers verify)
+    total: Decimal  # quantity * unit_price (carried; matchers verify)
 
     @field_validator("currency")
     @classmethod
     def _validate_currency(cls, v: str) -> str:
         from closegate_policy.currencies import lookup
+
         lookup(v)
         return v.upper()
 
 
 class InvoiceLine(BaseModel):
     line_no: int
-    po_line_no: int | None = None    # link back to PO line; None if free-form
+    po_line_no: int | None = None  # link back to PO line; None if free-form
     sku: str
     description: str
     quantity: Decimal
     unit_price: Decimal
     currency: str
     total: Decimal
-    gl_account_code: str | None = None   # set by `propose_invoice_coding`
+    gl_account_code: str | None = None  # set by `propose_invoice_coding`
 
     @field_validator("currency")
     @classmethod
     def _validate_currency(cls, v: str) -> str:
         from closegate_policy.currencies import lookup
+
         lookup(v)
         return v.upper()
 
 
 class GRLine(BaseModel):
     line_no: int
-    po_line_no: int                  # GRs always reference a PO line
+    po_line_no: int  # GRs always reference a PO line
     sku: str
     quantity_received: Decimal
 
@@ -137,25 +138,25 @@ class GRLine(BaseModel):
 
 
 class PurchaseOrder(BaseModel):
-    po_id: str                                   # ULID or vendor's PO #
+    po_id: str  # ULID or vendor's PO #
     vendor_id: str
     vendor_name: str
     issued_at: datetime
-    requested_by: str                            # actor_id of the requestor
-    approved_by: str | None = None               # actor_id of the approver (T2)
+    requested_by: str  # actor_id of the requestor
+    approved_by: str | None = None  # actor_id of the approver (T2)
     state: POState = POState.DRAFT
     lines: list[POLine] = Field(default_factory=list)
     currency: str
     total: Decimal
-    entity_id: str | None = None                 # for multi-entity holdcos
+    entity_id: str | None = None  # for multi-entity holdcos
 
 
 class Invoice(BaseModel):
     invoice_id: str
     vendor_id: str
     vendor_name: str
-    po_id: str | None = None                     # set when ingested if known
-    invoice_number: str                          # vendor's invoice number
+    po_id: str | None = None  # set when ingested if known
+    invoice_number: str  # vendor's invoice number
     received_at: datetime = Field(default_factory=_utcnow)
     invoice_date: datetime
     due_date: datetime | None = None
@@ -163,7 +164,7 @@ class Invoice(BaseModel):
     lines: list[InvoiceLine] = Field(default_factory=list)
     currency: str
     total: Decimal
-    bank_iban: str | None = None                 # vendor's payment destination
+    bank_iban: str | None = None  # vendor's payment destination
     bank_swift: str | None = None
     entity_id: str | None = None
 
@@ -172,7 +173,7 @@ class GoodsReceipt(BaseModel):
     gr_id: str
     po_id: str
     received_at: datetime
-    received_by: str                              # actor_id (warehouse / receiver)
+    received_by: str  # actor_id (warehouse / receiver)
     state: GRState = GRState.RECORDED
     lines: list[GRLine] = Field(default_factory=list)
 
@@ -204,16 +205,16 @@ class ThreeWayMatch(BaseModel):
     so the audit log can replay the match decision later.
     """
 
-    match_id: str                                # ULID
+    match_id: str  # ULID
     invoice_id: str
     po_id: str
     gr_ids: list[str] = Field(default_factory=list)
     outcome: MatchOutcome
-    proposed_by: str                              # actor_id
+    proposed_by: str  # actor_id
     proposed_at: datetime = Field(default_factory=_utcnow)
     rationale: str | None = None
-    confidence: Decimal | None = None             # 0–1 for fuzzy matches
-    variances: dict[str, str] = Field(default_factory=dict)   # field → details
+    confidence: Decimal | None = None  # 0–1 for fuzzy matches
+    variances: dict[str, str] = Field(default_factory=dict)  # field → details
 
 
 class PaymentRun(BaseModel):

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from closegate_policy.fsm.approval import (
     APPROVAL_FSM,
     APPROVED,

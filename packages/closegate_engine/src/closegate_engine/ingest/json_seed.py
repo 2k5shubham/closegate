@@ -17,10 +17,10 @@ from decimal import Decimal
 from pathlib import Path
 
 from closegate_policy.clock import gate_now_utc
+
 from closegate_engine.ingest.base import (
     AdapterHealth,
     IngestedEntry,
-    IngestionAdapter,
     Period,
     SourceKind,
 )
@@ -124,10 +124,18 @@ class JsonSeedAdapter:
     def schema_fingerprint(self) -> str:
         """Hash of the column set we expect in each row."""
         cols = ",".join(
-            sorted([
-                "entry_id", "account_code", "account_name", "amount",
-                "currency", "counterparty", "reference", "timestamp",
-            ])
+            sorted(
+                [
+                    "entry_id",
+                    "account_code",
+                    "account_name",
+                    "amount",
+                    "currency",
+                    "counterparty",
+                    "reference",
+                    "timestamp",
+                ]
+            )
         )
         return hashlib.sha256(f"{_SCHEMA_VERSION}:{cols}".encode()).hexdigest()[:16]
 

@@ -17,7 +17,6 @@ from closegate_engine.mcp_server.tools import register_tools
 from closegate_engine.workflows.ap_three_way.mcp_resources import register_ap_resources
 from closegate_engine.workflows.ap_three_way.mcp_tools import register_ap_tools
 
-
 SERVER_NAME = "closegate-engine"
 SERVER_INSTRUCTIONS = (
     "closegate reconciliation engine MCP. Use the propose/confirm/reject tools to act on the "

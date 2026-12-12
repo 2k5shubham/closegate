@@ -40,8 +40,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from closegate_engine.store import db as dbmod
 from closegate_policy.clock import gate_now_utc
+
+from closegate_engine.store import db as dbmod
 
 logger = logging.getLogger("closegate_engine.workers.outbox")
 
@@ -99,8 +100,7 @@ class OutboxRepo:
     @staticmethod
     def list_pending(cx: sqlite3.Connection, limit: int = 100) -> list[OutboxRow]:
         rows = cx.execute(
-            "SELECT * FROM outbox WHERE status = 'PENDING' "
-            "ORDER BY created_at_utc LIMIT ?",
+            "SELECT * FROM outbox WHERE status = 'PENDING' ORDER BY created_at_utc LIMIT ?",
             (limit,),
         ).fetchall()
         return [_row_to_entry(r) for r in rows]
@@ -154,8 +154,7 @@ class OutboxRepo:
             )
             return True
         cx.execute(
-            "UPDATE outbox SET attempts = ?, last_attempt_utc = ?, "
-            "last_error = ? WHERE id = ?",
+            "UPDATE outbox SET attempts = ?, last_attempt_utc = ?, last_error = ? WHERE id = ?",
             (new_attempts, gate_now_utc().isoformat(), error, outbox_id),
         )
         return False
@@ -222,7 +221,9 @@ class OutboxWorker:
                     err = f"{type(exc).__name__}: {exc}"
                     logger.warning(
                         "outbox dispatch failed for %s (event_type=%s): %s",
-                        entry.id, entry.event_type, err,
+                        entry.id,
+                        entry.event_type,
+                        err,
                     )
                     with dbmod.tx(cx):
                         is_dead = OutboxRepo.mark_failed(
@@ -267,12 +268,15 @@ class OutboxWorker:
         from datetime import datetime
 
         last = datetime.fromisoformat(entry.last_attempt_utc)
-        wait_seconds = self.backoff_base_seconds * (2 ** entry.attempts)
+        wait_seconds = self.backoff_base_seconds * (2**entry.attempts)
         elapsed = (gate_now_utc() - last).total_seconds()
         return elapsed >= wait_seconds
 
     def _emit_dead_letter_audit(
-        self, cx: sqlite3.Connection, entry: OutboxRow, error: str,
+        self,
+        cx: sqlite3.Connection,
+        entry: OutboxRow,
+        error: str,
     ) -> None:
         """Write an OUTBOX_DEAD_LETTER audit row when a side-effect gives up.
 

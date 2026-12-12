@@ -37,25 +37,25 @@ class Calendar(str, Enum):
     """
 
     US_FEDERAL = "US_FEDERAL"  # Federal Reserve / Fedwire / dividends
-    US_NYSE = "US_NYSE"        # NYSE trading days (T+1 settlement post-2024)
-    US_SIFMA = "US_SIFMA"      # SIFMA US fixed-income recommendations
+    US_NYSE = "US_NYSE"  # NYSE trading days (T+1 settlement post-2024)
+    US_SIFMA = "US_SIFMA"  # SIFMA US fixed-income recommendations
     EU_TARGET2 = "EU_TARGET2"  # ECB TARGET2 / T2 — EU cash settlement
-    UK_BACS = "UK_BACS"        # UK BACS bank business days
-    JP_BOJ = "JP_BOJ"          # Bank of Japan / JP civil holidays
-    JP_TSE = "JP_TSE"          # Tokyo Stock Exchange trading days (M5b)
-    IN_NSE = "IN_NSE"          # National Stock Exchange of India trading days (M5b)
-    IN_BSE = "IN_BSE"          # Bombay Stock Exchange trading days (M5b)
-    IN_RBI = "IN_RBI"          # Reserve Bank of India bank business days (M5b)
-    AU_ASX = "AU_ASX"          # Australian Securities Exchange trading days (M7)
-    CA_TSX = "CA_TSX"          # Toronto Stock Exchange trading days (M7)
-    CIVIL_US = "CIVIL_US"      # US civil/federal holidays via `holidays`
-    CIVIL_GB = "CIVIL_GB"      # UK civil holidays via `holidays`
-    CIVIL_DE = "CIVIL_DE"      # Germany civil holidays via `holidays`
-    CIVIL_FR = "CIVIL_FR"      # France civil holidays via `holidays`
-    CIVIL_JP = "CIVIL_JP"      # Japan civil holidays via `holidays`
-    CIVIL_IN = "CIVIL_IN"      # India civil holidays via `holidays`
-    CIVIL_AU = "CIVIL_AU"      # Australia civil holidays via `holidays` (M7)
-    CIVIL_CA = "CIVIL_CA"      # Canada civil holidays via `holidays` (M7)
+    UK_BACS = "UK_BACS"  # UK BACS bank business days
+    JP_BOJ = "JP_BOJ"  # Bank of Japan / JP civil holidays
+    JP_TSE = "JP_TSE"  # Tokyo Stock Exchange trading days (M5b)
+    IN_NSE = "IN_NSE"  # National Stock Exchange of India trading days (M5b)
+    IN_BSE = "IN_BSE"  # Bombay Stock Exchange trading days (M5b)
+    IN_RBI = "IN_RBI"  # Reserve Bank of India bank business days (M5b)
+    AU_ASX = "AU_ASX"  # Australian Securities Exchange trading days (M7)
+    CA_TSX = "CA_TSX"  # Toronto Stock Exchange trading days (M7)
+    CIVIL_US = "CIVIL_US"  # US civil/federal holidays via `holidays`
+    CIVIL_GB = "CIVIL_GB"  # UK civil holidays via `holidays`
+    CIVIL_DE = "CIVIL_DE"  # Germany civil holidays via `holidays`
+    CIVIL_FR = "CIVIL_FR"  # France civil holidays via `holidays`
+    CIVIL_JP = "CIVIL_JP"  # Japan civil holidays via `holidays`
+    CIVIL_IN = "CIVIL_IN"  # India civil holidays via `holidays`
+    CIVIL_AU = "CIVIL_AU"  # Australia civil holidays via `holidays` (M7)
+    CIVIL_CA = "CIVIL_CA"  # Canada civil holidays via `holidays` (M7)
 
 
 class CalendarAdapter(Protocol):
@@ -203,10 +203,10 @@ class Target2Adapter:
         h = (19 * a + b - d - g + 15) % 30
         i = c // 4
         k = c % 4
-        l = (32 + 2 * e + 2 * i - h - k) % 7
-        m = (a + 11 * h + 22 * l) // 451
-        month = (h + l - 7 * m + 114) // 31
-        day = ((h + l - 7 * m + 114) % 31) + 1
+        l_ = (32 + 2 * e + 2 * i - h - k) % 7
+        m = (a + 11 * h + 22 * l_) // 451
+        month = (h + l_ - 7 * m + 114) // 31
+        day = ((h + l_ - 7 * m + 114) % 31) + 1
         easter = date(year, month, day)
         return easter + timedelta(days=1)
 

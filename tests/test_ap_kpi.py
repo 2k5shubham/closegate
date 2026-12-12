@@ -7,7 +7,6 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-
 from closegate_engine.store import db as dbmod
 from closegate_engine.workflows.ap_three_way.kpi import (
     AgingBuckets,
@@ -112,7 +111,7 @@ def test_aggregate_history_returns_n_ascending_periods(db_path):
     history = aggregate_history(dbmod.connect(db_path), periods=6)
     assert len(history) == 6
     # Ascending: each period <= next.
-    for a, b in zip(history, history[1:]):
+    for a, b in zip(history, history[1:], strict=False):
         assert a.period < b.period
     # All ApKpiPeriod instances.
     assert all(isinstance(p, ApKpiPeriod) for p in history)
@@ -147,17 +146,20 @@ def test_invoice_count_groups_by_invoice_date_period(db_path):
 def test_pending_approvals_counts_matched_state(db_path):
     fake = datetime(2026, 5, 20, tzinfo=UTC)
     _seed_invoice(
-        db_path, invoice_id="MATCHED-1",
+        db_path,
+        invoice_id="MATCHED-1",
         invoice_date=datetime(2026, 5, 1, tzinfo=UTC),
         state=InvoiceState.MATCHED,
     )
     _seed_invoice(
-        db_path, invoice_id="RECEIVED-1",
+        db_path,
+        invoice_id="RECEIVED-1",
         invoice_date=datetime(2026, 5, 2, tzinfo=UTC),
         state=InvoiceState.RECEIVED,
     )
     _seed_invoice(
-        db_path, invoice_id="PAID-1",
+        db_path,
+        invoice_id="PAID-1",
         invoice_date=datetime(2026, 5, 3, tzinfo=UTC),
         state=InvoiceState.PAID,
     )
@@ -171,17 +173,20 @@ def test_pending_approvals_counts_matched_state(db_path):
 def test_exceptions_counts_disputed_and_rejected(db_path):
     fake = datetime(2026, 5, 20, tzinfo=UTC)
     _seed_invoice(
-        db_path, invoice_id="D1",
+        db_path,
+        invoice_id="D1",
         invoice_date=datetime(2026, 5, 1, tzinfo=UTC),
         state=InvoiceState.DISPUTED,
     )
     _seed_invoice(
-        db_path, invoice_id="R1",
+        db_path,
+        invoice_id="R1",
         invoice_date=datetime(2026, 5, 2, tzinfo=UTC),
         state=InvoiceState.REJECTED,
     )
     _seed_invoice(
-        db_path, invoice_id="OK1",
+        db_path,
+        invoice_id="OK1",
         invoice_date=datetime(2026, 5, 3, tzinfo=UTC),
         state=InvoiceState.MATCHED,
     )
@@ -216,7 +221,8 @@ def test_aging_buckets_split_by_age(db_path):
 def test_aging_excludes_paid_invoices(db_path):
     fake = datetime(2026, 5, 20, tzinfo=UTC)
     _seed_invoice(
-        db_path, invoice_id="PAID-OLD",
+        db_path,
+        invoice_id="PAID-OLD",
         invoice_date=datetime(2026, 5, 1, tzinfo=UTC),
         state=InvoiceState.PAID,
     )
@@ -232,20 +238,26 @@ def test_aging_excludes_paid_invoices(db_path):
 def test_exposure_sums_unpaid_totals(db_path):
     fake = datetime(2026, 5, 20, tzinfo=UTC)
     _seed_invoice(
-        db_path, invoice_id="U1",
+        db_path,
+        invoice_id="U1",
         invoice_date=datetime(2026, 5, 1, tzinfo=UTC),
-        state=InvoiceState.RECEIVED, total=Decimal("250.00"),
+        state=InvoiceState.RECEIVED,
+        total=Decimal("250.00"),
     )
     _seed_invoice(
-        db_path, invoice_id="U2",
+        db_path,
+        invoice_id="U2",
         invoice_date=datetime(2026, 5, 2, tzinfo=UTC),
-        state=InvoiceState.MATCHED, total=Decimal("750.00"),
+        state=InvoiceState.MATCHED,
+        total=Decimal("750.00"),
     )
     # Paid invoices don't contribute.
     _seed_invoice(
-        db_path, invoice_id="P1",
+        db_path,
+        invoice_id="P1",
         invoice_date=datetime(2026, 5, 3, tzinfo=UTC),
-        state=InvoiceState.PAID, total=Decimal("9999.00"),
+        state=InvoiceState.PAID,
+        total=Decimal("9999.00"),
     )
 
     with fake_now(fake):
@@ -261,17 +273,20 @@ def test_dpo_averages_paid_at_minus_invoice_date(db_path):
     """Two invoices issued May 1 + May 5, settled May 20 → DPO ~17.5 days."""
     fake = datetime(2026, 5, 25, tzinfo=UTC)
     _seed_invoice(
-        db_path, invoice_id="DPO-1",
+        db_path,
+        invoice_id="DPO-1",
         invoice_date=datetime(2026, 5, 1, tzinfo=UTC),
         state=InvoiceState.PAID,
     )
     _seed_invoice(
-        db_path, invoice_id="DPO-2",
+        db_path,
+        invoice_id="DPO-2",
         invoice_date=datetime(2026, 5, 5, tzinfo=UTC),
         state=InvoiceState.PAID,
     )
     _seed_settled_run(
-        db_path, payment_run_id="PR-1",
+        db_path,
+        payment_run_id="PR-1",
         invoice_ids=["DPO-1", "DPO-2"],
         settled_at=datetime(2026, 5, 20, tzinfo=UTC),
     )
@@ -286,7 +301,8 @@ def test_dpo_averages_paid_at_minus_invoice_date(db_path):
 def test_dpo_is_none_when_no_settles_in_period(db_path):
     fake = datetime(2026, 5, 20, tzinfo=UTC)
     _seed_invoice(
-        db_path, invoice_id="X1",
+        db_path,
+        invoice_id="X1",
         invoice_date=datetime(2026, 5, 1, tzinfo=UTC),
     )
     with fake_now(fake):
