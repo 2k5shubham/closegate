@@ -330,9 +330,30 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
 
     @app.get("/matches/{state}")
     async def get_matches(state: str):
-        return await mcp_client.read_resource(
+        """All matches in `state`, following the resource's pagination.
+
+        The engine pages `recon://matches/{state}` (20 per page); the
+        workspace list needs every item so its count agrees with the KPI.
+        Capped at 50 pages as a safety bound.
+        """
+        first = await mcp_client.read_resource(
             settings.engine_mcp_url, f"recon://matches/{state}", DEMO_READ_ACTOR
         )
+        if not isinstance(first, dict) or "items" not in first:
+            return first
+        items = list(first["items"])
+        offset = first.get("next_offset")
+        for _ in range(50):
+            if offset is None:
+                break
+            page = await mcp_client.read_resource(
+                settings.engine_mcp_url, f"recon://matches/{state}/{offset}", DEMO_READ_ACTOR
+            )
+            if not isinstance(page, dict) or "items" not in page:
+                break
+            items.extend(page["items"])
+            offset = page.get("next_offset")
+        return {**first, "items": items, "limit": len(items), "next_offset": offset}
 
     @app.get("/entries/{entry_id}")
     async def get_entry(entry_id: str):

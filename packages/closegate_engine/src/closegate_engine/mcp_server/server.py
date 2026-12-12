@@ -7,6 +7,8 @@ construct an app pointing at a temp DB without spawning a process.
 
 from __future__ import annotations
 
+import inspect
+
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import Icon
@@ -95,4 +97,13 @@ def build_app(
     register_ap_tools(app, settings)
     register_ap_resources(app, settings)
     register_prompts(app)
+    _dedent_resource_descriptions(app)
     return app, service
+
+
+def _dedent_resource_descriptions(app: FastMCP) -> None:
+    """Resource descriptions come from indented docstrings; clean them up."""
+    manager = app._resource_manager
+    for item in [*manager.list_resources(), *manager.list_templates()]:
+        if item.description:
+            item.description = inspect.cleandoc(item.description)

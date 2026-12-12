@@ -1,7 +1,7 @@
 # closegate MCP server: install and connect
 
 `closegate-engine` is a [Model Context Protocol](https://modelcontextprotocol.io) server.
-It exposes 19 finance tools, 4 prompts and 19 JSON resources, and every write goes
+It exposes 19 finance tools, 4 prompts and 20 JSON resources (12 static, 8 templates), and every write goes
 through the closegate policy gate (segregation of duties, materiality, HITL, append-only
 audit log). It speaks **stdio** (desktop and IDE clients) and **streamable HTTP**
 (`/mcp`, for services and remote agents).

@@ -216,6 +216,29 @@ async def test_static_resources_are_json(mcp_app):
         json.loads(contents[0].content)
     for tmpl in await mcp_app.list_resource_templates():
         assert tmpl.mimeType == "application/json", tmpl.uriTemplate
+    for item in [*await mcp_app.list_resources(), *await mcp_app.list_resource_templates()]:
+        assert item.description and "\n        " not in item.description
+
+
+async def test_match_lists_are_pageable(mcp_app, service):
+    """next_offset must be followable (found by running Claude Code against the server)."""
+    from closegate_engine.domain.models import Actor, ActorKind
+
+    service.run_recon_pass(Actor(id="engine:test", kind=ActorKind.ENGINE, display_name="e"))
+    first = json.loads(
+        list(await mcp_app.read_resource("recon://matches/PROPOSED_MATCH"))[0].content
+    )
+    assert first["total"] > first["limit"], "seed should produce more than one page"
+    seen = {m["id"] for m in first["items"]}
+    offset = first["next_offset"]
+    while offset is not None:
+        page = json.loads(
+            list(await mcp_app.read_resource(f"recon://matches/PROPOSED_MATCH/{offset}"))[0].content
+        )
+        assert page["offset"] == offset
+        seen |= {m["id"] for m in page["items"]}
+        offset = page["next_offset"]
+    assert len(seen) == first["total"]
 
 
 # --- Bootstrap -----------------------------------------------------------------

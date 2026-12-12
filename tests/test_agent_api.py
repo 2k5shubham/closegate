@@ -217,3 +217,34 @@ def test_session_traces_endpoint(app_client):
     r = app_client.get(f"/sessions/{sess['session_id']}/traces")
     assert r.status_code == 200
     assert r.json() == {"items": []}
+
+
+def test_matches_endpoint_follows_resource_pagination(app_client):
+    """/matches/{state} returns every page so the list agrees with the KPI count."""
+    pages = {
+        "recon://matches/PROPOSED_MATCH": {
+            "state": "PROPOSED_MATCH",
+            "total": 3,
+            "limit": 2,
+            "next_offset": 2,
+            "items": [{"id": "m1"}, {"id": "m2"}],
+        },
+        "recon://matches/PROPOSED_MATCH/2": {
+            "state": "PROPOSED_MATCH",
+            "total": 3,
+            "offset": 2,
+            "limit": 2,
+            "next_offset": None,
+            "items": [{"id": "m3"}],
+        },
+    }
+
+    async def fake_read(_url, uri, _actor):
+        return pages[uri]
+
+    with patch("closegate_agent.main.mcp_client.read_resource", side_effect=fake_read):
+        r = app_client.get("/matches/PROPOSED_MATCH")
+    assert r.status_code == 200
+    body = r.json()
+    assert [m["id"] for m in body["items"]] == ["m1", "m2", "m3"]
+    assert body["total"] == 3 and body["next_offset"] is None

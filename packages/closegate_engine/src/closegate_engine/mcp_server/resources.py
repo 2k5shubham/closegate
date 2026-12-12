@@ -233,7 +233,23 @@ def register_resources(app, service: ReconciliationService) -> None:
 
     @app.resource("recon://matches/{state}", mime_type="application/json")
     def recon_matches_by_state(state: str) -> str:
-        """Matches in a given state (PROPOSED_MATCH | CONFIRMED | REJECTED | EXCEPTION)."""
+        """Matches in a given state (PROPOSED_MATCH | CONFIRMED | REJECTED | EXCEPTION).
+
+        Returns the first page; follow `next_offset` with
+        `recon://matches/{state}/{offset}`.
+        """
+        return _matches_page(state, 0)
+
+    @app.resource("recon://matches/{state}/{offset}", mime_type="application/json")
+    def recon_matches_by_state_page(state: str, offset: str) -> str:
+        """A page of matches in `state` starting at `offset`; follow `next_offset`."""
+        try:
+            off = int(offset)
+        except ValueError:
+            return json.dumps({"error": f"offset must be an integer, got {offset!r}"})
+        return _matches_page(state, max(off, 0))
+
+    def _matches_page(state: str, offset: int) -> str:
         try:
             ms = MatchState(state)
         except ValueError:
@@ -243,13 +259,15 @@ def register_resources(app, service: ReconciliationService) -> None:
             matches = MatchRepo.list_by_state(cx, ms)
         finally:
             cx.close()
-        page = matches[:_DEFAULT_LIMIT]
+        end = offset + _DEFAULT_LIMIT
+        page = matches[offset:end]
         return json.dumps(
             {
                 "state": state,
                 "total": len(matches),
+                "offset": offset,
                 "limit": _DEFAULT_LIMIT,
-                "next_offset": _DEFAULT_LIMIT if len(matches) > _DEFAULT_LIMIT else None,
+                "next_offset": end if len(matches) > end else None,
                 "items": [_match_summary(m) for m in page],
             },
             indent=2,
@@ -257,6 +275,7 @@ def register_resources(app, service: ReconciliationService) -> None:
 
     @app.resource("recon://entry/{entry_id}", mime_type="application/json")
     def recon_entry(entry_id: str) -> str:
+        """One entry (GL or SL) by id, with its current state."""
         cx = dbmod.connect(settings.db_path)
         try:
             e = EntryRepo.get(cx, entry_id)
@@ -268,6 +287,7 @@ def register_resources(app, service: ReconciliationService) -> None:
 
     @app.resource("recon://match/{match_id}", mime_type="application/json")
     def recon_match(match_id: str) -> str:
+        """One match by id: entries, type, amount, state and who proposed it."""
         cx = dbmod.connect(settings.db_path)
         try:
             m = MatchRepo.get(cx, match_id)
@@ -312,6 +332,7 @@ def register_resources(app, service: ReconciliationService) -> None:
 
     @app.resource("recon://audit/match/{match_id}", mime_type="application/json")
     def recon_audit_for_match(match_id: str) -> str:
+        """Audit-log events for one match (up to 50)."""
         cx = dbmod.connect(settings.db_path)
         try:
             rows = AuditRepo.filter(cx, match_id=match_id, limit=50)

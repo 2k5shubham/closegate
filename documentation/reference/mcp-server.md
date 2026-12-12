@@ -124,7 +124,7 @@ All resources return `application/json`.
 | `recon://policy` | Parsed matching spec with the verbatim override policy and hard rules |
 | `recon://entries`, `recon://entries/{offset}` | Entries (GL + SL), paginated |
 | `recon://exceptions`, `recon://exceptions/{offset}` | Open exceptions, paginated |
-| `recon://matches/{state}` | Matches by state (`PROPOSED_MATCH`, `CONFIRMED`, `REJECTED`) |
+| `recon://matches/{state}`, `recon://matches/{state}/{offset}` | Matches by state (`PROPOSED_MATCH`, `CONFIRMED`, `REJECTED`), paginated: follow `next_offset` |
 | `recon://entry/{entry_id}`, `recon://match/{match_id}` | One entry or match |
 | `recon://audit`, `recon://audit/match/{match_id}` | Recent audit events, or those for one match |
 | `recon://kpi-history`, `recon://entities`, `recon://entity-overlap`, `recon://anomalies` | Period KPIs, entity registry, multi-timezone close overlap, anomaly signals |
