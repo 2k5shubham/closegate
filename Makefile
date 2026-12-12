@@ -82,7 +82,7 @@ check-seed:
 		echo ""; \
 		exit 1; \
 	fi; \
-	count=$$(sqlite3 data/recon.db "SELECT COUNT(*) FROM entries" 2>/dev/null || echo 0); \
+	count=$$(uv run --quiet python -c "import sqlite3; print(sqlite3.connect('data/recon.db').execute('SELECT COUNT(*) FROM entries').fetchone()[0])" 2>/dev/null || echo 0); \
 	if [ "$$count" = "0" ]; then \
 		echo ""; \
 		echo "✗ data/recon.db has 0 entries — run \`make seed\` first."; \
