@@ -1,0 +1,14 @@
+[project]
+name = "closegate-example-claude-agent-sdk"
+version = "0.1.0"
+description = "Claude Agent SDK agent that uses closegate as an MCP server, with a human-routing permission callback."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+    "claude-agent-sdk>=0.2.190",
+    # Used only by smoke_test.py to drive the same server config without an API key.
+    "mcp>=2.0",
+]
+
+[tool.uv]
+package = false

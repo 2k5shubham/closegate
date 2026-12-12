@@ -1,78 +1,73 @@
-# Mastra + closegate: reconciliation close demo
+# Mastra + closegate: reconciliation review
 
-A minimal [Mastra](https://mastra.ai) workflow that walks one
-reconciliation close end-to-end by talking to the **closegate** MCP
-server. The TypeScript equivalent of the `langgraph-recon` template.
+A TypeScript [Mastra](https://mastra.ai) agent that reviews one
+reconciliation through the **closegate** MCP server. It is the TypeScript
+counterpart of the `langgraph-recon` template.
+
+Tested with `@mastra/core` 1.89 and `@mastra/mcp` 2.13 on Node 26.
 
 ## What it does
 
-1. Spawns a local closegate MCP server via `uvx closegate-engine mcp
-   serve --transport stdio` (Mastra discovers tools via the standard
-   MCP client).
-2. Loads the bundled SaaS seed pack into a temporary SQLite database.
-3. Runs a Mastra workflow with four steps mirroring the LangGraph
-   template: `investigate → review → approve → summarize`.
-4. Tears down the MCP server and exits 0 if every step completed.
+1. Seeds a temporary SQLite database from the closegate repo's `seed/` and
+   runs one recon pass as the engine.
+2. Connects `MCPClient` to closegate over stdio as `llm:mastra-demo` and loads
+   its tools. `listTools()` names them `closegate_<tool>`.
+3. Runs a Mastra `Agent` over those tools. An Agent `beforeToolCall` hook
+   asks a human before any T1/T2 tool runs. Declining returns
+   `{ proceed: false, output }`, so the model gets a message instead of a
+   result.
+
+The hook is a client-side checkpoint; closegate's gate still decides every
+call server-side.
 
 ## Run it
 
 ```bash
+# from the repo root: the closegate server runs from this checkout
+uv sync --all-packages
+cd templates/mastra-recon
 npm install
-npm run demo
+ANTHROPIC_API_KEY=... npm run demo    # model via CLOSEGATE_AGENT_MODEL (default anthropic/claude-opus-5-5)
+npm run smoke                         # keyless: list tools + execute two through MCPClient
+npm run typecheck
 ```
 
-Expected output mirrors the LangGraph template — counts of proposed /
-confirmed matches and the close summary printed at the end.
+The smoke test doesn't run the agent loop. It lists tools through
+`MCPClient`, then executes `generate_close_summary` and a `confirm_match`
+that closegate refuses (`ACCOUNT_FORCED_HUMAN`, verbatim `rule_text`).
 
-## How it talks to closegate
+## How it launches closegate
 
-Mastra's built-in `MCPConfiguration` consumes the same `server.json`
-manifest closegate publishes for Claude Desktop / Cursor. The tools
-appear as normal Mastra tools and can be wired into any workflow.
+See `closegate.ts`. Until `closegate-engine` and `closegate-policy` are both
+on PyPI, the server runs from the checkout:
 
 ```ts
-import { MCPConfiguration } from "@mastra/mcp";
-
-const mcp = new MCPConfiguration({
+new MCPClient({
   servers: {
     closegate: {
-      command: "uvx",
-      args: ["closegate-engine", "mcp", "serve", "--transport", "stdio"],
-      env: {
-        CLOSEGATE_ACTOR_ID: "llm:mastra-demo",
-        CLOSEGATE_DB_PATH: "/tmp/closegate-mastra-demo.db",
-      },
+      command: "uv",
+      args: ["run", "--quiet", "--directory", REPO_ROOT,
+             "closegate-engine", "mcp", "serve", "--transport", "stdio"],
+      env: { ...process.env, CLOSEGATE_ACTOR_ID: "llm:mastra-demo",
+             CLOSEGATE_DB_PATH: dbPath, CLOSEGATE_SEED_DIR: `${REPO_ROOT}/seed` },
     },
   },
 });
-
-const tools = await mcp.getTools();
 ```
 
-The closegate policy gate runs **server-side**. If a Mastra step calls
-`confirm_match` as the same actor that proposed it, the gate rejects
-the call and the step receives an error — exactly the SoD behavior
-production deployments expect.
+`CLOSEGATE_MCP_LAUNCHER=uvx` switches to `uvx closegate-engine ...` once
+that works. If you copy the template elsewhere, set `CLOSEGATE_REPO`.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.ts` | Entry point — Mastra workflow spawning MCP + walking the close |
-| `mastra.config.ts` | Mastra app config (workflows, agents, tools registry) |
-| `package.json` | npm dependencies; pins Mastra + the MCP client |
-| `tsconfig.json` | TypeScript config (Node 20 target) |
-| `.env.example` | Required env vars |
-
-## Going further
-
-- **Different seed packs.** Set `CLOSEGATE_SEED_PACK=acme | holdco |
-  fintech` to exercise SoD / multi-tz / crypto-precision edge cases.
-- **Real LLM rationales.** Replace the canned `review` step with a
-  Mastra agent that consults Claude or another model on each match.
-- **Production GL.** Wire a vendor adapter (Stripe / Plaid / Mercury /
-  QuickBooks / NetSuite / Codat / Merge) instead of the synthetic seed.
+| `closegate.ts` | Server launch, demo DB preparation, tool tiers |
+| `index.ts` | The agent with the approval hook |
+| `smoke_test.ts` | Keyless check against the real server |
+| `package.json` / `tsconfig.json` | npm project |
+| `.env.example` | Environment variables |
 
 ## License
 
-Apache-2.0 — same as closegate itself.
+Apache-2.0, the same as closegate.

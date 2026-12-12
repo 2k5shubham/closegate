@@ -1,0 +1,4 @@
+# Per-example virtualenvs and lockfiles are local to each checkout.
+.venv/
+uv.lock
+node_modules/

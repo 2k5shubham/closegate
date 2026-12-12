@@ -294,6 +294,15 @@ nav:
     - NetSuite (M3.4 alpha): integrations/netsuite.md
     - Slack (M4.1 alpha): integrations/slack.md
     - Microsoft Teams (M4.2 alpha): integrations/teams.md
+    - Agent frameworks (examples): integrations/agent-frameworks.md
+    - Claude Agent SDK: integrations/agent-claude-agent-sdk.md
+    - OpenAI Agents SDK: integrations/agent-openai-agents.md
+    - LangGraph: integrations/agent-langgraph.md
+    - Google ADK: integrations/agent-google-adk.md
+    - CrewAI: integrations/agent-crewai.md
+    - Mastra: integrations/agent-mastra.md
+    - Slack HITL via webhook: integrations/slack-hitl-webhook.md
+    - SIEM audit export: integrations/siem-audit-export.md
   - Tutorials:
     - Set up your first reconciliation: tutorials/set-up-your-first-reconciliation.md
     - Approve your first match: tutorials/approve-your-first-match.md

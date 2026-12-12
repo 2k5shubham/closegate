@@ -1,108 +1,80 @@
-# LangGraph + closegate: reconciliation close demo
+# LangGraph + closegate: reconciliation review
 
-A minimal LangGraph application that walks one reconciliation close
-end-to-end by talking to the **closegate** MCP server. Useful as:
+A small LangGraph application that reviews one reconciliation through the
+**closegate** MCP server, with a human approving gated tool calls.
 
-- A **template** for the [LangGraph community examples
-  gallery](https://github.com/langchain-ai/langgraph/tree/main/examples).
-- A **smoke test** for the closegate MCP server during local
-  development — `python main.py` exercises every tool tier (T0/T1/T2)
-  in sequence.
-- A **starter kit** for finance teams that want to use LangGraph for
-  reconciliation orchestration and need a working end-to-end example.
+Tested with `langchain-mcp-adapters` 0.3.2, `langchain` 1.6, `langgraph` 1.3.3
+and `langchain-anthropic` 1.9.
 
 ## What it does
 
-1. Spawns a local closegate MCP server via `uvx closegate-engine mcp
-   serve --transport stdio`.
-2. Loads the bundled SaaS seed pack into a temporary SQLite database.
-3. Runs the LangGraph state machine:
-   - **`investigate`** node — calls `run_recon_pass` (T0) to propose
-     deterministic matches.
-   - **`review`** node — for each proposed match, calls
-     `investigate_exception` (T0) to gather rationale.
-   - **`approve`** node — calls `confirm_match` (T2) for matches above
-     the policy threshold, simulating a HITL approver.
-   - **`summarize`** node — calls `generate_close_summary` (T0) and
-     prints the audit-ready output.
-4. Tears down the MCP server and reports `pass/fail` based on whether
-   every tool call returned without error.
+1. Seeds a temporary SQLite database from the closegate repo's `seed/` and
+   runs one deterministic recon pass as the engine (`engine:v1`). The
+   `run_recon_pass` tool only accepts engine actors.
+2. Loads every closegate tool through `MultiServerMCPClient`, spawning the
+   server over stdio as `llm:langgraph-demo`.
+3. Builds the agent with `langchain.agents.create_agent` (it runs on
+   LangGraph) and `HumanInTheLoopMiddleware`. Each T1/T2 closegate tool
+   (confirm, reject, flag, escalate, resolve) pauses the graph with an
+   interrupt, and resumes with `Command(resume={"decisions": [...]})`.
+4. Asks the agent to summarise the close, find a match the engine couldn't
+   auto-confirm, and try to confirm it.
+
+The interrupt is a client-side checkpoint. closegate still evaluates every
+call server-side under `llm:langgraph-demo`. For example, a match on account
+1030 comes back as `requires_human_approval` with the verbatim `rule_text`,
+even after the operator approved the call in the graph.
 
 ## Run it
 
+From the repository root:
+
 ```bash
-# Prereq: closegate-engine installed in your uv environment.
-# The template uses uvx to spawn the MCP server, which installs
-# closegate-engine on first run if it's not already cached.
-uv sync
-uv run main.py
+uv sync --all-packages                      # the closegate server runs from this checkout
+export ANTHROPIC_API_KEY=...                 # or set CLOSEGATE_AGENT_MODEL to another provider
+uv run --project templates/langgraph-recon python templates/langgraph-recon/main.py
 ```
 
-Expected output (truncated):
+Keyless smoke test (the real graph and server, with a scripted chat model):
 
-```
-[setup] spawning closegate-engine MCP server on stdio …
-[setup] seeded 1,247 entries from saas pack
-[investigate] run_recon_pass proposed 312 matches
-[review]      gathered rationales for 312 proposed matches
-[approve]     T2 confirm_match called 47 times for above-threshold matches
-[summarize]   close summary: 312 confirmed, 0 exceptions, $1.24M exposure cleared
-[teardown]    MCP server exited cleanly
-PASS
+```bash
+uv run --project templates/langgraph-recon python templates/langgraph-recon/smoke_test.py
 ```
 
-## How it talks to closegate
+## How it launches closegate
 
-The graph uses the [langchain-mcp-adapters](https://github.com/langchain-ai/langchain-mcp-adapters)
-package to expose every closegate MCP tool as a LangChain `Tool`. The
-graph is then a normal LangGraph state machine — closegate appears as
-nine ordinary tools the agent can call.
+`closegate-engine` on PyPI can't be installed on its own yet (its
+`closegate-policy` dependency isn't published), so the template starts the
+server from your checkout:
 
 ```python
-from langchain_mcp_adapters.client import MultiServerMCPClient
-from langgraph.prebuilt import create_react_agent
-
 client = MultiServerMCPClient({
     "closegate": {
-        "command": "uvx",
-        "args": ["closegate-engine", "mcp", "serve", "--transport", "stdio"],
         "transport": "stdio",
-        "env": {
-            "CLOSEGATE_ACTOR_ID": "llm:langgraph-demo",
-            "CLOSEGATE_DB_PATH": str(db_path),
-        },
+        "command": "uv",
+        "args": ["run", "--quiet", "--directory", "/path/to/closegate",
+                 "closegate-engine", "mcp", "serve", "--transport", "stdio"],
+        "env": {"CLOSEGATE_ACTOR_ID": "llm:langgraph-demo",
+                "CLOSEGATE_DB_PATH": "/tmp/recon.db",
+                "CLOSEGATE_SEED_DIR": "/path/to/closegate/seed", "PATH": "..."},
     },
 })
 tools = await client.get_tools()
-agent = create_react_agent(model="claude-sonnet-4-6", tools=tools)
 ```
 
-Every tool call is gated by the closegate policy chokepoint — SoD
-checks, materiality thresholds, and audit logging happen
-**server-side**. The LangGraph orchestrator never sees the gate; if a
-T2 call would violate SoD (same actor proposed + confirmed) the tool
-call simply returns an error and the graph routes to an escalation
-node.
+When both packages are on PyPI, `uvx closegate-engine mcp serve --transport stdio`
+will work instead (`CLOSEGATE_MCP_LAUNCHER=uvx`). If you copy the template
+out of the repo, set `CLOSEGATE_REPO` to your checkout.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `main.py` | Entry point — spawns MCP server, builds graph, runs close demo |
-| `pyproject.toml` | uv project; pins closegate-engine + LangGraph |
-| `.env.example` | Required env vars; copy to `.env` for production wiring |
-
-## Going further
-
-- Swap the seed pack: set `CLOSEGATE_SEED_PACK=acme | holdco | fintech`.
-  Each pack has different SoD edge cases.
-- Add real LLM rationales: replace the hard-coded `review` node with a
-  Claude call that reads `investigate_exception` results and produces
-  natural-language rationales for each match.
-- Wire to your real GL: swap the `json_seed` adapter for one of the
-  vendor adapters under `closegate_engine.ingest.vendors` (Stripe,
-  Plaid, Mercury, QuickBooks, NetSuite, Codat, Merge).
+| `main.py` | Builds the MCP client, agent and HITL middleware; runs the review |
+| `smoke_test.py` | Keyless end-to-end check |
+| `pyproject.toml` | Template dependencies (kept out of the closegate workspace) |
+| `.env.example` | Environment variables |
 
 ## License
 
-Apache-2.0 — same as closegate itself.
+Apache-2.0, the same as closegate.
