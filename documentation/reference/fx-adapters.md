@@ -75,8 +75,8 @@ their API key.
 
 ## Source
 
-[`closegate_policy.fx`](https://github.com/neul-labs/closegate/blob/main/packages/closegate_policy/src/closegate_policy/fx.py).
-Tests: [`tests/test_fx_adapter.py`](https://github.com/neul-labs/closegate/blob/main/tests/test_fx_adapter.py).
+[`closegate_policy.fx`](https://github.com/esploro-group/closegate/blob/main/packages/closegate_policy/src/closegate_policy/fx.py).
+Tests: [`tests/test_fx_adapter.py`](https://github.com/esploro-group/closegate/blob/main/tests/test_fx_adapter.py).
 
 ## Writing your own
 

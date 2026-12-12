@@ -49,5 +49,5 @@ The four PyPI packages (`closegate-policy`, `closegate-engine`, `closegate-agent
 - 986 passing tests across the workspace
 - 4-dimension eval harness (matching accuracy, policy enforcement, adversarial robustness, latency)
 
-[Unreleased]: https://github.com/neul-labs/closegate/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/neul-labs/closegate/releases/tag/v0.1.0
+[Unreleased]: https://github.com/esploro-group/closegate/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/esploro-group/closegate/releases/tag/v0.1.0

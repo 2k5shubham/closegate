@@ -24,7 +24,7 @@ anomaly handling, and the auditor's questions — so the auditor can see for the
   glass-box drilldown has interesting content.
 - [ ] Tab open to the
   [auditor one-pager](one-pager.md) and
-  [`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
+  [`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md)
   for reference.
 
 ## 0–10 min · framing
@@ -114,7 +114,7 @@ Open floor. Common questions + answers:
 - **"How do you handle a stale eval baseline?"** The eval harness
   runs nightly; drift surfaces against the baseline within 24h. We
   alert if pass-rate drops > 2pp. The
-  [eval results viewer](https://github.com/neul-labs/closegate/blob/main/web/src/components/advanced/EvalResultsViewer.vue)
+  [eval results viewer](https://github.com/esploro-group/closegate/blob/main/web/src/components/advanced/EvalResultsViewer.vue)
   shows the rolling trend.
 - **"What if you change the policy mid-period?"** Every gate
   decision is stamped with the policy version hash; the audit log
@@ -147,7 +147,7 @@ Open floor. Common questions + answers:
   block. Use the [walkthrough.md](../workflows/reconciliation/walkthrough.md)
   CLI walkthrough as the script.
 - *"What's your story when the framework gets updated?"* — see
-  [`ROADMAP.md`](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md)
+  [`ROADMAP.md`](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md)
   versioning policy. `closegate-engine policy-migrate` handles
   `policy.yaml` schema bumps; the gate refuses to load
   un-migrated policies.

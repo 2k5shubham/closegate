@@ -125,4 +125,4 @@ three entities (US parent, UK sub, DE sub).
 - [Multi-tz close overlap concept](../concepts/multi-tz-close-overlap.md)
 - [Multi-jurisdiction workflow](../workflows/multi-jurisdiction/overview.md)
 - [Calendars reference](../reference/timezone-and-calendar.md)
-- [`closegate_policy.calendar`](https://github.com/neul-labs/closegate/blob/main/packages/closegate_policy/src/closegate_policy/calendar.py)
+- [`closegate_policy.calendar`](https://github.com/esploro-group/closegate/blob/main/packages/closegate_policy/src/closegate_policy/calendar.py)

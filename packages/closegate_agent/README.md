@@ -2,13 +2,13 @@
 
 [![PyPI](https://img.shields.io/pypi/v/closegate-agent.svg)](https://pypi.org/project/closegate-agent/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://pypi.org/project/closegate-agent/)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/neul-labs/closegate/blob/main/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/esploro-group/closegate/blob/main/LICENSE)
 [![Framework: FastAPI](https://img.shields.io/badge/framework-FastAPI-009688.svg)](https://fastapi.tiangolo.com)
-[![Docs](https://img.shields.io/badge/docs-closegate.neullabs.com-blue.svg)](https://closegate.neullabs.com)
+[![Docs](https://img.shields.io/badge/docs-docs.esploro.group-blue.svg)](https://docs.esploro.group/closegate/)
 
 **`closegate-agent` is the open-source FastAPI service that wraps [closegate-engine](https://pypi.org/project/closegate-engine/) for natural-language reconciliation, human-in-the-loop (HITL) approval inboxes, and enterprise single sign-on (SSO).** Plug your IdP (Microsoft Entra ID / Azure AD, Okta, Auth0, Google Workspace, Microsoft 365, or any OIDC provider) into a Claude-powered finance AI agent in under 10 minutes.
 
-It's the HITL + agent-loop half of the [closegate](https://github.com/neul-labs/closegate) framework — packaged for adopters who want a turn-key REST surface in front of the MCP server.
+It's the HITL + agent-loop half of the [closegate](https://github.com/esploro-group/closegate) framework — packaged for adopters who want a turn-key REST surface in front of the MCP server.
 
 ## Install
 
@@ -95,11 +95,11 @@ Full step-by-step setup for each IdP — including app-registration screenshots,
 
 | IdP | Guide |
 |---|---|
-| **Microsoft Entra ID (Azure AD)** | [closegate.neullabs.com/integrations/sso-entra-id/](https://closegate.neullabs.com/integrations/sso-entra-id/) |
-| **Okta** | [closegate.neullabs.com/integrations/sso-okta/](https://closegate.neullabs.com/integrations/sso-okta/) |
-| **Google Workspace** | [closegate.neullabs.com/integrations/sso-google-workspace/](https://closegate.neullabs.com/integrations/sso-google-workspace/) |
-| **Cloudflare Access** | [closegate.neullabs.com/integrations/sso-cloudflare-access/](https://closegate.neullabs.com/integrations/sso-cloudflare-access/) |
-| **SAML 2.0 (any provider, via oauth2-proxy)** | [closegate.neullabs.com/integrations/sso-saml-via-oauth2-proxy/](https://closegate.neullabs.com/integrations/sso-saml-via-oauth2-proxy/) |
+| **Microsoft Entra ID (Azure AD)** | [docs.esploro.group/closegate/integrations/sso-entra-id/](https://docs.esploro.group/closegate/integrations/sso-entra-id/) |
+| **Okta** | [docs.esploro.group/closegate/integrations/sso-okta/](https://docs.esploro.group/closegate/integrations/sso-okta/) |
+| **Google Workspace** | [docs.esploro.group/closegate/integrations/sso-google-workspace/](https://docs.esploro.group/closegate/integrations/sso-google-workspace/) |
+| **Cloudflare Access** | [docs.esploro.group/closegate/integrations/sso-cloudflare-access/](https://docs.esploro.group/closegate/integrations/sso-cloudflare-access/) |
+| **SAML 2.0 (any provider, via oauth2-proxy)** | [docs.esploro.group/closegate/integrations/sso-saml-via-oauth2-proxy/](https://docs.esploro.group/closegate/integrations/sso-saml-via-oauth2-proxy/) |
 
 ## Per-actor identity → server-side SoD
 
@@ -165,7 +165,7 @@ Not meaningfully. `closegate-agent` is the FastAPI + auth + HITL layer that sits
 
 ### Is this production-ready?
 
-**Status: alpha.** 986 passing tests across the workspace, 29 OIDC + auth-middleware tests in this package alone. Pre-1.0 means breaking changes are possible at minor bumps — [pin tight](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10) (`closegate-agent==0.1.0`) until 1.0. Don't point at real financial data without the [SECURITY.md go-live checklist](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#running-closegate-against-real-data).
+**Status: alpha.** 986 passing tests across the workspace, 29 OIDC + auth-middleware tests in this package alone. Pre-1.0 means breaking changes are possible at minor bumps — [pin tight](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10) (`closegate-agent==0.1.0`) until 1.0. Don't point at real financial data without the [SECURITY.md go-live checklist](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#running-closegate-against-real-data).
 
 ## Related packages
 
@@ -178,22 +178,19 @@ Not meaningfully. `closegate-agent` is the FastAPI + auth + HITL layer that sits
 
 ## Links
 
-- **Documentation** — [closegate.neullabs.com](https://closegate.neullabs.com)
-- **Source** — [github.com/neul-labs/closegate](https://github.com/neul-labs/closegate)
+- **Documentation** — [docs.esploro.group/closegate/](https://docs.esploro.group/closegate/)
+- **Source** — [github.com/esploro-group/closegate](https://github.com/esploro-group/closegate)
 - **Docker image** — `ghcr.io/neul-labs/closegate-agent:0.1.0`
-- **Changelog** — [CHANGELOG.md](https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md)
-- **Security** — [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
+- **Changelog** — [CHANGELOG.md](https://github.com/esploro-group/closegate/blob/main/CHANGELOG.md)
+- **Security** — [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
 
 License: **Apache-2.0**.
 
-## Part of the Neul Labs toolchain
+## Part of Esploro
 
-Part of the [Neul Labs](https://www.neullabs.com) agent-infrastructure toolchain:
+`closegate` is built by **[Esploro](https://www.esploro.group)**, which does evidence-first investment research and open-sources the tools it builds to do it.
 
 | Project | Description |
 | --- | --- |
-| [agentvfs](https://agentvfs.neullabs.com) | Workspace runtime and execution boundary for AI agents. |
-| [memorg](https://memorg.neullabs.com) | Give your LLM a memory that actually works. |
-| [ormai](https://ormai.neullabs.com) | Give your AI agents database access without the risk — safe text-to-SQL. |
-| [mcp-pay](https://mcp-pay.neullabs.com) | Payment awareness layer for MCP (Model Context Protocol). |
-| [regulus](https://regulus.neullabs.com) | The EU & UK compliance plane for Google ADK. |
+| [sigc](https://github.com/esploro-group/sigc) | The quant's compiler: write an alpha idea once, then backtest it and run it in production. |
+| [bondfoundry](https://github.com/esploro-group/bondfoundry) | AI assistant for the buy-side fixed-income desk; reference implementation of FINOS AIGF v2.0. |

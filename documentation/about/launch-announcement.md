@@ -74,8 +74,8 @@ have checked out).
 > - 659+ tests; Vue web workspace with batch approval + glass-box
 >   audit replay + multi-tz close-overlap detection
 >
-> Repo: <https://github.com/neul-labs/closegate>
-> Docs: <https://closegate.neullabs.com>
+> Repo: <https://github.com/esploro-group/closegate>
+> Docs: <https://docs.esploro.group/closegate/>
 > Quickstart: `uvx closegate-engine init my-deployment --workflow=both`
 >
 > The framework is Apache-2.0. The compliance moat doesn't belong to
@@ -125,7 +125,7 @@ have checked out).
 > The reference workflows: reconciliation + AP 3-way match
 > (`requestor ≠ approver ≠ payer`).
 >
-> Docs: closegate.neullabs.com — includes the auditor walkthrough, the
+> Docs: docs.esploro.group/closegate/ — includes the auditor walkthrough, the
 > ROI calculator, the 30/60/90 pilot plan, and a candid "moving
 > from BlackLine / FloQast / spreadsheets" guide.
 >
@@ -179,9 +179,9 @@ have checked out).
 > Try it: `uvx closegate-engine init my-deployment --workflow=both`
 >
 > Docs (with auditor walkthrough + ROI calculator):
-> closegate.neullabs.com
+> docs.esploro.group/closegate/
 >
-> Repo: github.com/neul-labs/closegate
+> Repo: github.com/esploro-group/closegate
 >
 > Apache-2.0. Built for the finance teams already putting Claude
 > near their GL.

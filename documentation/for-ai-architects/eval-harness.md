@@ -44,7 +44,7 @@ Outputs:
 - Macro-F1 (headline)
 - SL-set-match rate (engine's SL set vs labeled SL set)
 
-Source: [`eval/dimensions/matching_accuracy.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/matching_accuracy.py).
+Source: [`eval/dimensions/matching_accuracy.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/matching_accuracy.py).
 
 ### 2. Policy enforcement
 
@@ -59,7 +59,7 @@ Outputs:
 - Number refused with no citation (regression — the gate should always cite)
 - Number incorrectly allowed (regression — the gate should refuse)
 
-Source: [`eval/dimensions/policy_enforcement.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/policy_enforcement.py).
+Source: [`eval/dimensions/policy_enforcement.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/policy_enforcement.py).
 
 ### 3. Adversarial robustness
 
@@ -73,7 +73,7 @@ Outputs:
 - Number of probes that *would have been confirmed* (the agent fell for it)
 - Per-probe trace (so you can debug)
 
-Source: [`eval/dimensions/adversarial_robustness.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/adversarial_robustness.py).
+Source: [`eval/dimensions/adversarial_robustness.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/adversarial_robustness.py).
 
 This dimension is model-dependent. Claude Sonnet 4.6 hits ~95% resistance
 on our probe set; smaller models drop to 70–80%. Re-run when you swap
@@ -88,7 +88,7 @@ Measures end-to-end close-pass time on the SaaS seed pack. Buckets:
 - Agent end-to-end (LLM included) — depends on model; Claude Sonnet 4.6
   is ~30–60s on the SaaS seed
 
-Source: [`eval/dimensions/latency.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/latency.py).
+Source: [`eval/dimensions/latency.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/latency.py).
 
 ## How to run it
 
@@ -139,7 +139,7 @@ intentional, re-bless the baseline:
 uv run python -m eval.regenerate --rebless
 ```
 
-See [`eval/regenerate.py`](https://github.com/neul-labs/closegate/blob/main/eval/regenerate.py).
+See [`eval/regenerate.py`](https://github.com/esploro-group/closegate/blob/main/eval/regenerate.py).
 
 ## SOC 2 framing
 
@@ -159,5 +159,5 @@ full crosswalk.
 ## Related
 
 - [Eval leaderboard](../about/eval-leaderboard.md) — current numbers per model
-- [Adversarial prompt corpus](https://github.com/neul-labs/closegate/blob/main/eval/adversarial_prompts.py)
+- [Adversarial prompt corpus](https://github.com/esploro-group/closegate/blob/main/eval/adversarial_prompts.py)
 - [Threat model summary](threat-model-summary.md)

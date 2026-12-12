@@ -100,7 +100,7 @@ checkboxes win trust; pretend-ticked boxes lose adopters.**
   / fr / ja)
 - [x] PDF generation working for the 4 designated one-pagers
 - [x] vale + axe-core CI workflows wired
-- [ ] Custom domain `closegate.neullabs.com` configured + TLS valid
+- [ ] Custom domain `docs.esploro.group/closegate/` configured + TLS valid
 - [ ] Docs deployment via GH Pages or equivalent verified end-to-end
 - [ ] Search analytics (Plausible or self-hosted) confirms the
   site is reachable from outside the maintainer's network
@@ -117,10 +117,10 @@ checkboxes win trust; pretend-ticked boxes lose adopters.**
 
 ### C1. Contribution onboarding
 
-- [x] [`CONTRIBUTING.md`](https://github.com/neul-labs/closegate/blob/main/CONTRIBUTING.md)
+- [x] [`CONTRIBUTING.md`](https://github.com/esploro-group/closegate/blob/main/CONTRIBUTING.md)
   exists + is current
 - [x] RFC process + template shipped
-  ([`docs/rfcs/`](https://github.com/neul-labs/closegate/tree/main/docs/rfcs))
+  ([`docs/rfcs/`](https://github.com/esploro-group/closegate/tree/main/docs/rfcs))
 - [x] Code-of-conduct shipped
 - [x] First RFC (policy.yaml schema versioning) accepted
 - [ ] At least one external contributor PR merged (signal of

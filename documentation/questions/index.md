@@ -39,8 +39,8 @@ cross-links into the deeper concept docs.
 
 ## Don't see your question?
 
-[Open an issue on GitHub](https://github.com/neul-labs/closegate/issues/new)
-or [file a Discussion](https://github.com/neul-labs/closegate/discussions). The
+[Open an issue on GitHub](https://github.com/esploro-group/closegate/issues/new)
+or [file a Discussion](https://github.com/esploro-group/closegate/discussions). The
 team writes a new question page when a query repeats.
 
 ## Related

@@ -66,8 +66,8 @@ tools = await client.get_tools()
 # wants — the gate decides what each call can do.
 ```
 
-See [`templates/langgraph-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon)
-and [`templates/mastra-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/mastra-recon)
+See [`templates/langgraph-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon)
+and [`templates/mastra-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/mastra-recon)
 for end-to-end working examples.
 
 ## What you *don't* get (and why)
@@ -93,4 +93,4 @@ for end-to-end working examples.
 
 - [Architecture at a glance](../for-engineers/architecture-at-a-glance.md) — same overview, engineering-team-flavored
 - [MCP tools reference](../reference/mcp-tools.md) — every tool, every argument, every tier annotation
-- [`closegate_policy`](https://github.com/neul-labs/closegate/tree/main/packages/closegate_policy) — the gate package, importable without the engine
+- [`closegate_policy`](https://github.com/esploro-group/closegate/tree/main/packages/closegate_policy) — the gate package, importable without the engine

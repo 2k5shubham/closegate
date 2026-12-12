@@ -43,7 +43,7 @@ The closegate MCP server exposes three primitives:
 - **Prompts** — none yet. closegate is opinionated that prompting belongs in
   the agent layer, not the policy layer.
 
-The contract is the [`server.json` manifest](https://github.com/neul-labs/closegate/blob/main/mcp/server.json).
+The contract is the [`server.json` manifest](https://github.com/esploro-group/closegate/blob/main/mcp/server.json).
 It's the same file the MCP Registry consumes; the same file Smithery
 consumes; the same file your IDE consumes when you install closegate. One
 manifest, three install paths.
@@ -92,8 +92,8 @@ They're audit-logged with the verbatim policy rule + JSON-pointer source
 | Claude Desktop | `claude_desktop_config.json` entry pointing at `uvx closegate-engine mcp serve` ([details](../about/mcp-registry-submission.md)) |
 | Cursor | `.cursor/mcp.json` entry; same uvx command |
 | Smithery CLI | `npx -y @smithery/cli install closegate-engine --client claude` |
-| LangGraph | `langchain-mcp-adapters` ([template](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon)) |
-| Mastra | `@mastra/mcp` ([template](https://github.com/neul-labs/closegate/tree/main/templates/mastra-recon)) |
+| LangGraph | `langchain-mcp-adapters` ([template](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon)) |
+| Mastra | `@mastra/mcp` ([template](https://github.com/esploro-group/closegate/tree/main/templates/mastra-recon)) |
 | Claude Agent SDK | Native MCP support; spawn the server, bind tools |
 | Direct Python | `from closegate_engine.mcp_server import ...` (not recommended — bypasses process isolation) |
 

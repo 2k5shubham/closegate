@@ -111,7 +111,7 @@ governs the transitions. Aged envelopes (no terminal state past their
 | Routine T2 above-materiality match | Inbox — most controllers batch-review during close week |
 | Any T3 (payment submission, period-close lock) | Inbox **and** Slack/Teams DM to the named approver |
 | Any envelope older than 1 BACS / Fed business day | Inbox **and** Slack channel (with the aged warning block) |
-| `VENDOR_BANK_CHANGE` outcome | Inbox **and** Slack channel **and** SMS (out-of-band per [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)) |
+| `VENDOR_BANK_CHANGE` outcome | Inbox **and** Slack channel **and** SMS (out-of-band per [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)) |
 
 The cadence is configurable in `policy.yaml`:
 
@@ -145,7 +145,7 @@ class MyPagerDuty:
 assert isinstance(MyPagerDuty(), ApprovalNotifier)
 ```
 
-See the [SlackNotifier scaffold](https://github.com/neul-labs/closegate/blob/main/packages/closegate_engine/src/closegate_engine/notifiers/slack.py)
+See the [SlackNotifier scaffold](https://github.com/esploro-group/closegate/blob/main/packages/closegate_engine/src/closegate_engine/notifiers/slack.py)
 for a fully-commented reference.
 
 ## See also

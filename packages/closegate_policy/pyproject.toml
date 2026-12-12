@@ -5,7 +5,7 @@ description = "Policy gate, audit log, identity, money, calendar, clock — the 
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-authors = [{ name = "Neul Labs", email = "contact@neullabs.com" }]
+authors = [{ name = "Esploro Group", email = "hello@esploro.group" }]
 keywords = [
     "finance",
     "close",
@@ -45,11 +45,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://closegate.neullabs.com"
-Documentation = "https://closegate.neullabs.com"
-Repository = "https://github.com/neul-labs/closegate"
-Issues = "https://github.com/neul-labs/closegate/issues"
-Changelog = "https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md"
+Homepage = "https://closegate.esploro.group"
+Documentation = "https://docs.esploro.group/closegate/"
+Repository = "https://github.com/esploro-group/closegate"
+Issues = "https://github.com/esploro-group/closegate/issues"
+Changelog = "https://github.com/esploro-group/closegate/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling"]

@@ -161,7 +161,7 @@ Auditor's verdict: *"Better evidence than your prior process. We'll
 include closegate in the SOC 2 readiness scope for next year."*
 
 **Week 12:** Production hardening per the
-[SECURITY.md go-live checklist](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#running-closegate-against-real-data).
+[SECURITY.md go-live checklist](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#running-closegate-against-real-data).
 Anthropic API key moved to AWS Secrets Manager. Daily backups configured
 to S3 Object Lock with 7-year retention.
 

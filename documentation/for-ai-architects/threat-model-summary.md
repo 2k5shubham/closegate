@@ -10,7 +10,7 @@ closegate's threat model centers on five attack classes: prompt injection
 (adversarial content in invoices / GL descriptions), tool poisoning (rogue
 MCP tools registered in the client), audit-log tampering, vendor-bank-change
 fraud (a classic AP attack vector), and data exfiltration via LLM context.
-The full threat model lives in [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md);
+The full threat model lives in [`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md);
 this page is the AI-architect-flavored summary.
 </div>
 
@@ -149,7 +149,7 @@ Be honest about scope:
 
 ## Related
 
-- Full threat model: [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
+- Full threat model: [`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
 - [Eval harness — adversarial dimension](eval-harness.md)
 - [Prompt injection risks question page](../questions/prompt-injection-risks-in-finance-ai-agents.md)
 - [PII handling question page](../questions/pii-handling-in-finance-ai-agents.md)

@@ -55,7 +55,7 @@ every blocked decision.
 | Above-materiality confirms rely on the analyst remembering to escalate | Cannot be confirmed without a different human actor; the system refuses |
 | External auditors ask "how did you decide?" weeks after close | Verbatim policy rule + actor + reasoning are one query away |
 | Reopening a closed period is a Slack DM to "the right person" | Two distinct humans must approve; both are recorded |
-| Your AI risk register answer is "we don't use AI in close" | Your answer is the [SECURITY.md threat model](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) + your `policy.yaml` |
+| Your AI risk register answer is "we don't use AI in close" | Your answer is the [SECURITY.md threat model](https://github.com/esploro-group/closegate/blob/main/SECURITY.md) + your `policy.yaml` |
 
 ## The ROI you can defend
 
@@ -83,7 +83,7 @@ The honest numbers (no marketing inflation):
 | Engineering hours | Vendor handles | ~40-80 hours initial (pilot wiring + policy review) + 5-10 hours/month thereafter |
 | Hosting | Vendor's cloud | Your own infra (single VM + SQLite is sufficient for sub-million-row deployments) |
 | Model API cost | Vendor's contract terms | Anthropic at list rate; budget $200-$2000/month depending on close volume |
-| Auditor uplift | Vendor provides report | Reuse the [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) text verbatim during your audit; auditor hours don't change materially |
+| Auditor uplift | Vendor provides report | Reuse the [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) text verbatim during your audit; auditor hours don't change materially |
 | Lock-in risk | High — vendor-specific data model | None — open-source, your data lives in your SQLite |
 
 A finance team that already has a strong engineering culture saves money
@@ -124,7 +124,7 @@ Path 3 is the recommendation closegate exists to make defensible.
    [What is closegate?](../for-finance-teams/what-is-closegate.md) page
    and the [auditor one-pager](../for-auditors/one-pager.md).
 2. Schedule a 30-min call with your external auditor; preview the
-   [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
+   [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md)
    control mapping.
 3. Run `make demo` against the synthetic saas pack so you can see the
    gate fire in real time. (30 minutes; no real data involved.)

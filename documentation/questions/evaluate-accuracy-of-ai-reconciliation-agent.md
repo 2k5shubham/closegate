@@ -66,7 +66,7 @@ Re-bless intentionally with:
 uv run python -m eval.regenerate --rebless
 ```
 
-See [`eval/regenerate.py`](https://github.com/neul-labs/closegate/blob/main/eval/regenerate.py).
+See [`eval/regenerate.py`](https://github.com/esploro-group/closegate/blob/main/eval/regenerate.py).
 
 ## What to do when scores regress
 
@@ -88,4 +88,4 @@ communicated automatically by-design. See [SOC 2 controls](soc-2-controls-for-ll
 - [Eval harness](../for-ai-architects/eval-harness.md) — full architecture
 - [Eval leaderboard](../about/eval-leaderboard.md)
 - [How do I write evals for a reconciliation LLM?](evals-for-reconciliation-llm.md)
-- [`eval/`](https://github.com/neul-labs/closegate/tree/main/eval) — source
+- [`eval/`](https://github.com/esploro-group/closegate/tree/main/eval) — source

@@ -16,7 +16,7 @@ routing + SoD enforcement. CC7 (System Operations) → the append-only
 audit log + change management. CC4 (Monitoring Activities) → the
 four-dimension eval harness running on every PR. CC5 (Control Activities)
 → the explicit FSM transitions + materiality thresholds. closegate maps
-to these in [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md).
+to these in [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md).
 </div>
 
 ## The four sections, in detail
@@ -86,4 +86,4 @@ edit your control IDs, hand it to the audit team.
 - Full control mapping: [control mapping (detailed)](../for-auditors/control-mapping-detailed.md)
 - [SOC 2 readiness](../about/soc2-readiness.md)
 - [Audit-trail requirements](audit-trail-for-ai-reconciliation.md)
-- [`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) — the full control matrix
+- [`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) — the full control matrix

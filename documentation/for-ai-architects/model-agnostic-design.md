@@ -152,4 +152,4 @@ runs: [eval leaderboard](../about/eval-leaderboard.md).
 - [MCP as contract](mcp-as-contract.md) — why MCP is the right abstraction
 - [Eval harness](eval-harness.md) — measuring agent quality across models
 - [Integration patterns](integration-patterns.md) — LangGraph, Mastra, Claude Agent SDK
-- [`templates/langgraph-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon)
+- [`templates/langgraph-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon)

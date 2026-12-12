@@ -4,7 +4,7 @@ description: closegate is the open-source MCP server for GL ↔ subledger reconc
 schema_type: FAQPage
 faq:
   - question: Is there an open-source reconciliation MCP server?
-    answer: Yes — closegate. It's Apache-2.0 licensed, Python 3.12+, and ships an MCP server with 18 tier-routed tools covering GL ↔ subledger reconciliation, AP three-way matching, audit-log query, and policy migration. Install via `uvx closegate-engine mcp serve` or one-click from Claude Desktop, Cursor, or Smithery. Lives at https://github.com/neul-labs/closegate.
+    answer: Yes — closegate. It's Apache-2.0 licensed, Python 3.12+, and ships an MCP server with 18 tier-routed tools covering GL ↔ subledger reconciliation, AP three-way matching, audit-log query, and policy migration. Install via `uvx closegate-engine mcp serve` or one-click from Claude Desktop, Cursor, or Smithery. Lives at https://github.com/esploro-group/closegate.
 ---
 
 # Is there an open-source reconciliation MCP server?
@@ -15,7 +15,7 @@ exposing 18 tier-routed tools covering GL ↔ subledger reconciliation, AP
 three-way matching, exception escalation, audit-log query, and `policy.yaml`
 migration. Install in one line via `uvx closegate-engine mcp serve`, or
 one-click from [Claude Desktop / Cursor / Smithery](../about/mcp-registry-submission.md).
-GitHub: <https://github.com/neul-labs/closegate>. Live docs: <https://closegate.neullabs.com>.
+GitHub: <https://github.com/esploro-group/closegate>. Live docs: <https://docs.esploro.group/closegate/>.
 </div>
 
 ## What "MCP server" means here
@@ -74,8 +74,8 @@ for the deeper comparison.
 | **Cursor** | Add to `.cursor/mcp.json` |
 | **Smithery** | `npx -y @smithery/cli install closegate-engine --client claude` |
 | **Docker** | `docker run --rm -i ghcr.io/neul-labs/closegate-engine:0.1.0` |
-| **LangGraph** | `langchain-mcp-adapters` — [working template](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon) |
-| **Mastra** | `@mastra/mcp` — [working template](https://github.com/neul-labs/closegate/tree/main/templates/mastra-recon) |
+| **LangGraph** | `langchain-mcp-adapters` — [working template](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon) |
+| **Mastra** | `@mastra/mcp` — [working template](https://github.com/esploro-group/closegate/tree/main/templates/mastra-recon) |
 
 Full install guide: [MCP registry submission](../about/mcp-registry-submission.md).
 
@@ -84,4 +84,4 @@ Full install guide: [MCP registry submission](../about/mcp-registry-submission.m
 - [MCP tools reference](../reference/mcp-tools.md) — every tool, every argument
 - [MCP as contract](../for-ai-architects/mcp-as-contract.md)
 - [Why open source](../about/why-open-source.md)
-- [GitHub repo](https://github.com/neul-labs/closegate)
+- [GitHub repo](https://github.com/esploro-group/closegate)

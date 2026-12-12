@@ -53,7 +53,7 @@ starter](saas-startup.md) on:
 > [`jp-saas.md`](jp-saas.md) — shape established, full per-
 > jurisdiction starter pack + Hindi translation + Ind-AS
 > compliance mapping on the M5b roadmap. File requests at
-> <https://github.com/neul-labs/closegate/discussions>.
+> <https://github.com/esploro-group/closegate/discussions>.
 
 ## When to fork this
 
@@ -208,7 +208,7 @@ unnaturally to the audit team and slows review.
 
 The full IN control-mapping doc ships in M5b follow-up. Until
 then, your statutory auditor can read the
-[US `COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
+[US `COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md)
 and apply the table above.
 
 ## Statutory + regulatory background (for non-IN readers)

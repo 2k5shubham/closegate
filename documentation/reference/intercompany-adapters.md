@@ -70,8 +70,8 @@ at most one rule (stable iteration order = determinism).
 
 ## Source
 
-[`closegate_engine.engine.matchers.intercompany`](https://github.com/neul-labs/closegate/blob/main/packages/closegate_engine/src/closegate_engine/engine/matchers/intercompany.py).
-Tests: [`tests/test_intercompany_matcher.py`](https://github.com/neul-labs/closegate/blob/main/tests/test_intercompany_matcher.py).
+[`closegate_engine.engine.matchers.intercompany`](https://github.com/esploro-group/closegate/blob/main/packages/closegate_engine/src/closegate_engine/engine/matchers/intercompany.py).
+Tests: [`tests/test_intercompany_matcher.py`](https://github.com/esploro-group/closegate/blob/main/tests/test_intercompany_matcher.py).
 
 ## Entity resolution
 

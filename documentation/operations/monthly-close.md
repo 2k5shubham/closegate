@@ -221,7 +221,7 @@ This is **SEV-1**. The append-only triggers may have been bypassed
 (possible only via direct DB file replacement). Halt the close, snapshot
 the current DB to forensic storage, restore from the most recent
 verified backup, file a security report per
-[SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md).
 
 ### See also
 

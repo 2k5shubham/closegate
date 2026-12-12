@@ -5,14 +5,14 @@
   "version": "0.1.0",
   "status": "alpha",
   "repository": {
-    "url": "https://github.com/neul-labs/closegate",
+    "url": "https://github.com/esploro-group/closegate",
     "source": "github"
   },
-  "homepage": "https://closegate.neullabs.com",
-  "documentation": "https://closegate.neullabs.com",
+  "homepage": "https://closegate.esploro.group",
+  "documentation": "https://docs.esploro.group/closegate/",
   "license": {
     "id": "Apache-2.0",
-    "url": "https://github.com/neul-labs/closegate/blob/main/LICENSE"
+    "url": "https://github.com/esploro-group/closegate/blob/main/LICENSE"
   },
   "categories": [
     "finance",
@@ -36,10 +36,10 @@
     "decimal",
     "py-moneyed"
   ],
-  "icon": "https://closegate.neullabs.com/assets/closegate-mark.svg",
+  "icon": "https://docs.esploro.group/closegate/assets/closegate-mark.svg",
   "author": {
     "name": "closegate contributors",
-    "url": "https://github.com/neul-labs/closegate"
+    "url": "https://github.com/esploro-group/closegate"
   },
   "packages": [
     {

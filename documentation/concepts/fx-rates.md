@@ -146,4 +146,4 @@ be replayed with the same FX inputs.
   M7 adapter; FX rates flow through IC pair amount-diff calculations
 - [Multi-tz close overlap](multi-tz-close-overlap.md) — what happens
   when entities' close-cutoffs straddle UTC midnight
-- Source: [`closegate_policy.fx`](https://github.com/neul-labs/closegate/blob/main/packages/closegate_policy/src/closegate_policy/fx.py)
+- Source: [`closegate_policy.fx`](https://github.com/esploro-group/closegate/blob/main/packages/closegate_policy/src/closegate_policy/fx.py)

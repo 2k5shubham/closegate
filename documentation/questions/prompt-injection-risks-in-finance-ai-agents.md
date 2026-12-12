@@ -119,4 +119,4 @@ post-attack story:
 - [Threat model summary](../for-ai-architects/threat-model-summary.md)
 - [PII handling in finance AI agents](pii-handling-in-finance-ai-agents.md)
 - [Eval harness — adversarial dimension](../for-ai-architects/eval-harness.md)
-- [Adversarial probe corpus source](https://github.com/neul-labs/closegate/blob/main/eval/adversarial_prompts.py)
+- [Adversarial probe corpus source](https://github.com/esploro-group/closegate/blob/main/eval/adversarial_prompts.py)

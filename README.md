@@ -11,8 +11,8 @@
   <a href="pyproject.toml"><img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-blue.svg"></a>
   <a href="mcp/server.json"><img alt="Model Context Protocol (MCP) server" src="https://img.shields.io/badge/MCP-listed-7c3aed.svg"></a>
   <a href="mcp/smithery.yaml"><img alt="Smithery one-line install" src="https://img.shields.io/badge/Smithery-listed-7c3aed.svg"></a>
-  <a href="https://closegate.neullabs.com"><img alt="closegate documentation site" src="https://img.shields.io/badge/docs-closegate.neullabs.com-blue.svg"></a>
-  <a href="https://github.com/neul-labs/closegate/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/neul-labs/closegate?style=social"></a>
+  <a href="https://docs.esploro.group/closegate/"><img alt="closegate documentation site" src="https://img.shields.io/badge/docs-docs.esploro.group-blue.svg"></a>
+  <a href="https://github.com/esploro-group/closegate/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/esploro-group/closegate?style=social"></a>
   <a href="ROADMAP.md"><img alt="Project status: alpha" src="https://img.shields.io/badge/status-alpha-orange.svg"></a>
 </p>
 
@@ -58,17 +58,17 @@ closegate ships three ways:
 <td width="33%" align="center" valign="top">
 <h3>📊 Finance teams</h3>
 <p>Controllers, FP&amp;A leads, AP managers piloting an AI agent against a real close cycle.</p>
-<a href="https://closegate.neullabs.com/for-finance-teams/"><strong>For finance teams →</strong></a>
+<a href="https://docs.esploro.group/closegate/for-finance-teams/"><strong>For finance teams →</strong></a>
 </td>
 <td width="33%" align="center" valign="top">
 <h3>🧠 AI architects</h3>
 <p>LLM engineers wiring closegate as the policy chokepoint for agentic workflows.</p>
-<a href="https://closegate.neullabs.com/for-ai-architects/"><strong>For AI architects →</strong></a>
+<a href="https://docs.esploro.group/closegate/for-ai-architects/"><strong>For AI architects →</strong></a>
 </td>
 <td width="33%" align="center" valign="top">
 <h3>⚙️ CTOs &amp; engineers</h3>
 <p>Architecture, MCP design, audit log internals, eval harness, threat model.</p>
-<a href="https://closegate.neullabs.com/for-engineers/"><strong>For engineers →</strong></a>
+<a href="https://docs.esploro.group/closegate/for-engineers/"><strong>For engineers →</strong></a>
 </td>
 </tr>
 </table>
@@ -110,7 +110,7 @@ Looking for an **open-source alternative to BlackLine, FloQast, Numeric, Ramp, B
 > **Status:** alpha. The reconciliation reference workflow is end-to-end
 > functional with **986 passing tests**; the policy + money + calendar + FSM
 > primitives ship as `pip install closegate-policy`; the docs site is live
-> at [closegate.neullabs.com](https://closegate.neullabs.com). The M7
+> at [docs.esploro.group/closegate/](https://docs.esploro.group/closegate/). The M7
 > milestone closed the SOC 2 Type 2 monitoring loop, shipped extensible
 > FX + intercompany-matcher adapters, added 6 jurisdictions (UK / EU / JP /
 > IN / AU / CA) as executable YAML policies, and wired a live ROI
@@ -259,11 +259,11 @@ closegate ships two authentication modes:
 
 Per-IdP wiring guides:
 
-- [Microsoft Entra ID](https://closegate.neullabs.com/integrations/sso-entra-id/)
-- [Okta](https://closegate.neullabs.com/integrations/sso-okta/)
-- [Google Workspace](https://closegate.neullabs.com/integrations/sso-google-workspace/)
-- [Cloudflare Access](https://closegate.neullabs.com/integrations/sso-cloudflare-access/)
-- [SAML 2.0 via oauth2-proxy](https://closegate.neullabs.com/integrations/sso-saml-via-oauth2-proxy/)
+- [Microsoft Entra ID](https://docs.esploro.group/closegate/integrations/sso-entra-id/)
+- [Okta](https://docs.esploro.group/closegate/integrations/sso-okta/)
+- [Google Workspace](https://docs.esploro.group/closegate/integrations/sso-google-workspace/)
+- [Cloudflare Access](https://docs.esploro.group/closegate/integrations/sso-cloudflare-access/)
+- [SAML 2.0 via oauth2-proxy](https://docs.esploro.group/closegate/integrations/sso-saml-via-oauth2-proxy/)
 
 In dev mode (`CLOSEGATE_ENV=dev`, default), unauthenticated requests
 fall through as `human:demo-user` so `make demo` and the test suite
@@ -323,8 +323,8 @@ wrong:
 - **Single clock module.** All time comparisons go through
   `closegate_policy.clock.gate_now_utc()`; `fake_now()` for tests.
 
-See [Currency and rounding](https://closegate.neullabs.com/reference/currency-and-rounding/)
-and [Timezone and calendar](https://closegate.neullabs.com/reference/timezone-and-calendar/)
+See [Currency and rounding](https://docs.esploro.group/closegate/reference/currency-and-rounding/)
+and [Timezone and calendar](https://docs.esploro.group/closegate/reference/timezone-and-calendar/)
 on the docs site for the full contract.
 
 ## The automation gradient
@@ -384,7 +384,7 @@ Three architectural commitments make this real:
    auditor inspecting `audit_events` doesn't see opaque enums.
 
 The full architecture, design rationale, and concept explainers live on the
-docs site: [closegate.neullabs.com/for-engineers/architecture-at-a-glance](https://closegate.neullabs.com/for-engineers/architecture-at-a-glance/).
+docs site: [docs.esploro.group/closegate/for-engineers/architecture-at-a-glance](https://docs.esploro.group/closegate/for-engineers/architecture-at-a-glance/).
 
 ## Eval headline numbers
 
@@ -460,16 +460,16 @@ closegate-agent eval report --latest         # print latest report
 
 ## Documentation
 
-The full docs site is at **[closegate.neullabs.com](https://closegate.neullabs.com)**.
+The full docs site is at **[docs.esploro.group/closegate/](https://docs.esploro.group/closegate/)**.
 Top-of-funnel entry points:
 
 | Audience | Start here |
 |---|---|
-| Finance teams | [What is closegate?](https://closegate.neullabs.com/for-finance-teams/what-is-closegate/) · [30/60/90 pilot plan](https://closegate.neullabs.com/adoption/30-60-90-pilot-plan/) |
-| AI architects | [AI architects overview](https://closegate.neullabs.com/for-ai-architects/) · [Reference: MCP tools](https://closegate.neullabs.com/reference/mcp-tools/) |
-| CTOs & engineers | [Architecture at a glance](https://closegate.neullabs.com/for-engineers/architecture-at-a-glance/) · [Extending closegate](https://closegate.neullabs.com/for-engineers/extending-closegate/) |
-| Auditors | [Auditor one-pager](https://closegate.neullabs.com/for-auditors/one-pager/) · [Control mapping](https://closegate.neullabs.com/for-auditors/control-mapping-detailed/) |
-| CFOs | [ROI calculator](https://closegate.neullabs.com/for-cfos/roi-calculator/) · [Risk register impact](https://closegate.neullabs.com/for-cfos/risk-register-impact/) |
+| Finance teams | [What is closegate?](https://docs.esploro.group/closegate/for-finance-teams/what-is-closegate/) · [30/60/90 pilot plan](https://docs.esploro.group/closegate/adoption/30-60-90-pilot-plan/) |
+| AI architects | [AI architects overview](https://docs.esploro.group/closegate/for-ai-architects/) · [Reference: MCP tools](https://docs.esploro.group/closegate/reference/mcp-tools/) |
+| CTOs & engineers | [Architecture at a glance](https://docs.esploro.group/closegate/for-engineers/architecture-at-a-glance/) · [Extending closegate](https://docs.esploro.group/closegate/for-engineers/extending-closegate/) |
+| Auditors | [Auditor one-pager](https://docs.esploro.group/closegate/for-auditors/one-pager/) · [Control mapping](https://docs.esploro.group/closegate/for-auditors/control-mapping-detailed/) |
+| CFOs | [ROI calculator](https://docs.esploro.group/closegate/for-cfos/roi-calculator/) · [Risk register impact](https://docs.esploro.group/closegate/for-cfos/risk-register-impact/) |
 
 Repo-root references (these stay in the repo, not the docs site):
 
@@ -479,16 +479,16 @@ Repo-root references (these stay in the repo, not the docs site):
 
 M7 additions worth surfacing:
 
-- [Concepts — FX rates](https://closegate.neullabs.com/concepts/fx-rates/) +
-  [reference](https://closegate.neullabs.com/reference/fx-adapters/) — pluggable
+- [Concepts — FX rates](https://docs.esploro.group/closegate/concepts/fx-rates/) +
+  [reference](https://docs.esploro.group/closegate/reference/fx-adapters/) — pluggable
   Protocol + 3 shipped adapters (`fixed`, `ecb_daily`, `open_exchange_rates`).
-- [Concepts — intercompany matching](https://closegate.neullabs.com/concepts/intercompany-matching/) +
-  [reference](https://closegate.neullabs.com/reference/intercompany-adapters/) —
+- [Concepts — intercompany matching](https://docs.esploro.group/closegate/concepts/intercompany-matching/) +
+  [reference](https://docs.esploro.group/closegate/reference/intercompany-adapters/) —
   same shape (`none`, `account_code_pair`, `json_rules`).
-- [11 starter `policy.yaml` files](https://closegate.neullabs.com/policy-library/) covering
+- [11 starter `policy.yaml` files](https://docs.esploro.group/closegate/policy-library/) covering
   US / UK / EU / JP / IN / AU / CA / holdco / SOX / fintech / SaaS.
-- [SOC 2 self-attestation template](https://closegate.neullabs.com/about/soc2-self-attestation/)
-  + [Type 2 evidence package guide](https://closegate.neullabs.com/for-auditors/type-2-evidence-package/).
+- [SOC 2 self-attestation template](https://docs.esploro.group/closegate/about/soc2-self-attestation/)
+  + [Type 2 evidence package guide](https://docs.esploro.group/closegate/for-auditors/type-2-evidence-package/).
 
 ## Layout
 
@@ -549,7 +549,7 @@ closegate/
 ```
 
 The user-facing docs site source lives in the repo too but is served at
-[closegate.neullabs.com](https://closegate.neullabs.com) — read it there
+[docs.esploro.group/closegate/](https://docs.esploro.group/closegate/) — read it there
 rather than browsing the source.
 
 ## Frequently asked questions
@@ -631,14 +631,11 @@ first workflow, code style, and PR process. Conduct expectations are in
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security disclosures go through
 [`SECURITY.md`](SECURITY.md).
 
-## Part of the Neul Labs toolchain
+## Part of Esploro
 
-Part of the [Neul Labs](https://www.neullabs.com) agent-infrastructure toolchain:
+`closegate` is built by **[Esploro](https://www.esploro.group)**, which does evidence-first investment research and open-sources the tools it builds to do it.
 
 | Project | Description |
 | --- | --- |
-| [agentvfs](https://agentvfs.neullabs.com) | Workspace runtime and execution boundary for AI agents. |
-| [memorg](https://memorg.neullabs.com) | Give your LLM a memory that actually works. |
-| [ormai](https://ormai.neullabs.com) | Give your AI agents database access without the risk — safe text-to-SQL. |
-| [mcp-pay](https://mcp-pay.neullabs.com) | Payment awareness layer for MCP (Model Context Protocol). |
-| [regulus](https://regulus.neullabs.com) | The EU & UK compliance plane for Google ADK. |
+| [sigc](https://github.com/esploro-group/sigc) | The quant's compiler: write an alpha idea once, then backtest it and run it in production. |
+| [bondfoundry](https://github.com/esploro-group/bondfoundry) | AI assistant for the buy-side fixed-income desk; reference implementation of FINOS AIGF v2.0. |

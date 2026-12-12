@@ -115,4 +115,4 @@ output appear.
 - [Reasoning replay](../concepts/reasoning-replay.md)
 - [Control mapping (detailed)](../for-auditors/control-mapping-detailed.md)
 - [SOC 2 controls for LLM tool use](soc-2-controls-for-llm-tool-use.md)
-- [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
+- [`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)

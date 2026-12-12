@@ -36,7 +36,7 @@ If any of those is missing, install before continuing.
 ## Step 1 — clone and install (3 min)
 
 ```sh
-git clone https://github.com/neul-labs/closegate.git
+git clone https://github.com/esploro-group/closegate.git
 cd closegate
 make install
 ```

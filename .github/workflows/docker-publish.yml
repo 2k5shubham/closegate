@@ -127,7 +127,7 @@ jobs:
             org.opencontainers.image.title=${{ matrix.target.name }}
             org.opencontainers.image.description=closegate — the policy chokepoint for finance AI agents (${{ matrix.target.stage }} image)
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.documentation=https://closegate.neullabs.com
+            org.opencontainers.image.documentation=https://docs.esploro.group/closegate/
             org.opencontainers.image.licenses=Apache-2.0
             org.opencontainers.image.version=${{ steps.version.outputs.tag }}
             org.opencontainers.image.revision=${{ github.sha }}

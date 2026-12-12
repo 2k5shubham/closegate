@@ -169,4 +169,4 @@ for any pair above the entity's materiality threshold.
   entities with different cutoffs surface in the overlap window banner
 - [What we automate](what-we-automate.md) — tier routing T0/T1/T2/T3
 - [Reference — IC adapters](../reference/intercompany-adapters.md)
-- Source: [`closegate_engine.engine.matchers.intercompany`](https://github.com/neul-labs/closegate/blob/main/packages/closegate_engine/src/closegate_engine/engine/matchers/intercompany.py)
+- Source: [`closegate_engine.engine.matchers.intercompany`](https://github.com/esploro-group/closegate/blob/main/packages/closegate_engine/src/closegate_engine/engine/matchers/intercompany.py)

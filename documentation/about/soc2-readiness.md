@@ -23,7 +23,7 @@ auditor before treating it as authoritative.
 ## What closegate gives you out of the box
 
 The architecture commits map directly to SOC 2 Trust Services Criteria.
-The full mapping lives in [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md);
+The full mapping lives in [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md);
 this is the readiness summary.
 
 | TSC | What closegate provides | What you still need |
@@ -199,8 +199,8 @@ deal away.
 
 ## Where to go next
 
-- [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) — the full control mapping
+- [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) — the full control mapping
 - [Audit evidence package](../for-auditors/audit-evidence-package.md) — what to pull and how
-- [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) — threat model + go-live checklist
+- [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md) — threat model + go-live checklist
 - [Risk register impact](../for-cfos/risk-register-impact.md) — the AI-risk conversation
 - [Versioning + deprecation policy](versioning-and-deprecation.md) — pre-1.0 stability framing

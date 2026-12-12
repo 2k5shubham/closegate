@@ -6,7 +6,7 @@ description: Step-by-step release playbook for cutting a closegate version to Py
 # PyPI + GHCR publishing playbook
 
 <div class="answer-box" markdown>
-**This page is the release playbook for cutting a closegate version to PyPI and GHCR.** It assumes you've read [ROADMAP M1.7 (PyPI publish workflow)](roadmap.md) and have maintainer-level access to the `neul-labs/closegate` repo. The flow is gated by manual approval at two points (PyPI environment, GHCR environment) so an accidental tag push can't auto-publish.
+**This page is the release playbook for cutting a closegate version to PyPI and GHCR.** It assumes you've read [ROADMAP M1.7 (PyPI publish workflow)](roadmap.md) and have maintainer-level access to the `esploro-group/closegate` repo. The flow is gated by manual approval at two points (PyPI environment, GHCR environment) so an accidental tag push can't auto-publish.
 </div>
 
 ## Package + image inventory
@@ -52,7 +52,7 @@ mcp-closegate      → closegate-engine (word-order variant)
 close-gate         → closegate (hyphen variant)
 ```
 
-Each placeholder takes 5 minutes — same Trusted Publisher binding to the same `neul-labs/closegate` repo + workflow + `pypi` environment. The cost is trivial; the benefit is owning the neighbourhood so a competitor or attacker can't publish a malicious `closegate-mcp` that gets installed via typo.
+Each placeholder takes 5 minutes — same Trusted Publisher binding to the same `esploro-group/closegate` repo + workflow + `pypi` environment. The cost is trivial; the benefit is owning the neighbourhood so a competitor or attacker can't publish a malicious `closegate-mcp` that gets installed via typo.
 
 For each placeholder, ship a one-paragraph README pointing users to the canonical project:
 
@@ -145,8 +145,8 @@ GHCR + Docker Hub images can be tag-overwritten in emergencies (`docker push ...
 
 ## Links
 
-- [`.github/workflows/pypi-publish.yml`](https://github.com/neul-labs/closegate/blob/main/.github/workflows/pypi-publish.yml) — PyPI workflow source
-- [`.github/workflows/docker-publish.yml`](https://github.com/neul-labs/closegate/blob/main/.github/workflows/docker-publish.yml) — GHCR + Docker Hub workflow source
-- [`scripts/bump-version.sh`](https://github.com/neul-labs/closegate/blob/main/scripts/bump-version.sh) — atomic version bump across 4 pyprojects
-- [`mcp/README.md`](https://github.com/neul-labs/closegate/blob/main/mcp/README.md) — MCP install paths
-- [ROADMAP M1.7](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md) — original PyPI workflow design
+- [`.github/workflows/pypi-publish.yml`](https://github.com/esploro-group/closegate/blob/main/.github/workflows/pypi-publish.yml) — PyPI workflow source
+- [`.github/workflows/docker-publish.yml`](https://github.com/esploro-group/closegate/blob/main/.github/workflows/docker-publish.yml) — GHCR + Docker Hub workflow source
+- [`scripts/bump-version.sh`](https://github.com/esploro-group/closegate/blob/main/scripts/bump-version.sh) — atomic version bump across 4 pyprojects
+- [`mcp/README.md`](https://github.com/esploro-group/closegate/blob/main/mcp/README.md) — MCP install paths
+- [ROADMAP M1.7](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md) — original PyPI workflow design

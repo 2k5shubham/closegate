@@ -13,8 +13,8 @@ surface. The **policy package** (`closegate_policy`) is the importable rule
 evaluator. The **web** (Vue 3) is the reference workspace UI. Everything
 state-changing flows through the engine's MCP tools. This page is the
 10-minute version; deeper material lives in
-[`docs/01-architecture.md`](https://github.com/neul-labs/closegate/blob/main/docs/01-architecture.md)
-and the [ADRs](https://github.com/neul-labs/closegate/tree/main/docs/adr).
+[`docs/01-architecture.md`](https://github.com/esploro-group/closegate/blob/main/docs/01-architecture.md)
+and the [ADRs](https://github.com/esploro-group/closegate/tree/main/docs/adr).
 </div>
 
 ## Topology
@@ -65,7 +65,7 @@ ownership:
 
 This means an engineer hardening security can isolate the engine on a
 separate host without changing application code.
-([ADR 0004](https://github.com/neul-labs/closegate/blob/main/docs/adr/0004-two-databases-mcp-boundary.md))
+([ADR 0004](https://github.com/esploro-group/closegate/blob/main/docs/adr/0004-two-databases-mcp-boundary.md))
 
 ### 2. Identity is bound to the transport
 
@@ -76,7 +76,7 @@ human actor (`human:<userid>`).
 
 The LLM cannot impersonate the human. The HTTP transport sets the
 header; the LLM has no tool that touches the transport.
-([ADR 0003](https://github.com/neul-labs/closegate/blob/main/docs/adr/0003-llm-actor-identity.md))
+([ADR 0003](https://github.com/esploro-group/closegate/blob/main/docs/adr/0003-llm-actor-identity.md))
 
 ### 3. One policy chokepoint
 
@@ -87,8 +87,8 @@ source.
 
 The gate reads its rules from `policy.yaml` at load time. The LLM has
 no tool that writes to `policy.yaml`.
-([ADR 0002](https://github.com/neul-labs/closegate/blob/main/docs/adr/0002-policy-chokepoint.md) ·
-[ADR 0006](https://github.com/neul-labs/closegate/blob/main/docs/adr/0006-verbatim-spec-text.md))
+([ADR 0002](https://github.com/esploro-group/closegate/blob/main/docs/adr/0002-policy-chokepoint.md) ·
+[ADR 0006](https://github.com/esploro-group/closegate/blob/main/docs/adr/0006-verbatim-spec-text.md))
 
 ## How to extend closegate (the developer hook table)
 
@@ -192,10 +192,10 @@ tier, no duplicate transition names).
 
 ## Where to go next
 
-- [README installation](https://github.com/neul-labs/closegate/blob/main/README.md#quick-start) — `make install` flow
-- [ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md) — what's shipping next
-- [docs/01-architecture.md](https://github.com/neul-labs/closegate/blob/main/docs/01-architecture.md) — the long-form architecture treatment
-- [docs/adr/](https://github.com/neul-labs/closegate/tree/main/docs/adr) — every architectural decision with rationale
+- [README installation](https://github.com/esploro-group/closegate/blob/main/README.md#quick-start) — `make install` flow
+- [ROADMAP.md](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md) — what's shipping next
+- [docs/01-architecture.md](https://github.com/esploro-group/closegate/blob/main/docs/01-architecture.md) — the long-form architecture treatment
+- [docs/adr/](https://github.com/esploro-group/closegate/tree/main/docs/adr) — every architectural decision with rationale
 - [Adding an ingestion adapter](adding-an-ingestion-adapter.md) — practical walkthrough
 - [Concurrency model](concurrency-model.md) — locks, idempotency, outbox, recovery
 - [Extending closegate](extending-closegate.md) — extension points overview

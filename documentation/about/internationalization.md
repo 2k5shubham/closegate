@@ -95,7 +95,7 @@ content that will land cleanly when M5b ships:
    falls back to English for any page without a locale-suffixed file.
 
 For policy-library and reference content (jurisdiction-specific, not
-just translated), please open a [GitHub Discussion](https://github.com/neul-labs/closegate/discussions)
+just translated), please open a [GitHub Discussion](https://github.com/esploro-group/closegate/discussions)
 first so we can coordinate framing with your local audit norms.
 
 ## Why US-first?

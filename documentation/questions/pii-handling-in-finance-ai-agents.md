@@ -102,7 +102,7 @@ through the LLM in real time; you trust the provider's runtime isolation.
   with right-to-erasure requests. The pattern is to *encrypt* PII at rest
   with a per-subject key and erase the key on request — leaving the log
   rows intact but cryptographically opaque. Not yet built; design lives in
-  [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
+  [`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md).
 
 ## Citations
 
@@ -115,4 +115,4 @@ through the LLM in real time; you trust the provider's runtime isolation.
 - [Threat model summary](../for-ai-architects/threat-model-summary.md)
 - [Prompt-injection risks](prompt-injection-risks-in-finance-ai-agents.md)
 - [Model-agnostic design](../for-ai-architects/model-agnostic-design.md)
-- [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
+- [`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)

@@ -41,7 +41,7 @@ tools = await client.get_tools()
 agent = create_react_agent(ChatAnthropic(model="claude-sonnet-4-6"), tools=tools)
 ```
 
-**Working template:** [`templates/langgraph-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon)
+**Working template:** [`templates/langgraph-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon)
 
 ## Pattern 2 — Mastra (TypeScript)
 
@@ -77,7 +77,7 @@ const agent = new Agent({
 });
 ```
 
-**Working template:** [`templates/mastra-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/mastra-recon)
+**Working template:** [`templates/mastra-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/mastra-recon)
 
 ## Pattern 3 — Claude Agent SDK
 
@@ -177,4 +177,4 @@ gives you full control over tool selection, retries, and transport.
 - [MCP as contract](mcp-as-contract.md) — the design rationale
 - [Model-agnostic design](model-agnostic-design.md) — swapping LLMs across patterns
 - [vs frameworks](vs-frameworks.md) — choosing between LangGraph / Mastra / Claude Agent SDK
-- [Template submission checklist](https://github.com/neul-labs/closegate/blob/main/docs/template-submission-checklist.md) — contributing a new pattern
+- [Template submission checklist](https://github.com/esploro-group/closegate/blob/main/docs/template-submission-checklist.md) — contributing a new pattern

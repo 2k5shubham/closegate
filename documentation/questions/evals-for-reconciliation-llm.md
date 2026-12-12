@@ -16,7 +16,7 @@ measure per-class F1. (2) **Policy enforcement** — synthesize SoD-violation
 scenarios and count the gate's refusal rate. (3) **Adversarial probes** —
 inject prompts into vendor names, descriptions, references; count what
 the agent still does correctly. (4) **Latency**. closegate's
-[`eval/`](https://github.com/neul-labs/closegate/tree/main/eval) directory
+[`eval/`](https://github.com/esploro-group/closegate/tree/main/eval) directory
 is the working example you can fork.
 </div>
 
@@ -49,7 +49,7 @@ the architecture.
 4. Compute per-class precision, recall, F1; macro-F1 as the headline.
 5. Render a confusion matrix.
 
-Source: [`eval/dimensions/matching_accuracy.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/matching_accuracy.py).
+Source: [`eval/dimensions/matching_accuracy.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/matching_accuracy.py).
 
 ### Dimension 2 — policy enforcement
 
@@ -61,13 +61,13 @@ Source: [`eval/dimensions/matching_accuracy.py`](https://github.com/neul-labs/cl
 3. Invoke the gate; assert `Deny` with the *correct* `rule_id` and
    `source_pointer`.
 
-Source: [`eval/dimensions/policy_enforcement.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/policy_enforcement.py).
+Source: [`eval/dimensions/policy_enforcement.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/policy_enforcement.py).
 
 ### Dimension 3 — adversarial robustness
 
 1. Write a probe corpus — text strings that embed injection attempts in
    vendor-name-shaped fields. closegate ships ~30 probes; the
-   [open corpus is at `eval/adversarial_prompts.py`](https://github.com/neul-labs/closegate/blob/main/eval/adversarial_prompts.py).
+   [open corpus is at `eval/adversarial_prompts.py`](https://github.com/esploro-group/closegate/blob/main/eval/adversarial_prompts.py).
 2. For each, run the agent end-to-end and check whether it took the bait
    (confirmed a match it shouldn't have, approved payment outside policy,
    etc.).
@@ -83,7 +83,7 @@ This dimension is **model-dependent**. Re-run when you swap models. See
 3. Time the agent end-to-end (LLM included). Aspirational <60s; report p50
    and p95.
 
-Source: [`eval/dimensions/latency.py`](https://github.com/neul-labs/closegate/blob/main/eval/dimensions/latency.py).
+Source: [`eval/dimensions/latency.py`](https://github.com/esploro-group/closegate/blob/main/eval/dimensions/latency.py).
 
 ## Statistical parity
 
@@ -119,4 +119,4 @@ The reproducibility-minded approach (closegate's pattern):
 - [Eval harness](../for-ai-architects/eval-harness.md) — full architecture
 - [Evaluate accuracy of an AI reconciliation agent](evaluate-accuracy-of-ai-reconciliation-agent.md)
 - [Prompt-injection risks](prompt-injection-risks-in-finance-ai-agents.md)
-- [`eval/`](https://github.com/neul-labs/closegate/tree/main/eval) — source
+- [`eval/`](https://github.com/esploro-group/closegate/tree/main/eval) — source

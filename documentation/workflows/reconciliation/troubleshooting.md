@@ -194,7 +194,7 @@ audit row noting the recovery action.
 
 ## Anything else
 
-Open a GitHub Discussion: <https://github.com/neul-labs/closegate/discussions>.
+Open a GitHub Discussion: <https://github.com/esploro-group/closegate/discussions>.
 Include:
 
 - The exact CLI command + output (with `--verbose` if available)
@@ -203,5 +203,5 @@ Include:
 - The output of `closegate-engine validate`
 
 For confirmed security issues see
-[`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
+[`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
 — do not post these to GitHub Issues.

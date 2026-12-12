@@ -184,9 +184,9 @@ The standard PBC list closegate satisfies:
 | Tamper-evidence test results | `closegate-engine audit verify` output |
 | Eval-harness reports | `evals/results/<ts>/report.{md,json}` for each run |
 | Schema documentation | `packages/closegate_engine/.../store/schema.sql` |
-| Architecture diagram | [README.md](https://github.com/neul-labs/closegate/blob/main/README.md) |
-| Control-mapping documentation | [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) |
-| Threat model + incident response | [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) |
+| Architecture diagram | [README.md](https://github.com/esploro-group/closegate/blob/main/README.md) |
+| Control-mapping documentation | [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) |
+| Threat model + incident response | [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md) |
 
 ## Walkthrough script (60 minutes with the client)
 
@@ -224,6 +224,6 @@ Be honest about the boundary:
 - [One-pager](one-pager.md) — the 5-minute summary
 - [Control mapping (detailed)](control-mapping-detailed.md) — by-
   framework breakdown with code references
-- [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) — the full control mapping
-- [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md) — threat model + go-live checklist
+- [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) — the full control mapping
+- [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md) — threat model + go-live checklist
 - [Audit trail (concept)](../concepts/audit-trail.md) — the schema walkthrough

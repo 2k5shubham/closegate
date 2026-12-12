@@ -17,7 +17,7 @@ Criteria (especially CC4 monitoring + CC6 logical access). ASC 326 / CECL
 controls). Headline requirements — risk-assess the automated tool,
 walkthrough how it operates, monitor for deficiencies, communicate them.
 closegate's
-[`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
+[`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md)
 maps to all four with explicit citations.
 </div>
 
@@ -117,4 +117,4 @@ for further guidance updates.
 - [Control mapping (detailed)](../for-auditors/control-mapping-detailed.md)
 - [SOC 2 controls for LLM tool use](soc-2-controls-for-llm-tool-use.md)
 - [Audit-trail requirements](audit-trail-for-ai-reconciliation.md)
-- [`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md)
+- [`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md)

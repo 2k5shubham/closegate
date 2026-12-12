@@ -2,12 +2,12 @@
 
 [![PyPI](https://img.shields.io/pypi/v/closegate-policy.svg)](https://pypi.org/project/closegate-policy/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://pypi.org/project/closegate-policy/)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/neul-labs/closegate/blob/main/LICENSE)
-[![Docs](https://img.shields.io/badge/docs-closegate.neullabs.com-blue.svg)](https://closegate.neullabs.com)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/esploro-group/closegate/blob/main/LICENSE)
+[![Docs](https://img.shields.io/badge/docs-docs.esploro.group-blue.svg)](https://docs.esploro.group/closegate/)
 
 **`closegate-policy` is the standalone Python policy gate that goes between an LLM (Claude, GPT-4, Gemini, …) and your accounting systems.** It enforces segregation of duties (SoD), materiality thresholds, sensitive-account routing, and the verbatim audit-log clause text that an external auditor can replay — as a pure function with no I/O, no servers, and no required framework.
 
-It's the [closegate](https://github.com/neul-labs/closegate) chokepoint primitive, packaged for use **without** the recon engine, the MCP server, or the FastAPI agent loop. Wrap it around any tool call.
+It's the [closegate](https://github.com/esploro-group/closegate) chokepoint primitive, packaged for use **without** the recon engine, the MCP server, or the FastAPI agent loop. Wrap it around any tool call.
 
 ## Install
 
@@ -140,7 +140,7 @@ register_ic_matcher("holdco", HoldcoMatcher())
 
 ### What is `closegate-policy`?
 
-`closegate-policy` is an **open-source policy gate for finance AI agents** — a Python library that enforces segregation of duties (SoD), materiality thresholds, NIST AI RMF tier routing, and verbatim audit-clause attribution, as a pure function with no I/O. It's the chokepoint primitive of the larger [closegate](https://github.com/neul-labs/closegate) framework, packaged for standalone use.
+`closegate-policy` is an **open-source policy gate for finance AI agents** — a Python library that enforces segregation of duties (SoD), materiality thresholds, NIST AI RMF tier routing, and verbatim audit-clause attribution, as a pure function with no I/O. It's the chokepoint primitive of the larger [closegate](https://github.com/esploro-group/closegate) framework, packaged for standalone use.
 
 ### How is `closegate-policy` different from a generic agent-guardrail library?
 
@@ -156,15 +156,15 @@ Any. The gate is LLM-agnostic — `MatchContext.proposed_by` is just a string. U
 
 ### Is `closegate-policy` SOX / SOC 2 compliant?
 
-Compliance is a property of your **deployment** (your `policy.yaml`, your actor identities, your retention policy), not a library on its own. The full closegate framework ships **control mappings** for SOX 404, SOC 2 Trust Services Criteria, NIST AI RMF Agentic Profile, PCAOB AS 1215, EU GDPR Article 22, and state sales-tax rounding rules — see [`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) for `file.py:line`-precise citations behind each claim.
+Compliance is a property of your **deployment** (your `policy.yaml`, your actor identities, your retention policy), not a library on its own. The full closegate framework ships **control mappings** for SOX 404, SOC 2 Trust Services Criteria, NIST AI RMF Agentic Profile, PCAOB AS 1215, EU GDPR Article 22, and state sales-tax rounding rules — see [`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) for `file.py:line`-precise citations behind each claim.
 
 ### What does the policy.yaml file look like?
 
-11 executable starter `policy.yaml` libraries cover **US (SOX + GAAP), UK (FRS 102 / IFRS / BACS), EU (IFRS / TARGET2 / VAT OSS / GDPR), Japan (J-GAAP / JPY 0-decimal), India (Ind-AS / NSE / INR), Australia (AASB / ASX), Canada (ASPE/IFRS / TSX)**, plus three vertical templates (SaaS, fintech, holdco). See [`closegate.neullabs.com/policy-library`](https://closegate.neullabs.com/policy-library/).
+11 executable starter `policy.yaml` libraries cover **US (SOX + GAAP), UK (FRS 102 / IFRS / BACS), EU (IFRS / TARGET2 / VAT OSS / GDPR), Japan (J-GAAP / JPY 0-decimal), India (Ind-AS / NSE / INR), Australia (AASB / ASX), Canada (ASPE/IFRS / TSX)**, plus three vertical templates (SaaS, fintech, holdco). See [`docs.esploro.group/closegate/policy-library`](https://docs.esploro.group/closegate/policy-library/).
 
 ### Is this production-ready?
 
-**Status: alpha.** 986 passing tests across the workspace; pre-1.0 means `0.x.y` minor releases may contain breaking changes. [Pin tight](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10) (`closegate-policy==0.1.0`, not `>=0.1`) until 1.0.
+**Status: alpha.** 986 passing tests across the workspace; pre-1.0 means `0.x.y` minor releases may contain breaking changes. [Pin tight](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10) (`closegate-policy==0.1.0`, not `>=0.1`) until 1.0.
 
 ## Related packages
 
@@ -177,22 +177,19 @@ Compliance is a property of your **deployment** (your `policy.yaml`, your actor 
 
 ## Links
 
-- **Documentation** — [closegate.neullabs.com](https://closegate.neullabs.com)
-- **Source** — [github.com/neul-labs/closegate](https://github.com/neul-labs/closegate)
-- **Changelog** — [CHANGELOG.md](https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md)
-- **Security** — [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
-- **Roadmap** — [ROADMAP.md](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md)
+- **Documentation** — [docs.esploro.group/closegate/](https://docs.esploro.group/closegate/)
+- **Source** — [github.com/esploro-group/closegate](https://github.com/esploro-group/closegate)
+- **Changelog** — [CHANGELOG.md](https://github.com/esploro-group/closegate/blob/main/CHANGELOG.md)
+- **Security** — [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
+- **Roadmap** — [ROADMAP.md](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md)
 
 License: **Apache-2.0**.
 
-## Part of the Neul Labs toolchain
+## Part of Esploro
 
-Part of the [Neul Labs](https://www.neullabs.com) agent-infrastructure toolchain:
+`closegate` is built by **[Esploro](https://www.esploro.group)**, which does evidence-first investment research and open-sources the tools it builds to do it.
 
 | Project | Description |
 | --- | --- |
-| [agentvfs](https://agentvfs.neullabs.com) | Workspace runtime and execution boundary for AI agents. |
-| [memorg](https://memorg.neullabs.com) | Give your LLM a memory that actually works. |
-| [ormai](https://ormai.neullabs.com) | Give your AI agents database access without the risk — safe text-to-SQL. |
-| [mcp-pay](https://mcp-pay.neullabs.com) | Payment awareness layer for MCP (Model Context Protocol). |
-| [regulus](https://regulus.neullabs.com) | The EU & UK compliance plane for Google ADK. |
+| [sigc](https://github.com/esploro-group/sigc) | The quant's compiler: write an alpha idea once, then backtest it and run it in production. |
+| [bondfoundry](https://github.com/esploro-group/bondfoundry) | AI assistant for the buy-side fixed-income desk; reference implementation of FINOS AIGF v2.0. |

@@ -40,7 +40,7 @@ A formal deprecation policy + LTS branch promise lands at v1.0.
 | M0.6 | Purge `/specs/` interview-takehome PDF + .gitignore protections | **Done** |
 | M0.7 | Skill rewrite: remove kraken-specific framing | **Done** |
 | M0.8 | Eval fixture regeneration with statistical parity to baseline | **Done** — `eval/baseline_manifest.json` + `eval/regenerate.py` + `bench --regenerate` drift detector |
-| M0.9 | Clean-slate git re-init (single fresh "Initial commit"); new GitHub repo | **Done** — fresh `Initial commit — closegate v0.1.0` (44bc735) on `main`, force-pushed to `neul-labs/closegate` after explicit user confirmation |
+| M0.9 | Clean-slate git re-init (single fresh "Initial commit"); new GitHub repo | **Done** — fresh `Initial commit — closegate v0.1.0` (44bc735) on `main`, force-pushed to `esploro-group/closegate` after explicit user confirmation |
 
 ## M1 — Headline package + engineering docs
 
@@ -62,7 +62,7 @@ for a non-technical reader who needs to evaluate, pilot, or adopt closegate.
 
 | Sub | Item | Status |
 |---|---|---|
-| M1.5.1 | mkdocs Material infrastructure + GH Actions Pages deploy + custom domain `closegate.neullabs.com` | **Done** — `mkdocs.yml` + `.github/workflows/documentation-deploy.yml` shipped |
+| M1.5.1 | mkdocs Material infrastructure + GH Actions Pages deploy + custom domain `docs.esploro.group/closegate/` | **Done** — `mkdocs.yml` + `.github/workflows/documentation-deploy.yml` shipped |
 | M1.5.2..10 | ~36 Tier 1 markdown pages: for-finance-teams, for-cfos (incl. ROI calculator), for-auditors, concepts, workflows/reconciliation, adoption (30-60-90 pilot plan), policy-library, tutorials, for-engineers (developer hooks), integrations, reference, about | **Done** — 112 markdown pages across all sections; de/fr/ja locale scaffolds present under `site/` |
 
 ## M2 — UX upgrade for HITL

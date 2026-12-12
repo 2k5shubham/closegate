@@ -10,7 +10,7 @@ description: Detailed control-mapping reference for closegate-mediated reconcili
 through during the formal walkthrough of a closegate deployment.** It's the companion
 to the [one-pager](one-pager.md) — the one-pager is for the partner, this page is for
 the senior doing the testing. Most substantive content lives in the repo's
-[COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md); this
+[COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md); this
 page is a navigator: framework-by-framework links, code references, and a sample plan.
 </div>
 
@@ -18,12 +18,12 @@ page is a navigator: framework-by-framework links, code references, and a sample
 
 | Framework | Most relevant section in COMPLIANCE.md |
 |---|---|
-| **SOC 2 Trust Services Criteria** | [SOC 2 section](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#soc-2-trust-services-criteria) — covers CC6.1 (logical access), CC6.2 (authorization), CC6.3 (revocation), CC4.1 (monitoring), CC7.2 (detection), CC7.3 (response). |
-| **NIST AI RMF Agentic Profile** | [NIST AI RMF section](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#nist-ai-risk-management-framework--agentic-profile-csa-2026) — reversibility tier, per-agent identity, HITL on irreversible, tamper-evident logging, model card binding, schema fingerprint on ingestion. |
-| **PCAOB AS 1215** | [PCAOB section](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#pcaob-as-1215--audit-documentation) — documentation of audit evidence, retention, reconstruction. |
-| **SOX 404 ICFR** | [SOX 404 section](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) — SoD, materiality, sensitive-account forced human review, period close lock, evidence retention. |
-| **EU GDPR Article 22** | [EU / GDPR section](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#eu--gdpr--relevant-where-applicable) — automated decision-making with legal effect, right to explanation, data minimisation. |
-| **State sales-tax** | [Sales tax section](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md#sales-tax--jurisdictional-rounding-state-level) — per-line vs invoice-total rounding, ROUND_HALF_UP for IRS reports. |
+| **SOC 2 Trust Services Criteria** | [SOC 2 section](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md#soc-2-trust-services-criteria) — covers CC6.1 (logical access), CC6.2 (authorization), CC6.3 (revocation), CC4.1 (monitoring), CC7.2 (detection), CC7.3 (response). |
+| **NIST AI RMF Agentic Profile** | [NIST AI RMF section](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md#nist-ai-risk-management-framework--agentic-profile-csa-2026) — reversibility tier, per-agent identity, HITL on irreversible, tamper-evident logging, model card binding, schema fingerprint on ingestion. |
+| **PCAOB AS 1215** | [PCAOB section](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md#pcaob-as-1215--audit-documentation) — documentation of audit evidence, retention, reconstruction. |
+| **SOX 404 ICFR** | [SOX 404 section](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md#sox-404--internal-controls-over-financial-reporting-us-public-companies) — SoD, materiality, sensitive-account forced human review, period close lock, evidence retention. |
+| **EU GDPR Article 22** | [EU / GDPR section](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md#eu--gdpr--relevant-where-applicable) — automated decision-making with legal effect, right to explanation, data minimisation. |
+| **State sales-tax** | [Sales tax section](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md#sales-tax--jurisdictional-rounding-state-level) — per-line vs invoice-total rounding, ROUND_HALF_UP for IRS reports. |
 
 ## Where to look in the code
 
@@ -48,7 +48,7 @@ A typical 4-hour audit-walkthrough session covers:
 
 | Time | Activity |
 |---|---|
-| 0:00–0:30 | Read the [one-pager](one-pager.md) + [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) preamble; confirm the deployment matches the framework's claims. |
+| 0:00–0:30 | Read the [one-pager](one-pager.md) + [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) preamble; confirm the deployment matches the framework's claims. |
 | 0:30–1:00 | Walk through `policy.yaml` line-by-line with the controller. Verify materiality, sensitive-accounts, entities reflect the company's actual structure. |
 | 1:00–2:00 | Live-test the five controls from the one-pager (SoD, materiality, sensitive account, audit immutability, LLM bypass). Capture screenshots/queries as evidence. |
 | 2:00–2:30 | Sample 25 random rows from `audit_events` for the period under audit. For each: verify `actor_id` is a real person/system, `event_type` is sensible, `payload_json.rule_text` is verbatim from policy. |
@@ -104,4 +104,4 @@ These are tracked on the [roadmap](../about/roadmap.md).
 - [One-pager for auditors](one-pager.md) — the 5-minute version
 - [The policy gate](../concepts/the-policy-gate.md) — the mental model
 - [State machines](../concepts/state-machines.md) — concurrency + recovery model
-- [COMPLIANCE.md](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md) — the full control mapping
+- [COMPLIANCE.md](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md) — the full control mapping

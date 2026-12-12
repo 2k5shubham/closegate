@@ -124,4 +124,4 @@ and use `closegate-engine policy-migrate` after every upgrade.
 
 - [ROADMAP.md](../ROADMAP.md) — pre-1.0 cadence + which milestones gate 1.0
 - [docs/rfcs/0001-policy-yaml-schema.md](rfcs/0001-policy-yaml-schema.md) — schema-evolution governance
-- [closegate_policy.migrations](https://github.com/neul-labs/closegate/blob/main/packages/closegate_policy/src/closegate_policy/migrations.py) — the codemod registry
+- [closegate_policy.migrations](https://github.com/esploro-group/closegate/blob/main/packages/closegate_policy/src/closegate_policy/migrations.py) — the codemod registry

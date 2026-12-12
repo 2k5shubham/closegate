@@ -100,7 +100,7 @@ champion approving every T2; your manager dual-approving any T3.
 ### Week 5: identity wiring
 
 - [ ] Wire `human:<your-people>` actor IDs to your IdP (Okta / Azure AD /
-      Google Workspace) — see [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#identity--access)
+      Google Workspace) — see [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#identity--access)
 - [ ] Deactivate `human:demo-user`; verify closegate refuses calls under
       the demo identity
 - [ ] Configure the agent service's `X-Actor-Id` middleware against your
@@ -150,12 +150,12 @@ a go/no-go decision for production.
       and replace placeholders with your deployment evidence (actor list,
       retention policy, model version pinning)
 - [ ] Draft your **AI risk register entry** for closegate: threats from
-      [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md), residual risk, mitigations
+      [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md), residual risk, mitigations
 - [ ] Schedule a 60-min walkthrough with your external auditor *before* go-live
 
 ### Weeks 11–12: hardening + go-live decision
 
-- [ ] Run through the [SECURITY.md go-live checklist](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#running-closegate-against-real-data)
+- [ ] Run through the [SECURITY.md go-live checklist](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#running-closegate-against-real-data)
 - [ ] Move secrets to your secrets manager (AWS / Vault / 1Password)
 - [ ] Pin `CLOSEGATE_AGENT_MODEL` to an explicit version
 - [ ] Configure backup + immutable archive for `data/recon.db`
@@ -192,7 +192,7 @@ encode your team's actual judgment. Spend a week tuning before
 proceeding.
 
 If at day 60 you find a gate bypass, file a security report (see
-[SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#reporting-a-vulnerability))
+[SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#reporting-a-vulnerability))
 and pause the pilot. Bypasses are critical and the maintainers will
 respond inside 24 hours.
 

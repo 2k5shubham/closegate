@@ -33,7 +33,7 @@ closegate is the second-to-last layer. It's compatible with all the others.
 | Substrate | Python MCP server | Python state machine |
 | Audit | Append-only SQLite + verbatim policy citation | Checkpoint store (replayable but not tamper-evident) |
 | HITL | Server-side actor-identity enforcement | Interrupt + resume |
-| Use both? | **Yes.** [`templates/langgraph-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/langgraph-recon) shows the pattern. |
+| Use both? | **Yes.** [`templates/langgraph-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon) shows the pattern. |
 
 **Use closegate when:** you need a tamper-evident audit log, SoD enforcement
 that can't be bypassed by prompt injection, or policy.yaml-driven rule
@@ -50,7 +50,7 @@ all reversible, and an auditor will never need to replay decisions.
 | Substrate | Python MCP server | TypeScript |
 | Audit | Append-only SQLite + verbatim policy citation | Run logs (replayable but not append-only) |
 | HITL | Server-side actor-identity enforcement | Workflow pause |
-| Use both? | **Yes.** [`templates/mastra-recon/`](https://github.com/neul-labs/closegate/tree/main/templates/mastra-recon) shows the pattern. |
+| Use both? | **Yes.** [`templates/mastra-recon/`](https://github.com/esploro-group/closegate/tree/main/templates/mastra-recon) shows the pattern. |
 
 **Use closegate when:** Same as LangGraph above. Mastra in front of
 closegate gets you both — TypeScript orchestration with Python-side
@@ -141,4 +141,4 @@ otherwise be writing what closegate already wrote.
 - [Integration patterns](integration-patterns.md) — concrete wiring code for each framework
 - [MCP as contract](mcp-as-contract.md) — why MCP is the right glue
 - [Policy gate pattern](policy-gate-pattern.md) — the design principles you'd reimplement
-- [Templates](https://github.com/neul-labs/closegate/tree/main/templates) — working LangGraph + Mastra examples
+- [Templates](https://github.com/esploro-group/closegate/tree/main/templates) — working LangGraph + Mastra examples

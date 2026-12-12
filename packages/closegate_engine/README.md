@@ -2,9 +2,9 @@
 
 [![PyPI](https://img.shields.io/pypi/v/closegate-engine.svg)](https://pypi.org/project/closegate-engine/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://pypi.org/project/closegate-engine/)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/neul-labs/closegate/blob/main/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/esploro-group/closegate/blob/main/LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-server-7c3aed.svg)](https://modelcontextprotocol.io)
-[![Docs](https://img.shields.io/badge/docs-closegate.neullabs.com-blue.svg)](https://closegate.neullabs.com)
+[![Docs](https://img.shields.io/badge/docs-docs.esploro.group-blue.svg)](https://docs.esploro.group/closegate/)
 
 **`closegate-engine` is the open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets [Claude Desktop](https://claude.ai/download), [Cursor](https://cursor.sh), the [OpenAI Apps SDK](https://platform.openai.com/docs/apps), and any other MCP-compliant client run the monthly close, account reconciliation, and accounts-payable (AP) 3-way match workflows safely against your real general ledger.**
 
@@ -172,7 +172,7 @@ closegate-engine audit-evidence-export --since 2026-01-01 --until 2026-03-31 \
 - `closegate-engine sweep-stale-locks` — recovery sweeper for orphan workflow runs (advisory-lock release)
 - `closegate-engine outbox status | drain` — outbox dead-letter operations
 
-Control mappings (SOC 2 CC6.x, NIST AI RMF Agentic Profile, PCAOB AS 1215, SOX 404 ICFR, EU GDPR Article 22) cite `file.py:line` — see [`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md).
+Control mappings (SOC 2 CC6.x, NIST AI RMF Agentic Profile, PCAOB AS 1215, SOX 404 ICFR, EU GDPR Article 22) cite `file.py:line` — see [`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md).
 
 ## Notifiers — Slack + Microsoft Teams approval bots
 
@@ -207,11 +207,11 @@ No. The MCP server is **LLM-agnostic** — your client provides the model. The b
 
 ### How is this different from BlackLine, FloQast, Numeric, or Vic.ai?
 
-`closegate-engine` is open source (Apache-2.0), self-hostable, LLM-agnostic, and free. The commercial vendors keep the policy gate closed as their compliance moat and require their own SaaS deployment. See the [full comparison table](https://github.com/neul-labs/closegate#how-closegate-compares-to-commercial-finance-ai-vendors).
+`closegate-engine` is open source (Apache-2.0), self-hostable, LLM-agnostic, and free. The commercial vendors keep the policy gate closed as their compliance moat and require their own SaaS deployment. See the [full comparison table](https://github.com/esploro-group/closegate#how-closegate-compares-to-commercial-finance-ai-vendors).
 
 ### Is `closegate-engine` SOX / SOC 2 / NIST AI RMF compliant?
 
-`closegate-engine` ships control mappings for **SOX 404, SOC 2 Trust Services Criteria (CC6.1, CC6.2, CC6.3, CC4.1, CC7.2), NIST AI RMF Agentic Profile, PCAOB AS 1215, EU GDPR Article 22**, and state sales-tax rounding rules, with `file.py:line` citations. Compliance is a property of your **deployment** (your policy.yaml, your IdP-bound actors, your retention policy) — see [`COMPLIANCE.md`](https://github.com/neul-labs/closegate/blob/main/COMPLIANCE.md).
+`closegate-engine` ships control mappings for **SOX 404, SOC 2 Trust Services Criteria (CC6.1, CC6.2, CC6.3, CC4.1, CC7.2), NIST AI RMF Agentic Profile, PCAOB AS 1215, EU GDPR Article 22**, and state sales-tax rounding rules, with `file.py:line` citations. Compliance is a property of your **deployment** (your policy.yaml, your IdP-bound actors, your retention policy) — see [`COMPLIANCE.md`](https://github.com/esploro-group/closegate/blob/main/COMPLIANCE.md).
 
 ### What ERPs / banks / accounting systems does it ingest?
 
@@ -223,7 +223,7 @@ Yes — `@register_tool(tier=Tier.T2, name="my_tool")` decorator in `closegate_e
 
 ### Is this production-ready?
 
-**Status: alpha.** 986 passing tests; the reconciliation reference workflow is end-to-end functional. Pre-1.0 means breaking changes are possible at minor bumps — [pin tight](https://github.com/neul-labs/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10) (`closegate-engine==0.1.0`) until 1.0. Do not point at real financial data without the [SECURITY.md go-live checklist](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#running-closegate-against-real-data).
+**Status: alpha.** 986 passing tests; the reconciliation reference workflow is end-to-end functional. Pre-1.0 means breaking changes are possible at minor bumps — [pin tight](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md#versioning-policy-pre-10) (`closegate-engine==0.1.0`) until 1.0. Do not point at real financial data without the [SECURITY.md go-live checklist](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#running-closegate-against-real-data).
 
 ## Related packages
 
@@ -236,24 +236,21 @@ Yes — `@register_tool(tier=Tier.T2, name="my_tool")` decorator in `closegate_e
 
 ## Links
 
-- **Documentation** — [closegate.neullabs.com](https://closegate.neullabs.com)
-- **Source** — [github.com/neul-labs/closegate](https://github.com/neul-labs/closegate)
-- **MCP server.json** — [mcp/server.json](https://github.com/neul-labs/closegate/blob/main/mcp/server.json)
+- **Documentation** — [docs.esploro.group/closegate/](https://docs.esploro.group/closegate/)
+- **Source** — [github.com/esploro-group/closegate](https://github.com/esploro-group/closegate)
+- **MCP server.json** — [mcp/server.json](https://github.com/esploro-group/closegate/blob/main/mcp/server.json)
 - **Smithery listing** — [smithery.ai/server/closegate-engine](https://smithery.ai)
 - **Docker image** — `ghcr.io/neul-labs/closegate-engine:0.1.0`
-- **Changelog** — [CHANGELOG.md](https://github.com/neul-labs/closegate/blob/main/CHANGELOG.md)
-- **Security** — [SECURITY.md](https://github.com/neul-labs/closegate/blob/main/SECURITY.md)
+- **Changelog** — [CHANGELOG.md](https://github.com/esploro-group/closegate/blob/main/CHANGELOG.md)
+- **Security** — [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
 
 License: **Apache-2.0**.
 
-## Part of the Neul Labs toolchain
+## Part of Esploro
 
-Part of the [Neul Labs](https://www.neullabs.com) agent-infrastructure toolchain:
+`closegate` is built by **[Esploro](https://www.esploro.group)**, which does evidence-first investment research and open-sources the tools it builds to do it.
 
 | Project | Description |
 | --- | --- |
-| [agentvfs](https://agentvfs.neullabs.com) | Workspace runtime and execution boundary for AI agents. |
-| [memorg](https://memorg.neullabs.com) | Give your LLM a memory that actually works. |
-| [ormai](https://ormai.neullabs.com) | Give your AI agents database access without the risk — safe text-to-SQL. |
-| [mcp-pay](https://mcp-pay.neullabs.com) | Payment awareness layer for MCP (Model Context Protocol). |
-| [regulus](https://regulus.neullabs.com) | The EU & UK compliance plane for Google ADK. |
+| [sigc](https://github.com/esploro-group/sigc) | The quant's compiler: write an alpha idea once, then backtest it and run it in production. |
+| [bondfoundry](https://github.com/esploro-group/bondfoundry) | AI assistant for the buy-side fixed-income desk; reference implementation of FINOS AIGF v2.0. |

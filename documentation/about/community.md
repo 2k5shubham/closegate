@@ -18,14 +18,14 @@ maintainer-response cadence looks like pre-1.0.
 
 | Channel | Purpose |
 |---|---|
-| [GitHub Discussions](https://github.com/neul-labs/closegate/discussions) | Questions, use cases, "how do I…" — most likely place for a maintainer reply |
-| [GitHub Issues](https://github.com/neul-labs/closegate/issues) | Bugs + feature requests with reproduction steps |
-| [Office hours](https://github.com/neul-labs/closegate/discussions/categories/office-hours) | Monthly community call (post-traction; see Discussions for schedule) |
-| [Security disclosures](https://github.com/neul-labs/closegate/blob/main/SECURITY.md#reporting-a-vulnerability) | **Not** GitHub Issues — see `SECURITY.md` |
+| [GitHub Discussions](https://github.com/esploro-group/closegate/discussions) | Questions, use cases, "how do I…" — most likely place for a maintainer reply |
+| [GitHub Issues](https://github.com/esploro-group/closegate/issues) | Bugs + feature requests with reproduction steps |
+| [Office hours](https://github.com/esploro-group/closegate/discussions/categories/office-hours) | Monthly community call (post-traction; see Discussions for schedule) |
+| [Security disclosures](https://github.com/esploro-group/closegate/blob/main/SECURITY.md#reporting-a-vulnerability) | **Not** GitHub Issues — see `SECURITY.md` |
 
 ## How to contribute
 
-The short version is in [`CONTRIBUTING.md`](https://github.com/neul-labs/closegate/blob/main/CONTRIBUTING.md).
+The short version is in [`CONTRIBUTING.md`](https://github.com/esploro-group/closegate/blob/main/CONTRIBUTING.md).
 The fuller version:
 
 ### Small fixes (typo, doc clarification, missing test)
@@ -37,15 +37,15 @@ cadence when the maintainer is online.
 
 Open an issue first describing your use case. The pattern is well-
 established (see the
-[vendor adapter scaffolds](https://github.com/neul-labs/closegate/tree/main/packages/closegate_engine/src/closegate_engine/ingest/vendors)
+[vendor adapter scaffolds](https://github.com/esploro-group/closegate/tree/main/packages/closegate_engine/src/closegate_engine/ingest/vendors)
 and the
 [policy library](../policy-library/overview.md)) so the discussion is
 short. Then PR.
 
 ### Anything that changes the public API or `policy.yaml` shape
 
-This needs an [RFC](https://github.com/neul-labs/closegate/tree/main/docs/rfcs).
-Use the [template](https://github.com/neul-labs/closegate/blob/main/docs/rfcs/0000-template.md).
+This needs an [RFC](https://github.com/esploro-group/closegate/tree/main/docs/rfcs).
+Use the [template](https://github.com/esploro-group/closegate/blob/main/docs/rfcs/0000-template.md).
 The process is intentionally slow — RFCs typically sit in stage 1-2
 for weeks while the design firms up. The cost of shipping a bad
 chokepoint is greater than the cost of patient deliberation.
@@ -59,7 +59,7 @@ pre-wired in `mkdocs.yml` (commented). See
 
 ### Security issues
 
-Email the address in [`SECURITY.md`](https://github.com/neul-labs/closegate/blob/main/SECURITY.md).
+Email the address in [`SECURITY.md`](https://github.com/esploro-group/closegate/blob/main/SECURITY.md).
 Never post security issues to GitHub.
 
 ## What we appreciate
@@ -74,7 +74,7 @@ Never post security issues to GitHub.
 
 ## Code of conduct
 
-[`CODE_OF_CONDUCT.md`](https://github.com/neul-labs/closegate/blob/main/CODE_OF_CONDUCT.md)
+[`CODE_OF_CONDUCT.md`](https://github.com/esploro-group/closegate/blob/main/CODE_OF_CONDUCT.md)
 applies in every project space. Short version: be respectful, be
 specific about technical disagreements, and assume good faith. Report
 violations via the contact in `SECURITY.md`.

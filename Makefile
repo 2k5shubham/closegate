@@ -340,7 +340,7 @@ publish-pypi:
 	echo ""; \
 	echo "Pre-publish checklist:"; \
 	echo "  [ ] All 4 pyproject.toml files bumped to $$VERSION (scripts/bump-version.sh $$VERSION)"; \
-	echo "  [ ] PyPI projects created + Trusted Publisher bound to neul-labs/closegate:"; \
+	echo "  [ ] PyPI projects created + Trusted Publisher bound to esploro-group/closegate:"; \
 	echo "       - closegate-policy  https://pypi.org/manage/account/publishing/"; \
 	echo "       - closegate-engine"; \
 	echo "       - closegate-agent"; \

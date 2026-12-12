@@ -77,7 +77,7 @@ Control mapping to SOC 2 / NIST AI RMF / PCAOB / SOX 404, sample PBC list,
 
 | | |
 |---|---|
-| **License** | Apache-2.0 ([LICENSE](https://github.com/neul-labs/closegate/blob/main/LICENSE)) |
+| **License** | Apache-2.0 ([LICENSE](https://github.com/esploro-group/closegate/blob/main/LICENSE)) |
 | **Language** | Python 3.12+ engine and policy; TypeScript / Vue for the workspace UI |
 | **Install path** | `uvx closegate-engine mcp serve` or one-line install from [Claude Desktop / Cursor / Smithery](about/mcp-registry-submission.md) |
 | **MCP tools shipped** | 18, tier-routed T0–T3 |
@@ -146,8 +146,8 @@ suite. AI architects evaluating MCP-native frameworks for finance workflows.
 
 ## Continue from here
 
-- [Install + quickstart](https://github.com/neul-labs/closegate#quick-start)
+- [Install + quickstart](https://github.com/esploro-group/closegate#quick-start)
 - [3-minute demo script](about/demo-script.md)
 - [Roadmap](about/roadmap.md) — pre-1.0 milestones
 - [Glossary](glossary.md) and [FAQ](faq.md)
-- [GitHub repository](https://github.com/neul-labs/closegate)
+- [GitHub repository](https://github.com/esploro-group/closegate)

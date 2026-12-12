@@ -104,7 +104,7 @@ You'll typically extend in two ways:
   against the new tool's tier on every CI run.
 
 For deep customization (a new tier, a new gate predicate), look at
-[`closegate_policy/gate.py`](https://github.com/neul-labs/closegate/blob/main/packages/closegate_policy/src/closegate_policy/gate.py).
+[`closegate_policy/gate.py`](https://github.com/esploro-group/closegate/blob/main/packages/closegate_policy/src/closegate_policy/gate.py).
 It's ~600 lines of explicit Python — readable end-to-end in 30 minutes.
 
 ## Anti-patterns to avoid

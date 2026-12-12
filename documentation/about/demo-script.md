@@ -114,7 +114,7 @@ conference demo or a sales-engineering walkthrough.
 > **(02:45 — 03:00)** *Everything you saw is open source under
 > Apache-2.0. Pip-installable. MCP-native — works with Claude
 > Desktop, Cursor, OpenAI Apps SDK, Mastra. Try the demo via
-> `uvx closegate-engine init`. Docs at closegate.neullabs.com. Thanks
+> `uvx closegate-engine init`. Docs at docs.esploro.group/closegate/. Thanks
 > for watching.*
 
 ## Editing notes
