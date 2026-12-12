@@ -10,7 +10,7 @@
 
 **`closegate-engine` is the open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets [Claude Desktop](https://claude.ai/download), [Cursor](https://cursor.sh), the [OpenAI Apps SDK](https://platform.openai.com/docs/apps), and any other MCP-compliant client run the monthly close, account reconciliation, and accounts-payable (AP) 3-way match workflows safely against your real general ledger.**
 
-It ships 19 finance tools (`run_recon_pass`, `propose_match`, `confirm_match`, `ap_match_three_way`, `ap_approve_payment_run`, `ap_submit_payment_run`, `query_audit`, `generate_close_summary`, …) tier-routed by reversibility per the NIST AI RMF Agentic Profile, with **segregation of duties (SoD), materiality thresholds, sensitive-account routing, and a tamper-evident SQLite audit log** enforced server-side by the [closegate-policy](https://pypi.org/project/closegate-policy/) gate.
+It ships 19 finance tools (`run_recon_pass`, `propose_match`, `confirm_match`, `ap_match_three_way`, `ap_approve_payment_run`, `ap_submit_payment_run`, `query_audit`, `generate_close_summary`, …) tier-routed by reversibility per the NIST AI RMF Agentic Profile, with **segregation of duties (SoD), materiality thresholds, sensitive-account routing, and an append-only SQLite audit log** enforced server-side by the [closegate-policy](https://pypi.org/project/closegate-policy/) gate.
 
 ## Install
 
@@ -154,7 +154,8 @@ Every gate decision writes a row to `audit_events`. The table is enforced append
 - A JSON-pointer into the policy.yaml source
 - The actor identity (`human:<id>` / `engine:<id>` / `llm:<id>`)
 - A monotonic timestamp via `gate_now_utc()`
-- A hash-chain entry for tamper detection (`closegate-engine audit verify`)
+
+`closegate-engine audit verify` asserts that the triggers reject `UPDATE` and `DELETE`. Hash-chaining the rows is on the roadmap, not shipped.
 
 Query via `query_audit` MCP tool or the CLI:
 

@@ -52,15 +52,16 @@ plays well with Vercel-style deployments.
 **Wiring:**
 
 ```ts
-import { MCPConfiguration } from "@mastra/mcp";
+import { MCPClient } from "@mastra/mcp";
 import { Agent } from "@mastra/core/agent";
 import { anthropic } from "@ai-sdk/anthropic";
 
-const mcp = new MCPConfiguration({
+const mcp = new MCPClient({
   servers: {
     closegate: {
       command: "uvx",
-      args: ["closegate-engine", "mcp", "serve", "--transport", "stdio"],
+      args: ["--from", "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine",
+             "closegate-engine", "mcp", "serve", "--transport", "stdio"],
       env: {
         CLOSEGATE_ACTOR_ID: "llm:mastra-recon",
         CLOSEGATE_DB_PATH: "/var/closegate/recon.db",
@@ -68,7 +69,7 @@ const mcp = new MCPConfiguration({
     },
   },
 });
-const tools = await mcp.getTools();
+const tools = await mcp.listTools();
 
 const agent = new Agent({
   name: "recon-orchestrator",

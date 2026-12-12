@@ -1,0 +1,82 @@
+---
+title: CLI reference
+description: Every closegate-engine and closegate-agent command, plus the synthetic seed packs.
+---
+
+# CLI reference
+
+closegate installs two command-line tools. Run either with `--help` for the
+full option list; this page is the map.
+
+## `closegate-engine`
+
+The engine owns the book of record (`data/recon.db`) and the MCP server.
+
+| Command | What it does |
+|---|---|
+| `init <project>` | Scaffold a new closegate deployment in `<project>/`. |
+| `seed` | Load seed JSON into `data/recon.db`. Idempotent. `--pack <name>` picks a synthetic pack. |
+| `reset --yes` | Drop `data/recon.db` and reseed. Destructive. |
+| `validate` | Pre-flight: schema, seed sha256s, the spec parses, the append-only triggers fire. |
+| `policy` | Print the parsed matching spec, including derived fields and verbatim rules. |
+| `policy-migrate` | Walk a `policy.yaml` from its schema version to the latest. |
+| `recon` | Run a recon pass. Persists proposals and auto-confirms where the policy allows. |
+| `state` | Print KPIs: entry-state and match-state counts. |
+| `audit verify` | Assert that the `audit_events` triggers reject `UPDATE` and `DELETE`. |
+| `audit tail -n 50` | Print the last N audit events. |
+| `mcp serve --transport stdio` | Run the MCP server over stdio (for desktop and IDE clients). |
+| `mcp serve --transport http` | Run the MCP server over streamable HTTP at `http://127.0.0.1:8001/mcp`. |
+| `mcp inspect` | List the registered tools (with tier and hints), prompts and resources. |
+| `ap seed` / `ap status` / `ap match-all` | AP three-way match workflow (alpha): load data, KPIs, run the matcher. |
+| `sweeper aged-exception` / `sweeper recovery` | Run a background sweeper once. |
+| `sweep-stale-locks` | Alias for `sweeper recovery`. |
+| `outbox status` / `outbox drain` | Inspect the outbox queue and its dead letters. |
+| `demo multi-jurisdiction` | Run an end-to-end multi-jurisdiction reconciliation close. |
+| `impact-calc --seed-pack <pack> --out report.json` | Compute close-cycle impact figures against a seed pack. |
+| `audit-evidence-export --since <iso> --until <iso> --out evidence.zip` | Bundle audit evidence for a window into one zip for your auditor. |
+| `soc2-monitor --out soc2-monitor.json` | Write a continuous-monitoring artifact that helps with SOC 2 CC4.2 evidence. |
+
+See [MCP server](mcp-server.md) for transports, authentication and identity.
+
+## `closegate-agent`
+
+The agent service drives an LLM against the engine over MCP and backs the web
+workspace.
+
+| Command | What it does |
+|---|---|
+| `doctor` | Pre-flight: `ANTHROPIC_API_KEY` set, `agent.db` schema applied, engine MCP reachable. |
+| `serve [--port 8000]` | Start the FastAPI agent service. |
+| `session new` | Create a chat session via the running service. |
+| `chat -s <session> "..."` | Send one message to a session and print the response. |
+| `approvals list -s <session>` | List pending approvals. |
+| `eval run --dimension all` | Run the evaluation harness; writes `evals/results/{ts}/report.{md,json}`. |
+| `eval report --latest` | Print the latest report. |
+
+## Synthetic seed packs
+
+closegate ships deterministic synthetic data packs, so you can pilot against
+a company that resembles yours without exposing real financial data.
+
+```sh
+python -m seeds.generator --pack saas --seed 42         # B2B SaaS (Northwind Software)
+python -m seeds.generator --pack acme --seed 42         # Generic mid-market (Acme Corp)
+python -m seeds.generator --pack holdco --seed 42       # 3-entity holdco (US/UK/DE)
+python -m seeds.generator --pack fintech --seed 42      # Payments processor (Lumen Pay)
+python -m seeds.generator --pack jp-multi --seed 42     # JP parent + IN subsidiary
+python -m seeds.generator --pack apac-holdco --seed 42  # 5-entity APAC holdco
+```
+
+Each pack writes GL and subledger entries, a `matching_spec.json`, a chart
+of accounts, per-entity timezone and calendar policy, and a set of
+hand-designed anomalies (above-materiality matches, vendor bank-change
+attempts, fat-finger amounts, multi-timezone close-window overlaps). The
+multi-entity packs include intercompany pairs in `1500-X` / `2500-X` form.
+Amounts are JSON strings parsed with `decimal.Decimal`, never floats.
+
+With Docker Compose, pick the pack at start-up:
+
+```sh
+CLOSEGATE_SEED_PACK=holdco docker compose up
+CLOSEGATE_SEED_PACK=none docker compose up   # bring your own data
+```

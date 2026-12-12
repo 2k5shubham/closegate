@@ -48,11 +48,10 @@ python --version
 # Python 3.12.x
 
 # 2. Use uvx to run closegate-engine without a permanent install.
-# (Or `pip install closegate-engine` if you prefer.)
-uvx closegate-engine --help
+uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" closegate-engine --help
 
 # 3. Scaffold a new deployment.
-uvx closegate-engine init my-first-closegate \
+uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" closegate-engine init my-first-closegate \
   --company "Acme Corp" \
   --entity-id "acme-us" \
   --timezone "America/New_York" \

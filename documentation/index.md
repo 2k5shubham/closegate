@@ -1,6 +1,6 @@
 ---
 title: closegate — the policy chokepoint for finance AI agents
-description: Open-source reference architecture for finance teams putting AI agents in front of close, reconciliation, and AP — with SoD, HITL, materiality, and a tamper-evident audit log preserved.
+description: Open-source reference architecture for finance teams putting AI agents in front of close, reconciliation, and AP — with SoD, HITL, materiality, and an append-only audit log preserved.
 schema_type: FAQPage
 faq:
   - question: What is closegate?
@@ -79,7 +79,7 @@ Control mapping to SOC 2 / NIST AI RMF / PCAOB / SOX 404, sample PBC list,
 |---|---|
 | **License** | Apache-2.0 ([LICENSE](https://github.com/esploro-group/closegate/blob/main/LICENSE)) |
 | **Language** | Python 3.12+ engine and policy; TypeScript / Vue for the workspace UI |
-| **Install path** | `uvx closegate-engine mcp serve` or one-line install from [Claude Desktop / Cursor / Smithery](about/mcp-registry-submission.md) |
+| **Install path** | `claude mcp add` or a JSON config block for Claude Desktop, Cursor and VS Code; see [MCP server](reference/mcp-server.md) |
 | **MCP tools shipped** | 18, tier-routed T0–T3 |
 | **State machines** | 7 (match, approval, workflow run, agent session, ingestion job, exception, period close) |
 | **Vendor adapters** | 7 (Stripe, Plaid, Mercury, QuickBooks, NetSuite, Codat, Merge) + CSV + BYO |
@@ -98,7 +98,7 @@ front of close, reconciliation, and AP cycles is real — Gartner names AI talen
 acquisition the top 2026 CFO priority. But the agents that actually *act* on
 financial systems need governance that the audit profession recognises:
 per-agent identity, segregation of duties, materiality thresholds, mandatory
-human-in-the-loop on irreversible actions, and a hash-chained audit log that
+human-in-the-loop on irreversible actions, and an append-only audit log that
 an external auditor can replay.
 
 Commercial vendors solve this privately and won't share the architecture —
