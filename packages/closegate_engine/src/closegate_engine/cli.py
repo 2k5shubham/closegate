@@ -1181,7 +1181,9 @@ def state_show() -> None:
 
 @mcp_app.command("serve")
 def mcp_serve(
-    transport: str = typer.Option("http", help="stdio | http"),
+    transport: str = typer.Option(
+        "http", help="stdio (desktop clients) | http (streamable HTTP at /mcp)"
+    ),
     port: int = typer.Option(8001),
     host: str = typer.Option("127.0.0.1"),
 ) -> None:
@@ -1190,11 +1192,13 @@ def mcp_serve(
         from closegate_engine.mcp_server.transport import run_stdio
 
         run_stdio()
-    elif transport == "http":
+    elif transport in ("http", "streamable-http"):
         from closegate_engine.mcp_server.transport import run_http
 
-        console.print(f"[green]→[/green] MCP HTTP serving on http://{host}:{port}")
+        console.print(f"[green]→[/green] MCP HTTP serving on http://{host}:{port}/mcp")
         console.print("    actor identity is read from the X-Actor-Id header per request.")
+        if load_settings().mcp_auth_token is not None:
+            console.print("    bearer-token auth is ON (CLOSEGATE_MCP_AUTH_TOKEN).")
         run_http(host=host, port=port)
     else:
         console.print(f"[red]✗[/red] unknown transport: {transport!r} (use stdio|http)")
@@ -1203,19 +1207,47 @@ def mcp_serve(
 
 @mcp_app.command("inspect")
 def mcp_inspect() -> None:
-    """List the registered tools and resources."""
+    """List the registered tools (with tier and hints), prompts and resources."""
     import asyncio
 
+    from rich.table import Table
+
+    from closegate_engine.mcp_server.catalog import TIER_META_KEY
     from closegate_engine.mcp_server.server import build_app
 
     app_, _service = build_app()
     tools = asyncio.run(app_.list_tools())
+    prompts = asyncio.run(app_.list_prompts())
     resources = asyncio.run(app_.list_resources())
     templates = asyncio.run(app_.list_resource_templates())
-    console.print(f"[bold]MCP server: {app_.name}[/bold]")
-    console.print("\n[bold]Tools[/bold]")
+    console.print(
+        f"[bold]MCP server: {app_.name}[/bold]  "
+        f"{len(tools)} tools · {len(prompts)} prompts · "
+        f"{len(resources)} resources · {len(templates)} resource templates"
+    )
+    table = Table(title="Tools", title_justify="left", show_lines=False)
+    table.add_column("tool", style="bold")
+    table.add_column("tier")
+    table.add_column("hints")
+    table.add_column("title")
     for t in tools:
-        console.print(f"  - {t.name}: {(t.description or '').splitlines()[0]}")
+        ann = t.annotations
+        hints = []
+        if ann is not None:
+            if ann.readOnlyHint:
+                hints.append("read-only")
+            if ann.destructiveHint:
+                hints.append("destructive")
+            if ann.idempotentHint and not ann.readOnlyHint:
+                hints.append("idempotent")
+            if ann.openWorldHint:
+                hints.append("open-world")
+        tier = (t.meta or {}).get(TIER_META_KEY, "?")
+        table.add_row(t.name, tier, ", ".join(hints), t.title or "")
+    console.print(table)
+    console.print("\n[bold]Prompts[/bold]")
+    for p in prompts:
+        console.print(f"  - {p.name}: {p.description or ''}")
     console.print("\n[bold]Static resources[/bold]")
     for r in resources:
         console.print(f"  - {r.uri}")

@@ -41,6 +41,7 @@ from claude_agent_sdk import (
 from claude_agent_sdk.types import McpHttpServerConfig
 
 from closegate_agent.config import AgentSettings
+from closegate_agent.mcp_client import engine_headers
 from closegate_agent.store import db as agent_db
 from closegate_agent.store.repos import ChatRepo, PendingApprovalRepo, TraceRepo
 
@@ -91,7 +92,7 @@ def build_options(
     mcp_server: McpHttpServerConfig = {
         "type": "http",
         "url": settings.engine_mcp_url,
-        "headers": {"X-Actor-Id": llm_actor_id},
+        "headers": engine_headers(llm_actor_id),
     }
     return ClaudeAgentOptions(
         system_prompt=system_prompt,

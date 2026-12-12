@@ -11,6 +11,7 @@ from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.repos import EscalationRepo
+from mcp.types import CallToolResult
 
 
 @pytest.fixture
@@ -21,6 +22,10 @@ def esc_app(seeded_db: EngineSettings, spec: MatchingSpec):
 
 async def _call_json(app, tool: str, args: dict) -> dict:
     result = await app.call_tool(tool, args)
+    if isinstance(result, CallToolResult):
+        # Tool errors come back as isError results carrying {"error", "error_code"}.
+        assert result.structuredContent is not None
+        return result.structuredContent
     if isinstance(result, tuple) and len(result) == 2:
         _content, structured = result
         if isinstance(structured, dict):

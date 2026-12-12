@@ -10,14 +10,29 @@ raising — the LLM should see the rule text and act on it.
 from __future__ import annotations
 
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Any
+from typing import Annotated, Any
 
 from closegate_policy.tiers import Tier, register_tool
+from pydantic import Field
 
 from closegate_engine.domain.errors import PolicyViolation
 from closegate_engine.domain.models import MatchType
 from closegate_engine.engine.service import ReconciliationService
 from closegate_engine.mcp_server.auth import resolve_actor
+from closegate_engine.mcp_server.catalog import catalog_tool
+from closegate_engine.mcp_server.errors import tool_error
+from closegate_engine.mcp_server.params import (
+    RESOLUTIONS,
+    ActorRef,
+    EntryId,
+    GlEntryId,
+    IsoTimestamp,
+    MatchId,
+    MatchTypeParam,
+    OptionalRationale,
+    Rationale,
+    SlEntryIds,
+)
 
 # Module-level @register_tool calls record each tool's tier in the closegate_policy
 # registry. The gate consults this registry to route mutations (T0/T1 auto;
@@ -186,7 +201,7 @@ def register_tools(app, service: ReconciliationService) -> None:
     """Register all tools on the FastMCP app. `service` is closed-over."""
     settings = service.settings
 
-    @app.tool()
+    @catalog_tool(app, "run_recon_pass")
     def run_recon_pass() -> dict[str, Any]:
         """Run the deterministic matching pipeline and persist proposals.
 
@@ -212,12 +227,12 @@ def register_tools(app, service: ReconciliationService) -> None:
             ),
         }
 
-    @app.tool()
+    @catalog_tool(app, "propose_match")
     def propose_match(
-        gl_entry_id: str,
-        sl_entry_ids: list[str],
-        match_type: str,
-        rationale: str | None = None,
+        gl_entry_id: GlEntryId,
+        sl_entry_ids: SlEntryIds,
+        match_type: MatchTypeParam,
+        rationale: OptionalRationale = None,
     ) -> dict[str, Any]:
         """Propose a match (LLM-source). Always lands in PROPOSED_MATCH.
 
@@ -228,10 +243,10 @@ def register_tools(app, service: ReconciliationService) -> None:
         try:
             mt = MatchType(match_type)
         except ValueError:
-            return {
-                "error": f"Unknown match_type {match_type!r}. "
-                f"Valid: exact_match, fuzzy_match, multi_to_one"
-            }
+            return tool_error(
+                f"Unknown match_type {match_type!r}. Valid: exact_match, fuzzy_match, multi_to_one",
+                code="invalid_argument",
+            )
         try:
             result = service.propose_match(
                 gl_entry_id=gl_entry_id,
@@ -250,8 +265,8 @@ def register_tools(app, service: ReconciliationService) -> None:
             out["policy_violation"] = result.clause.to_payload()
         return out
 
-    @app.tool()
-    def confirm_match(match_id: str, rationale: str | None = None) -> dict[str, Any]:
+    @catalog_tool(app, "confirm_match")
+    def confirm_match(match_id: MatchId, rationale: OptionalRationale = None) -> dict[str, Any]:
         """Confirm a proposed match. Subject to the policy gate.
 
         Possible outcomes:
@@ -273,8 +288,8 @@ def register_tools(app, service: ReconciliationService) -> None:
             "match": _match_summary(result.match),
         }
 
-    @app.tool()
-    def reject_match(match_id: str, rationale: str) -> dict[str, Any]:
+    @catalog_tool(app, "reject_match")
+    def reject_match(match_id: MatchId, rationale: Rationale) -> dict[str, Any]:
         """Reject a proposed match. Rationale is required for engine-source matches.
 
         Rejection frees the entries back to UNMATCHED.
@@ -289,8 +304,8 @@ def register_tools(app, service: ReconciliationService) -> None:
             "match": _match_summary(result.match),
         }
 
-    @app.tool()
-    def flag_exception(entry_id: str, rationale: str) -> dict[str, Any]:
+    @catalog_tool(app, "flag_exception")
+    def flag_exception(entry_id: EntryId, rationale: Rationale) -> dict[str, Any]:
         """Mark an unmatched GL entry as an EXCEPTION with a recorded rationale.
 
         Use this to escalate items the LLM cannot match (or to record that an
@@ -306,7 +321,7 @@ def register_tools(app, service: ReconciliationService) -> None:
             with dbmod.tx(cx):
                 e = EntryRepo.get(cx, entry_id)
                 if e is None:
-                    return {"error": f"Entry not found: {entry_id}"}
+                    return tool_error(f"Entry not found: {entry_id}", code="not_found")
                 EntryRepo.set_state(cx, [entry_id], EntryState.EXCEPTION)
                 AuditRepo.write(
                     cx,
@@ -324,8 +339,8 @@ def register_tools(app, service: ReconciliationService) -> None:
         finally:
             cx.close()
 
-    @app.tool()
-    def investigate_exception(entry_id: str) -> dict[str, Any]:
+    @catalog_tool(app, "investigate_exception")
+    def investigate_exception(entry_id: EntryId) -> dict[str, Any]:
         """Read-only: return the entry and a curated set of near-misses.
 
         Returns the GL entry, the SL pool likely related to it (same account
@@ -342,7 +357,7 @@ def register_tools(app, service: ReconciliationService) -> None:
         try:
             e = EntryRepo.get(cx, entry_id)
             if e is None:
-                return {"error": f"Entry not found: {entry_id}"}
+                return tool_error(f"Entry not found: {entry_id}", code="not_found")
             # Look on the opposite side for near-misses with same account/currency.
             opposite = EntrySide.SL if e.side == EntrySide.GL else EntrySide.GL
             pool = [
@@ -386,14 +401,25 @@ def register_tools(app, service: ReconciliationService) -> None:
         finally:
             cx.close()
 
-    @app.tool()
+    @catalog_tool(app, "query_audit")
     def query_audit(
-        since: str | None = None,
-        until: str | None = None,
-        match_id: str | None = None,
-        filter_actor_id: str | None = None,
-        event_type: str | None = None,
-        limit: int = 100,
+        since: Annotated[
+            IsoTimestamp, Field(description="Inclusive lower bound (ISO-8601).")
+        ] = None,
+        until: Annotated[
+            IsoTimestamp, Field(description="Exclusive upper bound (ISO-8601).")
+        ] = None,
+        match_id: Annotated[str | None, Field(description="Only events for this match id.")] = None,
+        filter_actor_id: Annotated[
+            ActorRef, Field(description="Only events written by this actor, e.g. 'llm:sess-1'.")
+        ] = None,
+        event_type: Annotated[
+            str | None,
+            Field(description="Only this event type, e.g. 'MATCH_CONFIRMED' or 'POLICY_BLOCKED'."),
+        ] = None,
+        limit: Annotated[
+            int, Field(description="Maximum events to return (clamped to 1-500).")
+        ] = 100,
     ) -> dict[str, Any]:
         """Filtered audit-log query (read-only).
 
@@ -446,8 +472,12 @@ def register_tools(app, service: ReconciliationService) -> None:
             ],
         }
 
-    @app.tool()
-    def generate_close_summary(account_code: str | None = None) -> dict[str, Any]:
+    @catalog_tool(app, "generate_close_summary")
+    def generate_close_summary(
+        account_code: Annotated[
+            str | None, Field(description="Scope to one GL account code, e.g. '1030'.")
+        ] = None,
+    ) -> dict[str, Any]:
         """Read-only synthesis suitable for audit review.
 
         Aggregates by state with $ exposure and a written narrative. If
@@ -503,11 +533,13 @@ def register_tools(app, service: ReconciliationService) -> None:
 
     # ---- M2.6 escalation -----------------------------------------------------
 
-    @app.tool()
+    @catalog_tool(app, "escalate_match")
     def escalate_match(
-        match_id: str,
-        reason: str,
-        escalated_to: str | None = None,
+        match_id: MatchId,
+        reason: Annotated[str, Field(description="Why a manager should look at this match.")],
+        escalated_to: Annotated[
+            ActorRef, Field(description="Named approver, e.g. 'human:controller'; omit for any.")
+        ] = None,
     ) -> dict[str, Any]:
         """Escalate a proposed match to a (named or any) manager (T1).
 
@@ -527,15 +559,17 @@ def register_tools(app, service: ReconciliationService) -> None:
 
         actor = resolve_actor(settings)
         if not reason.strip():
-            return {"error": "reason is required for escalation"}
+            return tool_error("reason is required for escalation", code="invalid_argument")
         if escalated_to and escalated_to == actor.id:
-            return {"error": "cannot escalate to self (segregation of duties)"}
+            return tool_error(
+                "cannot escalate to self (segregation of duties)", code="sod_violation"
+            )
 
         cx = dbmod.connect(settings.db_path)
         try:
             m = MatchRepo.get(cx, match_id)
             if m is None:
-                return {"error": f"match not found: {match_id}"}
+                return tool_error(f"match not found: {match_id}", code="not_found")
 
             escalation_id = str(new_ulid())
             with dbmod.tx(cx):
@@ -594,9 +628,11 @@ def register_tools(app, service: ReconciliationService) -> None:
         finally:
             cx.close()
 
-    @app.tool()
+    @catalog_tool(app, "list_pending_escalations")
     def list_pending_escalations(
-        escalated_to: str | None = None,
+        escalated_to: Annotated[
+            ActorRef, Field(description="Only escalations addressed to this approver.")
+        ] = None,
     ) -> dict[str, Any]:
         """List PENDING escalations, optionally filtered by named approver (T0).
 
@@ -614,10 +650,15 @@ def register_tools(app, service: ReconciliationService) -> None:
             cx.close()
         return {"total": len(rows), "items": rows}
 
-    @app.tool()
+    @catalog_tool(app, "resolve_escalation")
     def resolve_escalation(
-        escalation_id: str,
-        resolution: str,
+        escalation_id: Annotated[str, Field(description="Escalation id from escalate_match.")],
+        resolution: Annotated[
+            str,
+            Field(
+                description="Decision on the escalation.", json_schema_extra={"enum": RESOLUTIONS}
+            ),
+        ],
     ) -> dict[str, Any]:
         """Resolve a PENDING escalation (T1).
 
@@ -646,12 +687,13 @@ def register_tools(app, service: ReconciliationService) -> None:
             "RESOLVED_REJECT",
             "WITHDRAWN",
         ):
-            return {
-                "error": (
+            return tool_error(
+                (
                     f"invalid resolution {resolution!r}; expected one of "
                     "RESOLVED_CONFIRM, RESOLVED_REJECT, WITHDRAWN"
-                )
-            }
+                ),
+                code="invalid_argument",
+            )
 
         cx = dbmod.connect(settings.db_path)
         try:
@@ -662,42 +704,46 @@ def register_tools(app, service: ReconciliationService) -> None:
                 (escalation_id,),
             ).fetchone()
             if row is None:
-                return {"error": f"escalation not found: {escalation_id}"}
+                return tool_error(f"escalation not found: {escalation_id}", code="not_found")
             row = dict(row)
             if row["status"] != "PENDING":
-                return {
-                    "error": (
+                return tool_error(
+                    (
                         f"escalation {escalation_id} is {row['status']}; only "
                         "PENDING escalations can be resolved"
-                    )
-                }
+                    ),
+                    code="invalid_state",
+                )
 
             # SoD check — actor must match the role.
             if resolution == "WITHDRAWN":
                 if actor.id != row["escalated_by"]:
-                    return {
-                        "error": (
+                    return tool_error(
+                        (
                             "only the escalation's originator can withdraw it "
                             f"(originator={row['escalated_by']}, actor={actor.id})"
-                        )
-                    }
+                        ),
+                        code="sod_violation",
+                    )
             else:
                 if row["escalated_to"] and actor.id != row["escalated_to"]:
-                    return {
-                        "error": (
+                    return tool_error(
+                        (
                             f"this escalation is addressed to "
                             f"{row['escalated_to']}; cannot be resolved by "
                             f"{actor.id}"
-                        )
-                    }
+                        ),
+                        code="sod_violation",
+                    )
                 if actor.id == row["escalated_by"]:
-                    return {
-                        "error": (
+                    return tool_error(
+                        (
                             "originator cannot resolve their own escalation "
                             "as confirm/reject (segregation of duties); "
                             "withdraw it instead"
-                        )
-                    }
+                        ),
+                        code="sod_violation",
+                    )
 
             with dbmod.tx(cx):
                 EscalationRepo.resolve(

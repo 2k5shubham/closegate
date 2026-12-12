@@ -2,10 +2,10 @@
 #
 # This Dockerfile produces four published images via multi-stage targets:
 #
-#   --target engine  → ghcr.io/neul-labs/closegate-engine  (MCP server)
-#   --target agent   → ghcr.io/neul-labs/closegate-agent   (FastAPI + Claude Agent SDK)
-#   --target web     → ghcr.io/neul-labs/closegate-web     (built Vue workspace)
-#   --target demo    → ghcr.io/neul-labs/closegate-demo    (all three in one)
+#   --target engine  → ghcr.io/esploro-group/closegate-engine  (MCP server)
+#   --target agent   → ghcr.io/esploro-group/closegate-agent   (FastAPI + Claude Agent SDK)
+#   --target web     → ghcr.io/esploro-group/closegate-web     (built Vue workspace)
+#   --target demo    → ghcr.io/esploro-group/closegate-demo    (all three in one)
 #
 # Build a specific image locally:
 #   docker build -t closegate-engine -f deploy/Dockerfile --target engine .
@@ -16,12 +16,12 @@
 #     -v $HOME/.closegate:/data \
 #     -e CLOSEGATE_ACTOR_ID="human:you" \
 #     -e CLOSEGATE_DB_PATH=/data/recon.db \
-#     ghcr.io/neul-labs/closegate-engine:0.1.0 \
+#     ghcr.io/esploro-group/closegate-engine:0.1.0 \
 #     closegate-engine mcp serve --transport stdio
 #
 # Run as consolidated demo (fly.io / Render / Railway one-click):
 #   docker run --rm -p 8000:8000 -p 8001:8001 -p 5173:5173 \
-#     ghcr.io/neul-labs/closegate-demo:0.1.0
+#     ghcr.io/esploro-group/closegate-demo:0.1.0
 #
 # Run via compose (three separate containers, recommended for self-hosting):
 #   docker compose up
@@ -91,6 +91,10 @@ RUN npm run build
 # This is the canonical artifact referenced in mcp/server.json.
 # ---------------------------------------------------------------------------
 FROM base AS engine
+
+# Lets the official MCP registry verify that this image belongs to the
+# server entry in mcp/server.json.
+LABEL io.modelcontextprotocol.server.name="io.github.neul-labs/closegate-engine"
 
 ENV SERVICE=engine \
     CLOSEGATE_DB_PATH=/data/recon.db \

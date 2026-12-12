@@ -32,6 +32,7 @@ from closegate_engine.workflows.ap_three_way.repos import (
     POrepo,
     VendorMasterRepo,
 )
+from mcp.types import CallToolResult
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -129,6 +130,10 @@ def _invoice_payload(*, invoice_id: str = "INV-001") -> dict:
 
 async def _call_json(app, tool_name: str, args: dict) -> dict:
     result = await app.call_tool(tool_name, args)
+    if isinstance(result, CallToolResult):
+        # Tool errors come back as isError results carrying {"error", "error_code"}.
+        assert result.structuredContent is not None
+        return result.structuredContent
     if isinstance(result, tuple) and len(result) == 2:
         _content, structured = result
         if isinstance(structured, dict):
@@ -361,3 +366,41 @@ async def test_payment_run_rejects_mixed_currencies(ap_app):
     )
     assert "error" in out
     assert "currency" in out["error"].lower()
+
+
+async def test_llm_actor_cannot_approve_or_submit_payments(ap_app):
+    """T2/T3 AP decisions require a human actor (defense in depth)."""
+    app, _service, settings = ap_app
+    _seed_ap_baseline(settings)
+
+    auth.set_actor_id("llm:agent")
+    await _call_json(app, "ap_ingest_invoice", {"invoice_payload": _invoice_payload()})
+    blocked = await _call_json(
+        app, "ap_approve_invoice_for_payment", {"invoice_id": "INV-001", "rationale": "ok"}
+    )
+    assert blocked["requires_human_approval"] is True
+    assert blocked["policy_violation"]["reason"] == "llm_actor_requires_human"
+    assert blocked["policy_violation"]["tier"] == "T2"
+
+    # A human approves and proposes; the LLM still cannot approve or submit the run.
+    auth.set_actor_id("human:bob")
+    await _call_json(
+        app, "ap_approve_invoice_for_payment", {"invoice_id": "INV-001", "rationale": "ok"}
+    )
+    auth.set_actor_id("human:carol")
+    pr_id = (await _call_json(app, "ap_propose_payment_run", {"invoice_ids": ["INV-001"]}))[
+        "payment_run"
+    ]["payment_run_id"]
+    auth.set_actor_id("llm:agent")
+    blocked = await _call_json(
+        app, "ap_approve_payment_run", {"payment_run_id": pr_id, "rationale": "r"}
+    )
+    assert blocked["policy_violation"]["reason"] == "llm_actor_requires_human"
+    auth.set_actor_id("human:dave")
+    await _call_json(app, "ap_approve_payment_run", {"payment_run_id": pr_id, "rationale": "r"})
+    auth.set_actor_id("llm:agent")
+    blocked = await _call_json(
+        app, "ap_submit_payment_run", {"payment_run_id": pr_id, "rationale": "r"}
+    )
+    assert blocked["policy_violation"]["reason"] == "llm_actor_requires_human"
+    assert blocked["policy_violation"]["tier"] == "T3"

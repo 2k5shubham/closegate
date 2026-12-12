@@ -72,7 +72,7 @@ def _invoice_summary(inv) -> dict[str, Any]:
 def register_ap_resources(app, settings: EngineSettings) -> None:
     """Register the three ap:// resources on a FastMCP app."""
 
-    @app.resource("ap://summary")
+    @app.resource("ap://summary", mime_type="application/json")
     def ap_summary() -> str:
         """KPI snapshot: record-kind × state counts + match-outcome breakdown."""
         cx = dbmod.connect(settings.db_path)
@@ -98,7 +98,7 @@ def register_ap_resources(app, settings: EngineSettings) -> None:
             }
         )
 
-    @app.resource("ap://invoices")
+    @app.resource("ap://invoices", mime_type="application/json")
     def ap_invoices() -> str:
         """All invoices with the latest match outcome joined.
 
@@ -129,7 +129,7 @@ def register_ap_resources(app, settings: EngineSettings) -> None:
             cx.close()
         return _dump({"total": len(items), "items": items})
 
-    @app.resource("ap://kpi-history")
+    @app.resource("ap://kpi-history", mime_type="application/json")
     def ap_kpi_history() -> str:
         """Last 6 periods of AP-native KPIs for sparkline tiles (M3.5).
 
@@ -152,7 +152,7 @@ def register_ap_resources(app, settings: EngineSettings) -> None:
             cx.close()
         return _dump({"periods": [p.to_dict() for p in history]})
 
-    @app.resource("ap://invoice/{invoice_id}")
+    @app.resource("ap://invoice/{invoice_id}", mime_type="application/json")
     def ap_invoice_detail(invoice_id: str) -> str:
         """Full Invoice + PO + GRs + VendorMaster + latest ThreeWayMatch.
 

@@ -32,6 +32,7 @@ from closegate_engine.notifiers import (
 from closegate_engine.store import db as dbmod
 from closegate_engine.store.repos import MatchRepo
 from closegate_engine.workers.outbox import DispatcherFailed
+from mcp.types import CallToolResult
 
 # ---------------------------------------------------------------------------
 # Resource readers (async helpers)
@@ -49,6 +50,10 @@ async def _read_json(app, uri: str) -> dict:
 
 async def _call_json(app, tool: str, args: dict) -> dict:
     result = await app.call_tool(tool, args)
+    if isinstance(result, CallToolResult):
+        # Tool errors come back as isError results carrying {"error", "error_code"}.
+        assert result.structuredContent is not None
+        return result.structuredContent
     if isinstance(result, tuple) and len(result) == 2:
         _content, structured = result
         if isinstance(structured, dict):

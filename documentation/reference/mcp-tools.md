@@ -1,15 +1,15 @@
 ---
 title: closegate MCP tools reference — recon and AP three-way
-description: Reference for all fifteen MCP tools closegate ships, covering reconciliation and AP three-way match. Parameters, returns, and tier routing per tool.
+description: Reference for all nineteen MCP tools closegate ships, covering reconciliation and AP three-way match. Parameters, returns, and tier routing per tool.
 ---
 
 # MCP tools reference
 
 <div class="answer-box" markdown>
-**closegate ships fifteen MCP tools** across two reference workflows: seven for reconciliation (`closegate_engine.mcp_server.tools`) and eight for AP three-way match (`closegate_engine.workflows.ap_three_way.mcp_tools`, M3.1 alpha). Each is registered via `@register_tool(tier=...)` so the policy gate knows how to route it — T0 read-only, T1 reversible-below-materiality, T2 reversible-above-materiality (HITL), or T3 irreversible (dual HITL).
+**closegate ships nineteen MCP tools** across two reference workflows: eleven for reconciliation and escalation (`closegate_engine.mcp_server.tools`) and eight for AP three-way match (`closegate_engine.workflows.ap_three_way.mcp_tools`, M3.1 alpha). Each is registered via `@register_tool(tier=...)` so the policy gate knows how to route it — T0 read-only, T1 reversible-below-materiality, T2 reversible-above-materiality (HITL), or T3 irreversible (dual HITL).
 </div>
 
-This page documents each one — finance-friendly description first, parameters second, gate routing third.
+This page documents each one — finance-friendly description first, parameters second, gate routing third. For titles, MCP annotations, prompts, resources, transports and the error contract see the [MCP server reference](mcp-server.md).
 
 > **Tier legend:** T0 = read-only / propose · T1 = reversible, below
 > materiality · T2 = reversible, above materiality (HITL required) ·

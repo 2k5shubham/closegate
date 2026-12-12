@@ -31,7 +31,7 @@ docker run --rm -p 8000:8000 \
   -e CLOSEGATE_OIDC_ISSUER=https://login.microsoftonline.com/<tenant>/v2.0 \
   -e CLOSEGATE_OIDC_CLIENT_ID=<client-id> \
   -e CLOSEGATE_OIDC_CLIENT_SECRET=<secret> \
-  ghcr.io/neul-labs/closegate-agent:0.1.0
+  ghcr.io/esploro-group/closegate-agent:0.1.0
 ```
 
 Python 3.12+. Built on **FastAPI**, **Uvicorn**, the **[Claude Agent SDK](https://docs.anthropic.com/en/api/agent-sdk-python)**, **authlib** (OIDC), and **itsdangerous** (signed session cookies).
@@ -180,7 +180,7 @@ Not meaningfully. `closegate-agent` is the FastAPI + auth + HITL layer that sits
 
 - **Documentation** — [docs.esploro.group/closegate/](https://docs.esploro.group/closegate/)
 - **Source** — [github.com/esploro-group/closegate](https://github.com/esploro-group/closegate)
-- **Docker image** — `ghcr.io/neul-labs/closegate-agent:0.1.0`
+- **Docker image** — `ghcr.io/esploro-group/closegate-agent:0.1.0`
 - **Changelog** — [CHANGELOG.md](https://github.com/esploro-group/closegate/blob/main/CHANGELOG.md)
 - **Security** — [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
 

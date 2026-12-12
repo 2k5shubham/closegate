@@ -1,5 +1,7 @@
 # closegate-engine — open-source MCP server for finance close, reconciliation, and AP 3-way match
 
+<!-- mcp-name: io.github.neul-labs/closegate-engine -->
+
 [![PyPI](https://img.shields.io/pypi/v/closegate-engine.svg)](https://pypi.org/project/closegate-engine/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://pypi.org/project/closegate-engine/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/esploro-group/closegate/blob/main/LICENSE)
@@ -31,7 +33,7 @@ docker run --rm -i \
   -v $HOME/.closegate:/data \
   -e CLOSEGATE_ACTOR_ID="human:you" \
   -e CLOSEGATE_DB_PATH=/data/recon.db \
-  ghcr.io/neul-labs/closegate-engine:0.1.0 \
+  ghcr.io/esploro-group/closegate-engine:0.1.0 \
   closegate-engine mcp serve --transport stdio
 ```
 
@@ -240,7 +242,7 @@ Yes — `@register_tool(tier=Tier.T2, name="my_tool")` decorator in `closegate_e
 - **Source** — [github.com/esploro-group/closegate](https://github.com/esploro-group/closegate)
 - **MCP server.json** — [mcp/server.json](https://github.com/esploro-group/closegate/blob/main/mcp/server.json)
 - **Smithery listing** — [smithery.ai/server/closegate-engine](https://smithery.ai)
-- **Docker image** — `ghcr.io/neul-labs/closegate-engine:0.1.0`
+- **Docker image** — `ghcr.io/esploro-group/closegate-engine:0.1.0`
 - **Changelog** — [CHANGELOG.md](https://github.com/esploro-group/closegate/blob/main/CHANGELOG.md)
 - **Security** — [SECURITY.md](https://github.com/esploro-group/closegate/blob/main/SECURITY.md)
 

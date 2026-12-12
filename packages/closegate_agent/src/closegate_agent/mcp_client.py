@@ -30,6 +30,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 from contextlib import AsyncExitStack
 from typing import Any
 
@@ -38,6 +39,20 @@ from mcp.client.streamable_http import streamablehttp_client
 from mcp import ClientSession
 
 log = logging.getLogger(__name__)
+
+
+def engine_headers(actor_id: str) -> dict[str, str]:
+    """Headers for every MCP request to the engine.
+
+    ``X-Actor-Id`` binds the identity of the request. When the engine's HTTP
+    transport is protected with ``CLOSEGATE_MCP_AUTH_TOKEN``, the same
+    variable in the agent's environment adds the bearer token.
+    """
+    headers = {"X-Actor-Id": actor_id}
+    token = os.environ.get("CLOSEGATE_MCP_AUTH_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
 
 
 class _PooledSession:
@@ -92,7 +107,7 @@ async def _get_or_create(url: str, actor_id: str) -> _PooledSession:
         stack = AsyncExitStack()
         try:
             read, write, _close = await stack.enter_async_context(
-                streamablehttp_client(url, headers={"X-Actor-Id": actor_id})
+                streamablehttp_client(url, headers=engine_headers(actor_id))
             )
             session = await stack.enter_async_context(ClientSession(read, write))
             await session.initialize()

@@ -74,7 +74,7 @@ def register_resources(app, service: ReconciliationService) -> None:
     settings = service.settings
     spec = service.spec
 
-    @app.resource("recon://status")
+    @app.resource("recon://status", mime_type="application/json")
     def recon_status() -> str:
         """KPI snapshot: counts by state, $ exposure, oldest open exceptions.
 
@@ -125,7 +125,7 @@ def register_resources(app, service: ReconciliationService) -> None:
         }
         return json.dumps(out, indent=2)
 
-    @app.resource("recon://policy")
+    @app.resource("recon://policy", mime_type="application/json")
     def recon_policy() -> str:
         """The parsed MatchingSpec including verbatim override_policy and hard rules.
 
@@ -155,7 +155,7 @@ def register_resources(app, service: ReconciliationService) -> None:
     # full timeline + per-entry filters; 200 covers the seed in one round-trip.
     _ENTRIES_PAGE = 200
 
-    @app.resource("recon://entries")
+    @app.resource("recon://entries", mime_type="application/json")
     def recon_entries() -> str:
         """All entries (GL + SL), paginated.
 
@@ -163,8 +163,9 @@ def register_resources(app, service: ReconciliationService) -> None:
         """
         return _entries_page(0, _ENTRIES_PAGE)
 
-    @app.resource("recon://entries/{offset}")
+    @app.resource("recon://entries/{offset}", mime_type="application/json")
     def recon_entries_page(offset: str) -> str:
+        """A page of entries (GL + SL) starting at `offset`; follow `next_offset`."""
         try:
             off = int(offset)
         except ValueError:
@@ -190,7 +191,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             indent=2,
         )
 
-    @app.resource("recon://exceptions")
+    @app.resource("recon://exceptions", mime_type="application/json")
     def recon_exceptions() -> str:
         """All UNMATCHED and EXCEPTION-state GL entries.
 
@@ -198,8 +199,9 @@ def register_resources(app, service: ReconciliationService) -> None:
         """
         return _exceptions_page(0, _DEFAULT_LIMIT)
 
-    @app.resource("recon://exceptions/{offset}")
+    @app.resource("recon://exceptions/{offset}", mime_type="application/json")
     def recon_exceptions_page(offset: str) -> str:
+        """A page of open exceptions starting at `offset`; follow `next_offset`."""
         try:
             off = int(offset)
         except ValueError:
@@ -229,7 +231,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             indent=2,
         )
 
-    @app.resource("recon://matches/{state}")
+    @app.resource("recon://matches/{state}", mime_type="application/json")
     def recon_matches_by_state(state: str) -> str:
         """Matches in a given state (PROPOSED_MATCH | CONFIRMED | REJECTED | EXCEPTION)."""
         try:
@@ -253,7 +255,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             indent=2,
         )
 
-    @app.resource("recon://entry/{entry_id}")
+    @app.resource("recon://entry/{entry_id}", mime_type="application/json")
     def recon_entry(entry_id: str) -> str:
         cx = dbmod.connect(settings.db_path)
         try:
@@ -264,7 +266,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             return json.dumps({"error": f"entry not found: {entry_id}"})
         return json.dumps(_entry_summary(e), indent=2)
 
-    @app.resource("recon://match/{match_id}")
+    @app.resource("recon://match/{match_id}", mime_type="application/json")
     def recon_match(match_id: str) -> str:
         cx = dbmod.connect(settings.db_path)
         try:
@@ -280,7 +282,7 @@ def register_resources(app, service: ReconciliationService) -> None:
         out["sl"] = [_entry_summary(s) for s in sls if s]
         return json.dumps(out, indent=2)
 
-    @app.resource("recon://audit")
+    @app.resource("recon://audit", mime_type="application/json")
     def recon_audit() -> str:
         """Recent audit events. Use a filtered URI to scope by match or actor."""
         cx = dbmod.connect(settings.db_path)
@@ -308,7 +310,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             indent=2,
         )
 
-    @app.resource("recon://audit/match/{match_id}")
+    @app.resource("recon://audit/match/{match_id}", mime_type="application/json")
     def recon_audit_for_match(match_id: str) -> str:
         cx = dbmod.connect(settings.db_path)
         try:
@@ -333,7 +335,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             indent=2,
         )
 
-    @app.resource("recon://kpi-history")
+    @app.resource("recon://kpi-history", mime_type="application/json")
     def recon_kpi_history() -> str:
         """Per-period match KPIs for the last 6 close periods (M2 polish).
 
@@ -348,7 +350,7 @@ def register_resources(app, service: ReconciliationService) -> None:
             cx.close()
         return json.dumps({"periods": rows}, indent=2)
 
-    @app.resource("recon://entities")
+    @app.resource("recon://entities", mime_type="application/json")
     def recon_entities() -> str:
         """Per-entity registry (M2 polish).
 
@@ -363,7 +365,7 @@ def register_resources(app, service: ReconciliationService) -> None:
         rows = json.loads(path.read_text())
         return json.dumps({"total": len(rows), "items": rows}, indent=2)
 
-    @app.resource("recon://entity-overlap")
+    @app.resource("recon://entity-overlap", mime_type="application/json")
     def recon_entity_overlap() -> str:
         """Multi-tz close-overlap analysis for the current period (M2.4).
 
@@ -401,7 +403,7 @@ def register_resources(app, service: ReconciliationService) -> None:
         analysis = detect_overlap_windows(entities, period_end)
         return json.dumps(overlap_analysis_to_dict(analysis), indent=2)
 
-    @app.resource("recon://anomalies")
+    @app.resource("recon://anomalies", mime_type="application/json")
     def recon_anomalies() -> str:
         """Anomaly signals across recent entries (M2.5).
 

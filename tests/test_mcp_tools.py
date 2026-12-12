@@ -17,6 +17,7 @@ from closegate_engine.config import EngineSettings, MatchingSpec
 from closegate_engine.domain.models import MatchState
 from closegate_engine.mcp_server import auth
 from closegate_engine.mcp_server.server import build_app
+from mcp.types import CallToolResult
 
 
 @pytest.fixture
@@ -34,6 +35,10 @@ async def _call_json(app, tool_name: str, args: dict) -> dict:
     dict — preferred over reparsing the TextContent JSON.
     """
     result = await app.call_tool(tool_name, args)
+    if isinstance(result, CallToolResult):
+        # Tool errors come back as isError results carrying {"error", "error_code"}.
+        assert result.structuredContent is not None
+        return result.structuredContent
     if isinstance(result, tuple) and len(result) == 2:
         _content, structured = result
         if isinstance(structured, dict):

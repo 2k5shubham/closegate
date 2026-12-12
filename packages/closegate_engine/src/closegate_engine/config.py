@@ -18,8 +18,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+#: Reference seed data shipped inside the wheel. Used when no ``./seed``
+#: directory exists and ``CLOSEGATE_SEED_DIR`` is not set, so an installed
+#: ``closegate-engine`` (``uvx``, ``pip``, Docker) works from any directory.
+#: Kept byte-identical to the repo's ``seed/`` by tests/test_mcp_server_quality.py.
+DEMO_SEED_DIR = Path(__file__).parent / "demo_seed"
 
 # --- Spec models ---------------------------------------------------------------
 
@@ -194,6 +200,28 @@ class EngineSettings(BaseSettings):
     # a `:*` suffix matches any port (e.g. `engine:*`). localhost variants are
     # always allowed. Set via CLOSEGATE_MCP_ALLOWED_HOSTS.
     mcp_allowed_hosts: str = ""
+
+    # Optional shared secret for the MCP HTTP transport. When set, every
+    # request except /healthz must carry `Authorization: Bearer <token>`.
+    # The bundled agent reads the same variable and sends it. Unset keeps
+    # the historical behaviour (bind to loopback or put a proxy in front).
+    mcp_auth_token: SecretStr | None = None
+
+    # When the MCP server starts and CLOSEGATE_DB_PATH does not exist yet,
+    # create the schema and load the seed directory so the first tool call
+    # works. Never touches an existing database.
+    mcp_auto_seed: bool = True
+
+    @model_validator(mode="after")
+    def _fallback_to_packaged_seed(self) -> EngineSettings:
+        # MCP client configs often pass "~/.closegate/recon.db".
+        self.db_path = self.db_path.expanduser()
+        if (
+            "seed_dir" not in self.model_fields_set
+            and not (self.seed_dir / "matching_spec.json").is_file()
+        ):
+            self.seed_dir = DEMO_SEED_DIR
+        return self
 
     @property
     def mcp_allowed_host_list(self) -> list[str]:

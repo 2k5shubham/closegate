@@ -22,13 +22,25 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Annotated, Any
 
 from closegate_policy.clock import gate_now_utc
+from pydantic import Field
 from ulid import new as new_ulid
 
 from closegate_engine.config import EngineSettings
+from closegate_engine.domain.models import ActorKind
 from closegate_engine.mcp_server.auth import resolve_actor
+from closegate_engine.mcp_server.catalog import catalog_tool
+from closegate_engine.mcp_server.errors import tool_error
+from closegate_engine.mcp_server.params import (
+    InvoiceId,
+    InvoicePayload,
+    IsoTimestamp,
+    OptionalRationale,
+    PaymentRunId,
+    Rationale,
+)
 from closegate_engine.store import db as dbmod
 from closegate_engine.workflows.ap_three_way.matchers import ThreeWayMatcher
 from closegate_engine.workflows.ap_three_way.models import (
@@ -72,6 +84,23 @@ def _approval_envelope(
     }
 
 
+def _llm_actor_envelope(actor, *, tier: str, action: str) -> dict[str, Any] | None:
+    """Defense in depth: T2/T3 AP decisions require a human actor.
+
+    An LLM may ingest, code, match and prepare payment runs, but approving
+    an invoice or payment run (T2) and submitting a payment (T3) are
+    human-in-the-loop decisions by definition of the tier.
+    """
+    if actor.kind != ActorKind.LLM:
+        return None
+    return _approval_envelope(
+        reason="llm_actor_requires_human",
+        rule_text=(f"{tier} actions require a human actor: an LLM may prepare but not {action}."),
+        tier=tier,
+        blocked_actor=actor.id,
+    )
+
+
 def _model_summary(record: Any) -> dict[str, Any]:
     """Pydantic record → JSON-safe dict (Decimals serialize to strings)."""
     return record.model_dump(mode="json")
@@ -93,8 +122,8 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # T0 — read / propose
     # -----------------------------------------------------------------
 
-    @app.tool()
-    def ap_ingest_invoice(invoice_payload: dict[str, Any]) -> dict[str, Any]:
+    @catalog_tool(app, "ap_ingest_invoice")
+    def ap_ingest_invoice(invoice_payload: InvoicePayload) -> dict[str, Any]:
         """Ingest a vendor invoice (T0; insert-only).
 
         Pass a fully-formed Invoice payload (PDF parsing is adopter-specific
@@ -116,8 +145,8 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         finally:
             cx.close()
 
-    @app.tool()
-    def ap_propose_invoice_coding(invoice_id: str) -> dict[str, Any]:
+    @catalog_tool(app, "ap_propose_invoice_coding")
+    def ap_propose_invoice_coding(invoice_id: InvoiceId) -> dict[str, Any]:
         """LLM proposes a GL-account coding per invoice line (T0).
 
         The default heuristic copies any existing ``gl_account_code`` through
@@ -131,7 +160,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         try:
             inv = InvoiceRepo.get(cx, invoice_id)
             if inv is None:
-                return {"error": f"Invoice not found: {invoice_id}"}
+                return tool_error(f"Invoice not found: {invoice_id}", code="not_found")
             return {
                 "invoice_id": invoice_id,
                 "proposed_codings": [
@@ -147,8 +176,13 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         finally:
             cx.close()
 
-    @app.tool()
-    def ap_match_three_way(invoice_id: str, po_id: str | None = None) -> dict[str, Any]:
+    @catalog_tool(app, "ap_match_three_way")
+    def ap_match_three_way(
+        invoice_id: InvoiceId,
+        po_id: Annotated[
+            str | None, Field(description="Purchase order id; defaults to the invoice's po_id.")
+        ] = None,
+    ) -> dict[str, Any]:
         """Run the deterministic three-way matcher (T0; insert-only on result).
 
         Loads the Invoice + (PO, GRs, VendorMaster), runs the matcher,
@@ -162,7 +196,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         try:
             inv = InvoiceRepo.get(cx, invoice_id)
             if inv is None:
-                return {"error": f"Invoice not found: {invoice_id}"}
+                return tool_error(f"Invoice not found: {invoice_id}", code="not_found")
 
             resolved_po_id = po_id or inv.po_id
             po = POrepo.get(cx, resolved_po_id) if resolved_po_id else None
@@ -188,8 +222,10 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # T1 — reversible
     # -----------------------------------------------------------------
 
-    @app.tool()
-    def ap_confirm_invoice_coding(invoice_id: str, rationale: str | None = None) -> dict[str, Any]:
+    @catalog_tool(app, "ap_confirm_invoice_coding")
+    def ap_confirm_invoice_coding(
+        invoice_id: InvoiceId, rationale: OptionalRationale = None
+    ) -> dict[str, Any]:
         """Confirm proposed codings for an invoice (T1; reversible).
 
         Moves the invoice from RECEIVED → CODED. No SoD enforcement —
@@ -200,7 +236,7 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         try:
             inv = InvoiceRepo.get(cx, invoice_id)
             if inv is None:
-                return {"error": f"Invoice not found: {invoice_id}"}
+                return tool_error(f"Invoice not found: {invoice_id}", code="not_found")
             inv.state = InvoiceState.CODED
             with dbmod.tx(cx):
                 InvoiceRepo.upsert(cx, inv)
@@ -217,8 +253,10 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # T2 — HITL required
     # -----------------------------------------------------------------
 
-    @app.tool()
-    def ap_approve_invoice_for_payment(invoice_id: str, rationale: str) -> dict[str, Any]:
+    @catalog_tool(app, "ap_approve_invoice_for_payment")
+    def ap_approve_invoice_for_payment(
+        invoice_id: InvoiceId, rationale: Rationale
+    ) -> dict[str, Any]:
         """Approve an invoice for payment (T2; approver ≠ PO requestor).
 
         SoD: the actor calling this tool must differ from the actor on the
@@ -226,11 +264,14 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         violation if not.
         """
         actor = resolve_actor(settings)
+        blocked = _llm_actor_envelope(actor, tier="T2", action="approve an invoice for payment")
+        if blocked is not None:
+            return blocked
         cx = dbmod.connect(settings.db_path)
         try:
             inv = InvoiceRepo.get(cx, invoice_id)
             if inv is None:
-                return {"error": f"Invoice not found: {invoice_id}"}
+                return tool_error(f"Invoice not found: {invoice_id}", code="not_found")
 
             po = POrepo.get(cx, inv.po_id) if inv.po_id else None
             if po is not None and actor.id == po.requested_by:
@@ -256,9 +297,15 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         finally:
             cx.close()
 
-    @app.tool()
+    @catalog_tool(app, "ap_propose_payment_run")
     def ap_propose_payment_run(
-        invoice_ids: list[str], target_settlement_date: str | None = None
+        invoice_ids: Annotated[
+            list[str],
+            Field(min_length=1, description="APPROVED_FOR_PAYMENT invoice ids, one currency."),
+        ],
+        target_settlement_date: Annotated[
+            IsoTimestamp, Field(description="Requested settlement date (ISO-8601).")
+        ] = None,
     ) -> dict[str, Any]:
         """Group approved invoices into a payment batch (T2; preparer role).
 
@@ -272,24 +319,26 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
             for iid in invoice_ids:
                 inv = InvoiceRepo.get(cx, iid)
                 if inv is None:
-                    return {"error": f"Invoice not found: {iid}"}
+                    return tool_error(f"Invoice not found: {iid}", code="not_found")
                 if inv.state != InvoiceState.APPROVED_FOR_PAYMENT:
-                    return {
-                        "error": (
+                    return tool_error(
+                        (
                             f"Invoice {iid} is in state {inv.state.value}; "
                             f"must be APPROVED_FOR_PAYMENT before payment-run inclusion."
-                        )
-                    }
+                        ),
+                        code="invalid_state",
+                    )
                 invoices.append(inv)
 
             currencies = {inv.currency for inv in invoices}
             if len(currencies) != 1:
-                return {
-                    "error": (
+                return tool_error(
+                    (
                         "All invoices in a payment run must share a currency; "
                         f"got {sorted(currencies)}."
-                    )
-                }
+                    ),
+                    code="invalid_argument",
+                )
             currency = currencies.pop()
             total = sum((inv.total for inv in invoices), Decimal(0))
 
@@ -318,8 +367,10 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
     # T3 — dual-HITL (irreversible after settlement)
     # -----------------------------------------------------------------
 
-    @app.tool()
-    def ap_approve_payment_run(payment_run_id: str, rationale: str) -> dict[str, Any]:
+    @catalog_tool(app, "ap_approve_payment_run")
+    def ap_approve_payment_run(
+        payment_run_id: PaymentRunId, rationale: Rationale
+    ) -> dict[str, Any]:
         """Approve a payment run (T2 → APPROVED; approver ≠ requestor).
 
         Distinct from the T2 ``ap_propose_payment_run``: the proposer
@@ -327,13 +378,18 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         (T3) is yet a third actor.
         """
         actor = resolve_actor(settings)
+        blocked = _llm_actor_envelope(actor, tier="T2", action="approve a payment run")
+        if blocked is not None:
+            return blocked
         cx = dbmod.connect(settings.db_path)
         try:
             pr = PaymentRunRepo.get(cx, payment_run_id)
             if pr is None:
-                return {"error": f"Payment run not found: {payment_run_id}"}
+                return tool_error(f"Payment run not found: {payment_run_id}", code="not_found")
             if pr.state != PaymentRunState.DRAFT:
-                return {"error": (f"Payment run is {pr.state.value}; expected DRAFT.")}
+                return tool_error(
+                    (f"Payment run is {pr.state.value}; expected DRAFT."), code="invalid_state"
+                )
             if actor.id == pr.requested_by:
                 return _approval_envelope(
                     reason="approver_equals_requestor",
@@ -353,8 +409,8 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         finally:
             cx.close()
 
-    @app.tool()
-    def ap_submit_payment_run(payment_run_id: str, rationale: str) -> dict[str, Any]:
+    @catalog_tool(app, "ap_submit_payment_run")
+    def ap_submit_payment_run(payment_run_id: PaymentRunId, rationale: Rationale) -> dict[str, Any]:
         """Submit a payment run to the bank / ACH (T3; dual-HITL).
 
         SoD: the submitter must differ from BOTH the requestor and the
@@ -364,13 +420,18 @@ def register_ap_tools(app, settings: EngineSettings) -> None:
         that would collapse to a single human.
         """
         actor = resolve_actor(settings)
+        blocked = _llm_actor_envelope(actor, tier="T3", action="submit a payment run")
+        if blocked is not None:
+            return blocked
         cx = dbmod.connect(settings.db_path)
         try:
             pr = PaymentRunRepo.get(cx, payment_run_id)
             if pr is None:
-                return {"error": f"Payment run not found: {payment_run_id}"}
+                return tool_error(f"Payment run not found: {payment_run_id}", code="not_found")
             if pr.state != PaymentRunState.APPROVED:
-                return {"error": (f"Payment run is {pr.state.value}; expected APPROVED.")}
+                return tool_error(
+                    (f"Payment run is {pr.state.value}; expected APPROVED."), code="invalid_state"
+                )
             if actor.id == pr.requested_by or actor.id == pr.approved_by:
                 return _approval_envelope(
                     reason="payer_overlaps_requestor_or_approver",

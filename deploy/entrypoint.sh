@@ -127,6 +127,15 @@ start_demo() {
     exec make demo
 }
 
+# `docker run IMAGE <command...>` runs that command in the workspace
+# environment instead of a service, e.g. the stdio MCP server for desktop
+# clients: `docker run -i IMAGE closegate-engine mcp serve --transport stdio`.
+# Previously extra arguments were ignored; no-argument runs are unchanged.
+if [[ $# -gt 0 ]]; then
+    cd /app
+    exec uv run --no-sync "$@"
+fi
+
 case "$CLOSEGATE_SERVICE" in
     engine) start_engine ;;
     agent)  start_agent ;;

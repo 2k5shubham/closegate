@@ -149,7 +149,6 @@ plugins:
       date_from_meta:
         as_creation: date.created
         as_update: date.updated
-        default_time: "00:00"
       image: null
       categories:
         - tags
@@ -302,6 +301,7 @@ nav:
     - Video tutorial library: tutorials/video-library.md
   - Reference:
     - policy.yaml: reference/policy-yaml-reference.md
+    - MCP server: reference/mcp-server.md
     - MCP tools: reference/mcp-tools.md
     - FSM reference: reference/fsm-reference.md
     - Currency & rounding: reference/currency-and-rounding.md
