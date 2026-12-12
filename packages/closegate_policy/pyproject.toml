@@ -42,6 +42,7 @@ dependencies = [
     "pandas-market-calendars>=4.4",
     "tzdata>=2024.1; sys_platform == 'win32'",
     "pyyaml>=6.0",
+    "ulid-py>=1.1",
 ]
 
 [project.urls]

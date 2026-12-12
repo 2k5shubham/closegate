@@ -67,7 +67,7 @@ decision = evaluate(
         entity_id="us-parent",
     ),
     actor=ActorContext(id="engine:autoconfirm", kind="engine"),
-    accounts={"5000-COGS"},
+    match_account_codes={"5000-COGS"},
     rationale=None,
     config=config,
 )
