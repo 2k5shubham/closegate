@@ -4,9 +4,60 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- **MCP server.** Every tool now has a human title, MCP tool annotations
+  (`readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`, derived
+  from the tier) and its tier in `_meta["group.esploro.closegate/tier"]`. Every
+  parameter is described in the input schema, with `enum`s for `match_type` and
+  `resolution`. Descriptions are dedented docstrings.
+- **MCP prompts:** `close_reconciliation`, `investigate_entry`, `review_escalations`,
+  `ap_invoice_review`.
+- **MCP HTTP auth:** optional `CLOSEGATE_MCP_AUTH_TOKEN` requires
+  `Authorization: Bearer` on every request except `/healthz`. The bundled agent sends it
+  when set, and a warning is logged when HTTP binds off-loopback without it.
+- **Zero-setup stdio.** `closegate-engine` bundles the reference seed data and, when
+  `CLOSEGATE_DB_PATH` does not exist, creates and seeds it on first start
+  (`CLOSEGATE_MCP_AUTO_SEED=false` to opt out). `uvx ... closegate-engine mcp serve`
+  now works from any directory. `CLOSEGATE_DB_PATH` expands `~`.
+- `closegate-engine mcp inspect` shows tier, hints and prompts.
+- `docker run IMAGE <command>` runs that command (for example the stdio MCP server)
+  instead of ignoring the arguments.
+- CI workflow (ruff + pytest) and a docs workflow that builds the mkdocs site for
+  `docs.esploro.group/closegate/`.
+
+### Changed
+
+- **MCP tool errors are `isError: true` results** carrying `{"error", "error_code"}`
+  (`not_found`, `invalid_argument`, `invalid_state`, `sod_violation`). The structured
+  payload keeps the `error` key that existing clients read. Policy-gate envelopes
+  (`requires_human_approval` / `policy_violation`) are unchanged and are not errors.
+- **AP T2/T3 decisions require a human actor.** An `llm:` actor calling
+  `ap_approve_invoice_for_payment`, `ap_approve_payment_run` or `ap_submit_payment_run`
+  now gets an approval envelope (`reason: llm_actor_requires_human`) instead of
+  succeeding when no SoD conflict applied.
+- `mcp/server.json` moved to the current registry schema (`2025-12-11`: `registryType`,
+  `identifier`, `packageArguments`); closegate-specific fields moved under
+  `_meta["io.modelcontextprotocol.registry/publisher-provided"]`. The server name
+  `io.github.neul-labs/closegate-engine` is unchanged. `mcp/smithery.yaml` now uses
+  Smithery's `startCommand` format.
+- `mcp>=1.25,<2` for `closegate-engine`.
+- Repo-wide `ruff check` and `ruff format` are clean; a duplicate test name that hid one
+  test was fixed.
+
+### Migration: neul-labs to esploro-group
+
+The repository moved to `github.com/esploro-group/closegate`. Release workflows now
+publish container images to `ghcr.io/esploro-group/closegate-{engine,agent,web,demo}`.
+No image was ever pushed to `ghcr.io/neul-labs/…`, so earlier docs that referenced it
+never resolved. PyPI names are unchanged. Of the 0.1.0 packages, only `closegate` and
+`closegate-engine` reached PyPI, and both need `closegate-policy`, which did not. Until
+the next release, install from GitHub; see [`mcp/README.md`](mcp/README.md). Details:
+[moving from neul-labs](documentation/about/pypi-publishing.md#moving-from-neul-labs-to-esploro-group).
+
 ## [0.1.0] — first public release
 
-The four PyPI packages (`closegate-policy`, `closegate-engine`, `closegate-agent`, `closegate`) and the four GHCR / Docker Hub images (`closegate-engine`, `closegate-agent`, `closegate-web`, `closegate-demo`) cut their first public release.
+First public release. Note: only `closegate` and `closegate-engine` were uploaded to PyPI, and no container images were pushed (see Unreleased → Migration).
 
 ### Added
 

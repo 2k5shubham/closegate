@@ -70,10 +70,10 @@ for the deeper comparison.
 
 | Client | One-liner |
 |---|---|
-| **Claude Desktop** | Add `closegate` to `claude_desktop_config.json` with `command: uvx`, `args: ["closegate-engine", "mcp", "serve"]` |
-| **Cursor** | Add to `.cursor/mcp.json` |
-| **Smithery** | `npx -y @smithery/cli install closegate-engine --client claude` |
-| **Docker** | `docker run --rm -i ghcr.io/neul-labs/closegate-engine:0.1.0` |
+| **Claude Code** | `claude mcp add closegate -e CLOSEGATE_ACTOR_ID=human:you -- uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" closegate-engine mcp serve --transport stdio` |
+| **Claude Desktop / Cursor / VS Code** | Same `uvx` command in the client's MCP config; copy-paste blocks in [`mcp/README.md`](https://github.com/esploro-group/closegate/blob/main/mcp/README.md) |
+| **Smithery** | [`mcp/smithery.yaml`](https://github.com/esploro-group/closegate/blob/main/mcp/smithery.yaml) (listing pending) |
+| **Docker** | `docker build -t closegate-engine -f deploy/Dockerfile --target engine .` then `docker run --rm -i -e CLOSEGATE_ACTOR_ID=human:you closegate-engine closegate-engine mcp serve --transport stdio` |
 | **LangGraph** | `langchain-mcp-adapters` — [working template](https://github.com/esploro-group/closegate/tree/main/templates/langgraph-recon) |
 | **Mastra** | `@mastra/mcp` — [working template](https://github.com/esploro-group/closegate/tree/main/templates/mastra-recon) |
 

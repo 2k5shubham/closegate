@@ -7,7 +7,7 @@ name: publish-to-pypi
 #   1. Create the four PyPI projects via https://pypi.org/manage/account/publishing/
 #      using PyPI's "Trusted Publisher" model (no long-lived tokens).
 #      - publisher: GitHub
-#      - owner:     closegate    (or your fork's owner)
+#      - owner:     esploro-group (or your fork's owner)
 #      - repository: closegate
 #      - workflow:   pypi-publish.yml
 #      - environment: pypi

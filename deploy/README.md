@@ -20,10 +20,16 @@ on every `v*` git tag:
 
 | Image | Tags | Use case |
 |---|---|---|
-| `ghcr.io/neul-labs/closegate-engine` | `0.1.0`, `0.1`, `latest` | MCP server. The canonical artifact referenced in `mcp/server.json`. Drop into Claude Desktop / Cursor / OpenAI Apps SDK via `docker run`. |
-| `ghcr.io/neul-labs/closegate-agent`  | `0.1.0`, `0.1`, `latest` | FastAPI agent loop + HITL approval API + OIDC SSO. |
-| `ghcr.io/neul-labs/closegate-web`    | `0.1.0`, `0.1`, `latest` | Built Vue workspace, served via `vite preview`. Proxies `/api/*` to the agent container. |
-| `ghcr.io/neul-labs/closegate-demo`   | `0.1.0`, `0.1`, `latest` | All three in one container — fly.io / Render / Railway one-click. |
+| `ghcr.io/esploro-group/closegate-engine` | `0.1.0`, `0.1`, `latest` | MCP server. The canonical artifact referenced in `mcp/server.json`. Drop into Claude Desktop / Cursor / OpenAI Apps SDK via `docker run`. |
+| `ghcr.io/esploro-group/closegate-agent`  | `0.1.0`, `0.1`, `latest` | FastAPI agent loop + HITL approval API + OIDC SSO. |
+| `ghcr.io/esploro-group/closegate-web`    | `0.1.0`, `0.1`, `latest` | Built Vue workspace, served via `vite preview`. Proxies `/api/*` to the agent container. |
+| `ghcr.io/esploro-group/closegate-demo`   | `0.1.0`, `0.1`, `latest` | All three in one container — fly.io / Render / Railway one-click. |
+
+> **Not published yet.** No release tag has run this workflow, so none of these
+> images exist yet. Build locally (below) or use `docker compose up`. Earlier
+> docs named `ghcr.io/neul-labs/closegate-*`, from before the repository moved to
+> `esploro-group`. Nothing was ever pushed there, and the workflow publishes
+> under the repository owner, `ghcr.io/esploro-group/`.
 
 Docker Hub mirrors (after the Docker-Sponsored Open Source application
 is accepted): `docker.io/closegate/closegate-engine`, etc.
@@ -35,11 +41,11 @@ docker build -t closegate-engine -f deploy/Dockerfile --target engine .
 docker build -t closegate-demo   -f deploy/Dockerfile --target demo   .
 ```
 
-### Pull a published image
+### Pull a published image (after the first tagged release)
 
 ```sh
-docker pull ghcr.io/neul-labs/closegate-engine:0.1.0
-docker pull ghcr.io/neul-labs/closegate-demo:0.1.0
+docker pull ghcr.io/esploro-group/closegate-engine:0.1.0
+docker pull ghcr.io/esploro-group/closegate-demo:0.1.0
 ```
 
 ## Quickstart: docker compose (recommended)

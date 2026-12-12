@@ -13,7 +13,7 @@ name: publish-docker-images
 # Setup (one-time):
 #   1. GHCR:        no extra setup — workflow uses GITHUB_TOKEN.
 #                   First push will auto-create the four packages under
-#                   ghcr.io/neul-labs/. Mark each Public via the repo's
+#                   ghcr.io/esploro-group/. Mark each Public via the repo's
 #                   Packages tab > Package settings > Change visibility.
 #
 #   2. Docker Hub:  create a personal access token at
