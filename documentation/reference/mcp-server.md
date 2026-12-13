@@ -140,7 +140,7 @@ CLOSEGATE_ACTOR_ID=human:you CLOSEGATE_DB_PATH=~/.closegate/recon.db \
 ```
 
 Only JSON-RPC goes to stdout; logs go to stderr. If `CLOSEGATE_DB_PATH` does not exist,
-the server creates the schema and loads the seed directory first
+the server creates the schema, loads the seed directory and runs one recon pass as `engine:v1`
 (`CLOSEGATE_MCP_AUTO_SEED=false` disables this). If `./seed` is absent, the demo data
 bundled in the package is used. An existing database is never modified at startup.
 

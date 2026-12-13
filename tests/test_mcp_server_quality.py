@@ -265,8 +265,13 @@ def test_ensure_database_seeds_once_and_never_touches_existing(tmp_path):
     assert ensure_database(settings) is True
     cx = sqlite3.connect(settings.db_path)
     n = cx.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
+    proposed = cx.execute("SELECT COUNT(*) FROM matches WHERE state = 'PROPOSED_MATCH'").fetchone()[
+        0
+    ]
     cx.close()
     assert n > 0
+    # The first recon pass ran, so an LLM client has proposals to work on.
+    assert proposed > 0
     assert ensure_database(settings) is False
     off = EngineSettings(db_path=tmp_path / "other.db", mcp_auto_seed=False)
     assert ensure_database(off) is False and not off.db_path.exists()

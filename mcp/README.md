@@ -19,7 +19,7 @@ Every snippet below was run against this repository. You need
 | Variable | Required | What it does |
 |---|---|---|
 | `CLOSEGATE_ACTOR_ID` | yes | Who this connection acts as: `human:<id>`, `llm:<id>` or `engine:<id>`. Used for SoD checks and audit attribution. Tools never take an actor id, so a model cannot claim to be someone else. |
-| `CLOSEGATE_DB_PATH` | recommended | SQLite book of record. If the file does not exist, the server creates it and loads the bundled demo data (83 GL + 70 SL entries) on first start. Use an absolute path: desktop clients start servers from an arbitrary working directory. |
+| `CLOSEGATE_DB_PATH` | recommended | SQLite book of record. If the file does not exist, the server creates it on first start, loads the bundled demo data (83 GL + 70 SL entries) and runs one recon pass as `engine:v1`, so there are proposed matches to review. Use an absolute path: desktop clients start servers from an arbitrary working directory. |
 | `CLOSEGATE_SEED_DIR` | no | Your own `matching_spec.json` + GL/SL files. Defaults to `./seed`, else the bundled demo data. |
 | `CLOSEGATE_MCP_AUTO_SEED` | no | `false` to never create a database on start. |
 

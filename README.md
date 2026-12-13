@@ -35,8 +35,8 @@ and its source, and the agent stops.</sub>
 ## Quickstart
 
 You need [`uv`](https://docs.astral.sh/uv/getting-started/installation/). The server creates its
-own SQLite database and loads demo data (an April close: 83 GL and 70 subledger entries) the first
-time it starts.
+own SQLite database the first time it starts, loads demo data (an April close: 83 GL and 70
+subledger entries) and runs one matching pass, so there are proposed matches waiting for review.
 
 **1. Put closegate in front of Claude Code**
 

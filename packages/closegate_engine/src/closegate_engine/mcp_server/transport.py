@@ -106,10 +106,17 @@ def ensure_database(settings: EngineSettings) -> bool:
 
     Only acts when the database file does not exist yet and
     ``CLOSEGATE_MCP_AUTO_SEED`` is not disabled; an existing book of record
-    is never modified.
+    is never modified. After loading the entries it runs one recon pass as
+    ``engine:v1`` (what ``closegate-engine seed && closegate-engine recon``
+    does), so a fresh server already has proposed matches for an agent to
+    work on. ``run_recon_pass`` only accepts ``engine:`` actors, so an LLM
+    client could not do this step itself.
     """
     if settings.db_path.exists() or not settings.mcp_auto_seed:
         return False
+    from closegate_engine.config import load_matching_spec
+    from closegate_engine.domain.models import Actor, ActorKind
+    from closegate_engine.engine.service import ReconciliationService
     from closegate_engine.store import db as dbmod
     from closegate_engine.store.seed import load_entries_into_db
 
@@ -119,12 +126,17 @@ def ensure_database(settings: EngineSettings) -> bool:
         counts = load_entries_into_db(cx, settings)
     finally:
         cx.close()
+    service = ReconciliationService(settings, load_matching_spec(settings.matching_spec_path))
+    engine = Actor(id="engine:v1", kind=ActorKind.ENGINE, display_name="Reconciliation Engine v1")
+    result = service.run_recon_pass(engine)
     log.info(
-        "initialised %s from %s (%d GL + %d SL entries)",
+        "initialised %s from %s (%d GL + %d SL entries; %d matches proposed, %d need a human)",
         settings.db_path,
         settings.seed_dir,
         counts["gl"],
         counts["sl"],
+        len(result.matches_proposed),
+        len(result.requires_approval),
     )
     return True
 
