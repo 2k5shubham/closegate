@@ -24,6 +24,21 @@ is still settling — that shapes how contributions get reviewed.
 | New `policy.yaml` starter packs for jurisdictions / industries | Renaming public APIs |
 | Translations of documentation | New LLM-provider integrations beyond Claude / MCP |
 
+## Finding and claiming work
+
+- All open work is on the roadmap board: https://github.com/orgs/esploro-group/projects/1
+- New here? Start with an issue labelled
+  [`good first issue`](https://github.com/esploro-group/closegate/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+  Issues labelled `agent-ready` name the files involved and list "Done when" criteria.
+- Finance, audit or compliance background? Issues labelled
+  [`domain-review`](https://github.com/esploro-group/closegate/issues?q=is%3Aissue+is%3Aopen+label%3Adomain-review)
+  need no code, just your judgement. Issues labelled `research` are open questions where a
+  notebook, benchmark or write-up is the contribution.
+- **To claim an issue, comment on it** saying you are working on it. A maintainer will
+  assign it to you. If there has been no activity for two weeks, someone else may pick it up.
+- Design questions are discussed in [Discussions](https://github.com/esploro-group/closegate/discussions)
+  (Ideas category for RFCs, Q&A for questions).
+
 ## Process
 
 1. **Search existing issues** before opening a new one — duplicates are
@@ -32,13 +47,17 @@ is still settling — that shapes how contributions get reviewed.
    the issue templates where applicable.
 3. **Wait for maintainer triage.** Pre-1.0 we aim for a 5-business-day
    response. If you don't hear back in two weeks, ping the issue.
-4. **Once we agree on the change**, open a PR.
-5. **Run the full check locally** before pushing:
+4. **Once we agree on the change**, open a PR. Keep it to one issue and
+   link it with `Fixes #N`.
+5. **Run the checks CI runs** before pushing (more in [`AGENTS.md`](AGENTS.md)):
 
    ```sh
-   make test                       # 268+ tests, all green
-   make docs-build                 # mkdocs strict build
-   uv run ruff check .             # lint (we use ruff)
+   uv sync --frozen --all-packages
+   uv run --frozen pytest -q                  # about 1,000 tests
+   uv run --frozen ruff check .               # lint
+   uv run --frozen ruff format --check .      # format
+   cd web && npm ci && npm run build          # if you touched web/
+   make docs-build                            # if you touched documentation/ (mkdocs strict build)
    ```
 
 6. **PR description should include** the linked issue, what changed, why,
@@ -60,6 +79,10 @@ closegate is opinionated. The non-negotiables are documented in
 | Type hints required on public functions | mypy (M2 roadmap; today the test suite catches most) |
 | Docstrings on every public function | ruff D-rule subset |
 | 100-char line length | ruff |
+
+Note: `closegate-lint`, mypy and the ruff D rules are not set up yet, so the
+rules above other than line length are currently enforced by review and, for
+floats, by the `FloatOperation` trap. Automating them is tracked in #11.
 
 ## Tests
 
