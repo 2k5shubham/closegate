@@ -47,3 +47,7 @@ site/
 # Phase E (M1.5 tooling) outputs
 docs-pdf/
 axe-reports/
+
+# Local tool state (mkdocs-material social-card cache, Claude Code session locks)
+.cache/
+.claude/*.lock
