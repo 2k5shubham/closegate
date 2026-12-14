@@ -322,3 +322,16 @@ research and open-sources the tools it builds to do it.
 | [bondfoundry](https://bondfoundry.esploro.group) | An AI assistant for the buy-side fixed-income desk, and a working reference implementation of the FINOS AI Governance Framework v2.0. |
 | eventindex | Enterprise event-risk hedging for treasury and risk teams: express timing, regulatory and macro exposures, and clear them through a regulated venue with audit trails. Not public yet. |
 | autoxgb | AutoML for financial tabular data, built around XGBoost: walk-forward validation, credit and fraud templates, SHAP explanations and model cards. Not public yet. |
+
+<!-- contributors:start -->
+## Contributors
+
+Thank you to everyone outside the core team who has landed a change:
+
+<a href="https://github.com/esploro-group/closegate/pulls?q=is%3Apr+is%3Amerged+author%3Aayushdwivedi-stack" title="ayushdwivedi-stack"><img src="https://github.com/ayushdwivedi-stack.png?size=96" width="48" height="48" alt="ayushdwivedi-stack"></a> <a href="https://github.com/esploro-group/closegate/pulls?q=is%3Apr+is%3Amerged+author%3AAnasshaikh111" title="Anasshaikh111"><img src="https://github.com/Anasshaikh111.png?size=96" width="48" height="48" alt="Anasshaikh111"></a>
+
+- [@ayushdwivedi-stack](https://github.com/ayushdwivedi-stack): [#29](https://github.com/esploro-group/closegate/pull/29)
+- [@Anasshaikh111](https://github.com/Anasshaikh111): [#38](https://github.com/esploro-group/closegate/pull/38)
+
+Want to join them? Pick a [good first issue](https://github.com/esploro-group/closegate/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee), comment to claim it, and see [CONTRIBUTING.md](CONTRIBUTING.md).
+<!-- contributors:end -->
