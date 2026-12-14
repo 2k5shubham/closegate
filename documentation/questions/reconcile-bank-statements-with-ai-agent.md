@@ -83,9 +83,9 @@ generates an `audit_events` row capturing:
 - `actor_id` (which deterministic engine version, which LLM session, which human)
 - `event_type` (`MATCH_PROPOSED`, `MATCH_CONFIRMED`, `MATCH_REJECTED`)
 - `rationale` (the verbatim text, including the LLM's natural-language reasoning)
-- `payload_json` (full pre/post state)
+- `payload_json` (for refusals and approval requests, the verbatim rule text and its source)
 
-An auditor can replay any decision via the `query_audit` MCP tool. See
+An auditor can review any decision via the `query_audit` MCP tool. See
 [reasoning replay](../concepts/reasoning-replay.md).
 
 ## Time + cost on the reference pack

@@ -157,9 +157,8 @@ of the monthly board pack. The agent has read-only access to
 It composes a 3-paragraph variance commentary; she edits for
 voice + accuracy.
 
-The audit row for Claude's session is preserved — model version
-`claude-sonnet-4-6-20251022`, session id, the prompt template hash,
-the tool calls it made. When the audit committee asks (and they
+The audit rows for Claude's session are preserved under its own
+`llm:` actor id. When the audit committee asks (and they
 do, every quarter) *"who wrote this commentary"*, the answer is
 *"Priya, with Claude proposing structure; here's the session
 audit trail."*

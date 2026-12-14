@@ -113,8 +113,9 @@ Three layers of defence:
 
 ### "What happens during a model upgrade?"
 
-The model version is on every audit row. Upgrade transitions show
-as a visible breakpoint in the audit log. The eval harness re-runs
+The model version is not on the audit row yet
+([#21](https://github.com/esploro-group/closegate/issues/21)); for `closegate-agent` sessions it is
+in the agent database (`sessions.model`). The eval harness re-runs
 the full suite against the new model and surfaces any pass-rate
 delta. Adopters typically pin `CLOSEGATE_AGENT_MODEL` to a specific
 version and only bump after a passing eval review.

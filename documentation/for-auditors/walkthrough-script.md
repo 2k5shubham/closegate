@@ -82,10 +82,11 @@ on screen.
    evidence. The triggers refuse `UPDATE` and `DELETE` on
    `audit_events`; if they ever get removed, this command exits
    non-zero and stops the close." (4 min)
-4. **Identity attribution.** Show one event with `actor_id =
-   llm:claude-sonnet-4-6:session-...`. "Every AI agent decision is
-   logged with model + session id. NIST AI RMF Agentic Profile
-   evidence." (3 min)
+4. **Identity attribution.** Show one event with an `llm:` actor id
+   (the agent service uses `llm:<session id>`). "Every AI agent
+   decision is logged under the agent's own identity, never a human's.
+   The model name for the session is in the agent service's database;
+   it is not on the audit row yet ([#21](https://github.com/esploro-group/closegate/issues/21))." (3 min)
 
 ## 40–50 min · anomaly + escalation
 
@@ -98,10 +99,10 @@ on screen.
    originator, addressee, reason, the SoD-gated resolve buttons.
    "Same audit chain; same enforcement; chat notifier is optional
    surface, never the system of record." (4 min)
-3. **Reasoning replay** on a closed match. Show the prompt template
-   hash + model version + tool calls on the audit row. "Glass-box
-   for any historical decision; you can ask 'what made this fire'
-   for any event in the audit log." (3 min)
+3. **Reasoning replay** on a closed match. Show the match's audit
+   history (`recon://audit/match/{match_id}`): who proposed, the rule
+   that sent it to a human, who confirmed and why. "For any event in
+   the audit log you can see what made it fire." (3 min)
 
 ## 50–60 min · auditor's questions
 

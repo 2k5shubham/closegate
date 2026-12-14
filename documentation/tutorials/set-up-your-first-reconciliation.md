@@ -157,9 +157,9 @@ match ID. You should see:
 - `MATCH_CONFIRMED` (actor: human:demo-user)
 
 Click the `MATCH_CONFIRMED` row to expand. You'll see the full
-`payload_json` with the model version, decision rationale, and any
-verbatim rule text (none for an Allow; rule text shows up on
-RequireHumanApproval and Deny).
+`payload_json` and the rationale. Verbatim rule text appears on
+RequireHumanApproval and Deny rows; an Allow row carries only a small
+payload such as `override`.
 
 Or via SQL:
 

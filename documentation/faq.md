@@ -146,8 +146,8 @@ row) and `actor_id` starts with `human:`. See
 
 ### How do I verify tamper-evidence?
 
-`closegate-engine audit verify` walks the table and asserts the
-BEFORE UPDATE / BEFORE DELETE triggers are in place. Or interactively try
+`closegate-engine audit verify` writes a probe row and checks that the
+BEFORE UPDATE / BEFORE DELETE triggers refuse to change it. Or interactively try
 `UPDATE audit_events SET rationale = 'tampered' WHERE id = 1;` — it
 should raise SQLITE_CONSTRAINT.
 

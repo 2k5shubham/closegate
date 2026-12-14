@@ -56,8 +56,7 @@ supports any sampling strategy you'd run against a traditional ERP.
 SELECT
   a.ts, a.actor_id AS confirmer, m.proposed_by, m.match_type,
   m.amount_usd, m.currency, a.rationale,
-  json_extract(a.payload_json, '$.model') AS model,
-  json_extract(a.payload_json, '$.prompt_template_hash') AS prompt_hash
+  json_extract(a.payload_json, '$.override') AS over_materiality
 FROM audit_events a
 JOIN matches m ON m.id = a.match_id
 WHERE a.event_type = 'MATCH_CONFIRMED'
@@ -72,7 +71,6 @@ For each sampled row, verify:
 1. `confirmer` and `proposed_by` are different actors (SoD)
 2. `confirmer` is `human:*` (above-materiality requires human)
 3. `rationale` is non-empty and meaningful
-4. `model` and `prompt_hash` are populated
 
 ### Policy violations + their rule text
 
@@ -140,8 +138,8 @@ Or via the CLI:
 closegate-engine audit verify
 ```
 
-This walks the table and asserts the BEFORE UPDATE / BEFORE DELETE
-triggers are in place. Treat any failure as a SEV-1.
+This writes a probe row and checks that the BEFORE UPDATE / BEFORE
+DELETE triggers refuse to change it; it does not inspect existing rows. Treat any failure as a SEV-1.
 
 ### Policy change history
 

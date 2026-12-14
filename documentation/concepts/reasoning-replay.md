@@ -1,153 +1,127 @@
 ---
-title: Reasoning replay — glass-box audit for closegate agents
-description: How closegate captures model version, prompt hash, tool calls, and gate decisions so an auditor can reconstruct any AI-agent reconciliation decision three years later.
+title: Reasoning replay — what closegate records about an agent's decision
+description: What closegate records today so an auditor can reconstruct why an AI agent's action was allowed, refused or sent to a human, and what is not recorded yet.
 ---
 
-# Reasoning replay (glass-box audit)
+# Reasoning replay (what is recorded today)
 
 <div class="answer-box" markdown>
-**Three years from now, an external auditor will ask: *"Why did the agent confirm this match?"*** Glass-box reasoning replay is how closegate answers. Every decision captures the model version, prompt template hash, full tool-call sequence, the data the agent saw, every gate decision with verbatim rule text, and the human approver if HITL fired. All persisted in `audit_events.payload_json` keyed by `match_id` so a later observer can reconstruct the decision exactly.
+**An auditor will ask: *"Why did the agent confirm this match?"*** closegate answers from two places. The engine's `audit_events` table records every confirm and reject decision: who acted, the state change, the rationale, and for a refusal or an approval request the verbatim rule text and its source. When the agent runs through the `closegate-agent` service, that service's own database also keeps the conversation, the tool calls and the model name for the session. closegate does **not** yet record the model version or a prompt hash on the audit row, and it cannot re-run a past decision; that work is tracked in [#21](https://github.com/esploro-group/closegate/issues/21).
 </div>
 
-This page is the why and how. For the SQL queries, see
+This page describes what you can reconstruct today. For the SQL queries, see
 [Audit trail](audit-trail.md). For the auditor-facing summary, see
 [For auditors: control mapping](../for-auditors/control-mapping-detailed.md).
 
-## What "glass-box" means
+## What "glass-box" means here
 
-A *black-box* AI decision is "the model said yes". You can't reproduce
-it; you can't explain it; you can't tell whether the policy was
-followed. This is the AI-risk-register entry every CFO is being asked
-about.
+A *black-box* AI decision is "the model said yes". You can't tell
+whether the policy was followed.
 
-A *glass-box* decision is one where every input the model saw, every
-prompt template that shaped its output, every tool call it made, and
-every policy rule the gate applied is recorded in a way that lets a
-later observer reconstruct the decision exactly.
+closegate's answer is that the model never decides on its own. The
+policy gate decides whether an action happens, and the gate is
+deterministic code: given the same match, actor and policy, it returns
+the same decision. So the part of the decision that matters to an
+auditor, *why was this allowed?*, can be reconstructed from the audit
+row and the policy in force at the time, without re-running the model.
 
-closegate makes every decision glass-box by capturing:
+## What is recorded
 
-1. **The model version** that made the decision (`CLOSEGATE_AGENT_MODEL`
-   at decision-time)
-2. **The prompt template hash** (sha256 of the rendered system prompt
-   plus skill content)
-3. **The tool call sequence** (every `propose_match`, `investigate_exception`,
-   etc. with full args)
-4. **The data the agent saw** (which entries, which near-misses, the
-   verbatim spec text)
-5. **The gate decisions** (every Allow / RequireHumanApproval / Deny
-   with verbatim rule text)
-6. **The human approver** (when HITL fired, who approved + their
-   rationale)
+| What | Where | Recorded for |
+|---|---|---|
+| Who acted (`human:`, `engine:` or `llm:` actor id) | `audit_events.actor_id` (engine `recon.db`) | every audit row |
+| What happened, and the state change | `event_type`, `before_state`, `after_state`, `match_id`, `entry_id` | every audit row |
+| The rationale the actor gave | `audit_events.rationale` | when one was given |
+| The rule that refused the action or sent it to a human, verbatim, and its source | `payload_json` keys `reason`, `rule_text`, `rule_source` | `POLICY_VIOLATION` and `APPROVAL_REQUIRED` rows |
+| The human who approved | the `actor_id` of the later `MATCH_CONFIRMED` row | after a human confirms |
+| The conversation and tool calls | `chat_messages` in the agent's `agent.db` | sessions run through `closegate-agent` only |
+| The model name | `sessions.model` in `agent.db`; the session's LLM actor id is `llm:<session id>` | sessions run through `closegate-agent` only |
 
-All persisted in `audit_events.payload_json` keyed by `match_id`.
+Not recorded today:
 
-## What you can replay
+- The model version and a hash of the system prompt on the audit row.
+  For other MCP clients (Claude Code, Cursor, an SDK you wrote) closegate
+  sees only the actor id the client was started with.
+- The `audit_events.session_id` column exists but the engine does not
+  fill it.
+- A snapshot of the data the agent saw. The audit row references entry
+  and match ids; the entries themselves are in `recon.db`.
+
+Recording the model, a prompt hash and the session id is planned in
+[#21](https://github.com/esploro-group/closegate/issues/21).
+
+## What you can reconstruct
 
 ### A specific match
 
 ```sql
 SELECT
-  ts, actor_id, event_type,
-  json_extract(payload_json, '$.model') AS model,
-  json_extract(payload_json, '$.prompt_template_hash') AS prompt_hash,
-  json_extract(payload_json, '$.rule_text') AS rule_text,
-  json_extract(payload_json, '$.amount_usd') AS amount,
+  ts, actor_id, event_type, before_state, after_state,
+  json_extract(payload_json, '$.reason')      AS reason,
+  json_extract(payload_json, '$.rule_text')   AS rule_text,
+  json_extract(payload_json, '$.rule_source') AS rule_source,
   rationale
 FROM audit_events
-WHERE match_id = 'MATCH-2026-04-0042'
+WHERE match_id = :match_id
 ORDER BY id;
 ```
 
-You'll see:
+A typical history for an above-materiality match: `MATCH_PROPOSED` by
+`engine:v1`; `APPROVAL_REQUIRED` by `engine:auto-confirm` with reason
+`MATERIALITY_OVER_THRESHOLD` and the rule text; then `MATCH_CONFIRMED`
+by a `human:` actor with their rationale. The same history is available
+over MCP as `recon://audit/match/{match_id}`.
 
-```
-2026-04-30 09:14 | engine:v1     | MATCH_PROPOSED   | -                       | -        | -            | 26106.97 | -
-2026-04-30 09:31 | llm:s-abc123  | MATCH_PROPOSED   | claude-sonnet-4-6       | sha256:.. | -            | 26106.97 | "Stripe payout; $0.18 likely processing fee"
-2026-04-30 09:31 | llm:s-abc123  | APPROVAL_REQUIRED| claude-sonnet-4-6       | sha256:.. | "LLM-prop... | 26106.97 | -
-2026-04-30 09:42 | human:alice   | APPROVAL_GRANTED | -                       | -        | -            | 26106.97 | "Bank fee variance, normal"
-2026-04-30 09:42 | human:alice   | MATCH_CONFIRMED  | -                       | -        | -            | 26106.97 | "Bank fee variance, normal"
-```
+### An agent session (closegate-agent only)
 
-Five rows tell the full story: the engine proposed, the LLM
-proposed (different match-type or override), the gate flagged for
-HITL, alice approved, the match confirmed.
-
-### An agent session
-
-The `agent.db` (separate from `recon.db`) stores per-session traces:
+The agent service keeps its own SQLite database (`agent.db`, separate
+from the engine's `recon.db`):
 
 ```sql
-SELECT
-  ts, role, content_summary
-FROM session_traces
-WHERE session_id = 's-abc123'
-ORDER BY ts;
+-- which model the session used
+SELECT id, human_actor_id, llm_actor_id, model, created_at
+FROM sessions WHERE id = :session_id;
+
+-- the conversation, including tool_use and tool_result messages
+SELECT ts, role, content_json
+FROM chat_messages WHERE session_id = :session_id
+ORDER BY id;
 ```
 
-Reconstructs the conversation: user's questions, agent's responses,
-tool calls, tool returns. The session ID is a ULID; the agent records
-it in every audit row's `session_id` field so you can cross-reference
-recon.db ↔ agent.db.
+The same data is served by the agent API at
+`GET /sessions/{session_id}/messages` and `GET /sessions/{session_id}/traces`.
+To join the two databases, match `audit_events.actor_id` against
+`sessions.llm_actor_id`.
 
-### A "what if" replay
+## What you cannot reconstruct
 
-The M2 UX upgrade adds a one-click "rerun this with the current model"
-that:
-
-1. Reconstructs the exact prompt + data the original agent saw
-2. Sends it to the current pinned model
-3. Diffs the new agent's proposed actions against the original
-4. Surfaces the diff in the audit-replay drawer
-
-This catches model-version regressions before deployment. The
-underlying primitives (prompt template hash + frozen-data-snapshot
-references) ship today; the UI ships in M2.
-
-## What you cannot replay
-
-Be honest about the limits:
-
-- **Stochastic LLM output.** Same prompt + same model can still produce
-  different outputs (temperature > 0). The replay produces *a* plausible
-  agent path, not *the* one. For deterministic-replay forensics, set
-  temperature to 0 in your model config.
-- **External data that's since changed.** If the agent fetched a
-  vendor's website mid-decision (closegate doesn't, but a custom tool
-  might), the page may have changed. Audit captures the request +
-  timestamp; reproduction depends on the upstream's stability.
-- **System time.** closegate uses `gate_now_utc()` (one snapshot per
-  transaction) and records it in audit. Replay reads the recorded
-  time, not the real one.
+- **The model's output, again.** Nothing re-runs a past decision, and
+  LLM output is not deterministic anyway. What you can check is that the
+  gate's decision follows from the recorded inputs and the policy.
+- **The policy text in force at the time, from the audit row alone.**
+  Refusals carry the verbatim rule text; for allowed actions, look up
+  the policy file's history in your version control at the row's `ts`.
+- **Anything a custom tool fetched from outside closegate.**
 
 ## Why this matters for AI-risk-register answers
 
-The standard AI-risk question is: *"What stops the AI from making a
-decision you can't explain?"*
+The standard question is: *"What stops the AI from making a decision
+you can't explain?"*
 
-closegate's answer:
+1. **The gate decides.** The LLM proposes; the gate's rules apply
+   regardless of what the LLM says, and refusals quote the rule.
+2. **Every decision has a row.** Confirms, rejects, refusals and
+   approval requests are appended to a table that rejects `UPDATE` and
+   `DELETE`.
+3. **Human overrides are attributed.** When a human confirms what the
+   gate sent to them, the row carries their actor id and rationale.
 
-1. **The gate decides.** The LLM proposes; the gate rules apply
-   regardless of what the LLM says. The "explanation" of *why* an
-   action was allowed is the verbatim rule text + the gate's logic
-   path.
-2. **Every input is recorded.** The prompt the model saw is hashed
-   and stored. The tools it called are logged. The data it operated
-   on is referenced (entry IDs, period). You can reconstruct the
-   inputs even if the output is stochastic.
-3. **Human override is tracked.** When a human approves, both the
-   human's reasoning and the original agent's reasoning are in the
-   audit row. There's no "the AI did it" — there's "the AI proposed
-   X with reasoning Y; alice approved with rationale Z".
-
-This isn't theoretical safety — it's the actual SOC 2 / NIST AI RMF
-control evidence your CISO and external auditor expect.
+Be precise with your auditor about the gaps listed above: today the
+audit row does not say which model or prompt was involved.
 
 ## Where to go next
 
-- [Audit trail](audit-trail.md) — the schema + sample queries
-- [What we automate](what-we-automate.md) — the tier model that
-  determines when reasoning replay matters most
+- [Audit trail](audit-trail.md) — the schema and sample queries
+- [What we automate](what-we-automate.md) — the tier model
 - [For auditors: control mapping](../for-auditors/control-mapping-detailed.md) — the auditor's view of the same evidence
-- [HITL approvals](hitl-approvals.md) — what the human's
-  rationale captures
+- [HITL approvals](hitl-approvals.md) — what the human's rationale captures

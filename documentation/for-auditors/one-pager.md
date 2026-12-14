@@ -32,9 +32,9 @@ These are encoded in the code itself — not just policy documents.
 | Control | How enforced | Where to find evidence |
 |---|---|---|
 | **Segregation of Duties** (proposer ≠ confirmer) | The policy gate refuses any `confirm` where `match.proposed_by == actor.id`. The defining check; first-line server-side denial. | `SELECT * FROM audit_events WHERE event_type='POLICY_VIOLATION'`. Verbatim rule text in `payload_json`. |
-| **Materiality threshold** | Above-threshold confirms by an engine actor route to `RequireHumanApproval`; above-threshold human confirms require non-empty rationale. | Materiality from `policy.yaml#/materiality_threshold_usd`. Approval-required events stored in audit. |
+| **Materiality threshold** | Above-threshold confirms by an engine actor route to `RequireHumanApproval`; above-threshold human confirms require non-empty rationale. Known gap: above-threshold confirms by an `llm:` actor are not routed to a human yet ([#2](https://github.com/esploro-group/closegate/issues/2)). | Materiality from `matching_spec.json#/materiality_threshold_usd` (the engine does not read `policy.yaml` yet, [#20](https://github.com/esploro-group/closegate/issues/20)). Approval-required events stored in audit. |
 | **Sensitive-account forced human review** | Accounts tagged `sensitivity: forced_human` (customer funds, intercompany, payroll clearing) always require a human confirmer regardless of amount. | `policy.yaml#/account_sensitivity`. Forced-human events stored in audit. |
-| **Tamper-evident audit log** | SQLite `BEFORE UPDATE` and `BEFORE DELETE` triggers on `audit_events` raise `ABORT`. Records are append-only by SQLite contract. | `closegate-engine audit verify` walks the table and asserts no mutation. |
+| **Tamper-evident audit log** | SQLite `BEFORE UPDATE` and `BEFORE DELETE` triggers on `audit_events` raise `ABORT`. Records are append-only by SQLite contract. | `closegate-engine audit verify` checks that the triggers reject `UPDATE` and `DELETE`. It does not inspect existing rows. |
 | **Per-agent identity** | Actors carry `kind` (`human`/`engine`/`llm`). LLM actors bind to a session ID. The LLM cannot impersonate a human because identity is bound to the HTTP transport, not to a tool parameter. | `actors` table; cross-reference with the customer's IdP for human actor IDs. |
 
 ## The four tiers — what runs without a human
@@ -91,10 +91,11 @@ FastAPI session), not to a tool argument. Tools never accept `actor_id`.
 The LLM cannot set the header for its own session.
 
 **"What if the model behaves differently on a new version?"**
-Every audit row records the model version (from
-`CLOSEGATE_AGENT_MODEL`). The eval harness re-runs against a frozen seed
-pack on every model upgrade. Material behavioral changes are caught
-before deployment.
+Audit rows do not record the model version yet
+([#21](https://github.com/esploro-group/closegate/issues/21)). For sessions run through
+`closegate-agent`, the agent database records the model per session.
+The eval harness can be re-run against a frozen seed pack before a
+model upgrade, which is how behavioural changes are meant to be caught.
 
 **"What's the retention policy?"**
 The library imposes none. The customer's deployment configures backups

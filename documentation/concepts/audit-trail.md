@@ -6,7 +6,7 @@ description: How closegate records every Allow, Deny, and RequireHumanApproval a
 # Audit trail
 
 <div class="answer-box" markdown>
-**Every decision the gate makes** — every Allow, every Deny, every RequireHumanApproval — writes exactly one row to closegate's `audit_events` table. This page is the contract: what gets recorded, what's immutable, how to read it, and what your auditor will sample. SQLite triggers enforce append-only at the database level, so even direct shell access cannot mutate rows once written.
+**Every confirm or reject decision the gate makes** — Allow, Deny or RequireHumanApproval — writes one row to closegate's `audit_events` table. This page is the contract: what gets recorded, what's immutable, how to read it, and what your auditor will sample. SQLite triggers reject `UPDATE` and `DELETE` on the table, so neither closegate nor an ordinary SQL client can change a row once written.
 </div>
 
 ## The contract
@@ -24,9 +24,12 @@ BEFORE DELETE ON audit_events
 BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END;
 ```
 
-Even direct `sqlite3` shell access cannot mutate rows once written. This
-is the lowest-level tamper-evidence layer; hash-chained evidence is on
-the M5 roadmap for cross-process attestation.
+An `UPDATE` or `DELETE` from any SQLite client fails. Someone with
+write access to the database file can still drop the triggers, or edit
+the file offline, so the triggers are a guard against mistakes and
+ordinary access, not proof against a determined insider. Hash-chained
+evidence is not implemented; what it would take is discussed in
+[#16](https://github.com/esploro-group/closegate/issues/16).
 
 ## Schema
 
@@ -35,7 +38,7 @@ CREATE TABLE audit_events (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   ts            TEXT NOT NULL DEFAULT (datetime('now')),  -- UTC ISO 8601
   actor_id      TEXT NOT NULL REFERENCES actors(id),
-  session_id    TEXT,                                      -- agent-side
+  session_id    TEXT,                                      -- not filled by the engine yet
   event_type    TEXT NOT NULL,
   match_id      TEXT REFERENCES matches(id),
   entry_id      TEXT REFERENCES entries(entry_id),
@@ -46,9 +49,9 @@ CREATE TABLE audit_events (
 );
 ```
 
-The `payload_json` field is where verbatim rule text lives — alongside
-the model version (LLM model used), the prompt template hash, and any
-context-specific extras.
+The `payload_json` field is where verbatim rule text lives, alongside
+any event-specific extras. It does not record the model version or a
+prompt hash today; see [#21](https://github.com/esploro-group/closegate/issues/21).
 
 ## Event types
 
@@ -139,24 +142,28 @@ The `query_audit` MCP tool wraps this with safer parameter handling.
 
 ## What goes in `payload_json`
 
-The shape varies by event type but always carries:
+The shape varies by event type:
 
-- The model version (for LLM-driven events): `payload.model`
-- The prompt template hash (for LLM-driven events): `payload.prompt_template_hash`
-- Verbatim rule text + source (for `POLICY_VIOLATION` and `APPROVAL_REQUIRED`)
-- The amounts in question (as Decimal-canonical strings, never floats)
-- The actor's reasoning if the LLM provided one
+- `POLICY_VIOLATION` and `APPROVAL_REQUIRED`: the clause, that is
+  `reason`, the verbatim `rule_text` and its `rule_source`.
+- `MATCH_CONFIRMED`: `auto` (true when the engine auto-confirmed during a
+  recon pass) or `override` (true when a confirm crossed the materiality
+  threshold).
+- Other event types: small event-specific fields (see the table above).
+
+The actor's rationale is in the `rationale` column, not in
+`payload_json`. The model version and prompt hash are not recorded yet
+([#21](https://github.com/esploro-group/closegate/issues/21)); for sessions run through
+`closegate-agent`, see [Reasoning replay](reasoning-replay.md) for where
+the model and conversation are kept.
 
 Example `POLICY_VIOLATION` payload:
 
 ```json
 {
   "reason": "SOD_SAME_ACTOR",
-  "rule_text": "The same agent must not violate segregation of duties...",
-  "rule_source": "matching_spec.json#/constraint_hard_rules/1",
-  "model": "claude-sonnet-4-6",
-  "prompt_template_hash": "sha256:abc123...",
-  "amount_usd": "26106.97"
+  "rule_text": "The same agent/process that proposes a match cannot also confirm it (segregation of duties).",
+  "rule_source": "matching_spec.json#/constraint_hard_rules/1"
 }
 ```
 
@@ -168,8 +175,12 @@ Run the CLI check:
 closegate-engine audit verify
 ```
 
-This walks the `audit_events` table and asserts no row mutation has
-occurred. Schedule it as a SOC 2 monitoring control:
+This writes a probe row, then checks that an `UPDATE` and a `DELETE`
+on it are both refused, and exits non-zero if either succeeds. It checks
+that the triggers are in place; it does not inspect existing rows or
+detect past tampering. (The probe row stays in the log; see
+[#9](https://github.com/esploro-group/closegate/issues/9).) Schedule it as a
+SOC 2 monitoring control:
 
 ```yaml
 # .github/workflows/audit-monitor.yml (example)
@@ -183,10 +194,9 @@ jobs:
       - on-failure: alert security team
 ```
 
-The trigger-based protection is in-process; for cross-process tamper-
-evidence (e.g. someone copies the SQLite file, modifies it offline,
-replaces it), hash-chained audit (M5) is the answer. Until then, the
-operational control is:
+The triggers do not protect against someone who copies the SQLite
+file, modifies it offline and puts it back. Hash-chaining is not
+implemented. Until it is, the operational control is:
 
 1. Restrict filesystem access to `data/recon.db`
 2. Daily backup to immutable storage (S3 Object Lock / Azure Blob

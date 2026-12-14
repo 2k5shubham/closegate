@@ -52,7 +52,8 @@ Beyond the four binary criteria above, track these continuously:
 - The auditor's first-pass workpaper request is satisfied **without
   the team scrambling** — closegate's audit log is the artifact.
 - The team **stopped asking** "did the matcher get this right?"
-  because they can replay any decision with one click.
+  because they can see why any decision was made, with the rule that
+  made it, in the audit log.
 - One person who was previously buried in reconciliation gets
   promoted out of it — the team's bench grows by 0.5–1 FTE of
   capacity for higher-value work.

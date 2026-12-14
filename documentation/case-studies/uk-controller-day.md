@@ -79,8 +79,8 @@ in their workspace immediately.
 
 She uses Claude (via Cursor + the closegate MCP server) to draft
 a one-paragraph variance commentary for the board pack. Claude's
-proposal goes through `propose_match`-style audit logging — the
-draft includes the LLM session id + the prompt template hash.
+proposal goes through `propose_match`-style audit logging under the
+LLM's own actor id, so the draft is attributable to the session.
 
 The auditor (Big-4, just transitioned this year) likes this — the
 board pack now has a paper trail for the AI-generated commentary

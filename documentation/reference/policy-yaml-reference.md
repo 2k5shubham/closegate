@@ -6,14 +6,15 @@ description: Full reference for closegate's policy.yaml — the single source of
 # policy.yaml reference
 
 <div class="answer-box" markdown>
-**`policy.yaml` is the single source of truth for your finance team's policy in closegate.** The gate reads it at load time; nothing else mutates it. Changes are PR-reviewed by your team — that is the audit trail. The file declares version, description, verbatim override text, materiality thresholds, sensitivity tags, and tier routing rules — every field is enumerated below with an annotated full example.
+**`policy.yaml` is meant to be the single source of truth for your finance team's policy in closegate.** Today the engine does not load it: the gate takes its threshold and sensitive accounts from `matching_spec.json` (see the status note below and [#20](https://github.com/esploro-group/closegate/issues/20)). Nothing else mutates it. Changes are PR-reviewed by your team — that is the audit trail. The file declares version, description, verbatim override text, materiality thresholds, sensitivity tags, and tier routing rules — every field is enumerated below with an annotated full example.
 </div>
 
 > **Status note.** The M0 reference workflow uses
 > `seed/matching_spec.json` (legacy shape) which closegate parses into
 > the same internal model. The forward shape — and the one this page
-> documents — is YAML, named `policy.yaml`. Both shapes coexist
-> through M1; M2 converges on YAML.
+> documents — is YAML, named `policy.yaml`. The engine does not read
+> `policy.yaml` yet, so editing it does not change what the gate
+> enforces; [#20](https://github.com/esploro-group/closegate/issues/20) tracks the fix.
 
 ## Full annotated example
 

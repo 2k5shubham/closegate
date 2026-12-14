@@ -43,8 +43,10 @@ answer is one query.
 
 **For your AI risk register:** the gate is your defense against the
 "the LLM did it" problem. The LLM cannot bypass the gate by being clever
-with its prompt — the gate runs server-side and reads no prompt. The rules
-come from `policy.yaml` at load time.
+with its prompt — the gate runs server-side and reads no prompt. In the
+engine today the rules come from `matching_spec.json` in the seed
+directory at load time; reading `policy.yaml` instead is tracked in
+[#20](https://github.com/esploro-group/closegate/issues/20).
 
 ## What the gate enforces
 

@@ -166,8 +166,10 @@ reviews per their normal cadence.
 
 ### "What if Anthropic changes the model?"
 
-The audit row records the model version on every decision. The eval
-harness re-runs against frozen seed data on every model upgrade. If
+The audit row does not record the model version yet
+([#21](https://github.com/esploro-group/closegate/issues/21)); the agent service records it per
+session. Re-run the eval harness against frozen seed data before each
+model upgrade. If
 the new model behaves differently in a way you care about, the eval
 catches it before deployment.
 
