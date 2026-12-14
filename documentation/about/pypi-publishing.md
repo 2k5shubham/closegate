@@ -6,7 +6,7 @@ description: Step-by-step release playbook for cutting a closegate version to Py
 # PyPI + GHCR publishing playbook
 
 <div class="answer-box" markdown>
-**This page is the release playbook for cutting a closegate version to PyPI and GHCR.** It assumes you've read [ROADMAP M1.7 (PyPI publish workflow)](roadmap.md) and have maintainer-level access to the `esploro-group/closegate` repo. The flow is gated by manual approval at two points (PyPI environment, GHCR environment) so an accidental tag push can't auto-publish.
+**This page is the release playbook for cutting a closegate version to PyPI and GHCR.** It assumes you've read the [roadmap](roadmap.md) and have maintainer-level access to the `esploro-group/closegate` repo. The flow is gated by manual approval at two points (PyPI environment, GHCR environment) so an accidental tag push can't auto-publish.
 </div>
 
 ## Package + image inventory
@@ -175,4 +175,4 @@ GHCR + Docker Hub images can be tag-overwritten in emergencies (`docker push ...
 - [`.github/workflows/docker-publish.yml`](https://github.com/esploro-group/closegate/blob/main/.github/workflows/docker-publish.yml) — GHCR + Docker Hub workflow source
 - [`scripts/bump-version.sh`](https://github.com/esploro-group/closegate/blob/main/scripts/bump-version.sh) — atomic version bump across 4 pyprojects
 - [`mcp/README.md`](https://github.com/esploro-group/closegate/blob/main/mcp/README.md) — MCP install paths
-- [ROADMAP M1.7](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md) — original PyPI workflow design
+- [ROADMAP.md](https://github.com/esploro-group/closegate/blob/main/ROADMAP.md) — the release milestone ([#3](https://github.com/esploro-group/closegate/issues/3), [#6](https://github.com/esploro-group/closegate/issues/6))

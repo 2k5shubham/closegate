@@ -275,6 +275,30 @@ Good places to start:
 - [Auditor one-pager](documentation/for-auditors/one-pager.md) and [control mapping](COMPLIANCE.md) for auditors
 - [policy.yaml reference](documentation/reference/policy-yaml-reference.md) and the [policy library](documentation/policy-library/)
 
+## Roadmap
+
+Planned work is grouped into milestones; every item is an issue on the
+[roadmap board](https://github.com/orgs/esploro-group/projects/1):
+
+- [0.2: controls that match the docs](https://github.com/esploro-group/closegate/milestone/1): the
+  LLM-actor materiality gap ([#2](https://github.com/esploro-group/closegate/issues/2)), loading
+  `policy.yaml` ([#20](https://github.com/esploro-group/closegate/issues/20)), and installable
+  releases ([#3](https://github.com/esploro-group/closegate/issues/3),
+  [#6](https://github.com/esploro-group/closegate/issues/6)).
+- [0.3: one gate for every action](https://github.com/esploro-group/closegate/milestone/2): AP and
+  payment-run controls in the gate ([#30](https://github.com/esploro-group/closegate/issues/30)),
+  decision records and policy what-if replay ([#31](https://github.com/esploro-group/closegate/issues/31)),
+  policy tests ([#32](https://github.com/esploro-group/closegate/issues/32)), OpenTelemetry
+  ([#33](https://github.com/esploro-group/closegate/issues/33)) and a real ingestion connector
+  ([#34](https://github.com/esploro-group/closegate/issues/34)).
+- [Later: beyond reconciliation and AP](https://github.com/esploro-group/closegate/milestone/3):
+  journal entries with period close ([#36](https://github.com/esploro-group/closegate/issues/36)),
+  Postgres ([#35](https://github.com/esploro-group/closegate/issues/35)) and a policy proxy for
+  third-party MCP servers ([#37](https://github.com/esploro-group/closegate/issues/37)).
+
+Items labelled [`roadmap`](https://github.com/esploro-group/closegate/issues?q=is%3Aopen+label%3Aroadmap)
+are larger pieces one person can own end to end. [ROADMAP.md](ROADMAP.md) has the details.
+
 ## Contributing and security
 
 Issues and pull requests are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first and follow
