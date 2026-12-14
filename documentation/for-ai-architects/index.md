@@ -42,11 +42,15 @@ documents you want to read first:
 ## A 5-minute quickstart
 
 ```bash
-# 1. Spawn the MCP server (or let Claude Desktop / Cursor / Mastra do it for you)
-uvx closegate-engine mcp serve --transport stdio
+# 1. Spawn the MCP server (or let Claude Desktop / Cursor / Mastra do it for you).
+#    Until the 0.1.1 PyPI release (issue #3) install from GitHub; afterwards
+#    `uvx closegate-engine mcp serve --transport stdio` is enough.
+CLOSEGATE_ACTOR_ID=llm:my-agent \
+  uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" \
+  closegate-engine mcp serve --transport stdio
 
 # 2. From any MCP client, list tools
-# You'll see 18 tier-annotated tools: run_recon_pass (T0), propose_match (T0),
+# You'll see 19 tier-annotated tools: run_recon_pass (T0), propose_match (T0),
 # confirm_match (T2, requires distinct human actor), ap_submit_payment_run (T3,
 # requires dual SoD), etc.
 

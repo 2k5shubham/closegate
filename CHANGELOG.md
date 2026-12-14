@@ -44,6 +44,15 @@ All notable changes to closegate are documented here. The format follows [Keep a
 - `mcp>=1.25,<2` for `closegate-engine`.
 - Repo-wide `ruff check` and `ruff format` are clean; a duplicate test name that hid one
   test was fixed.
+- `closegate-engine init` lists `seed` before `validate` in its next steps (and in the
+  generated project README), since `validate` fails until `seed` has created the
+  database, and notes that `ap seed` needs a clone of the repository today.
+- Docs: the README, package READMEs, `COMPLIANCE.md` and the audit and auditor pages
+  now say what the code does today: nothing installs from PyPI until the next release,
+  audit rows do not record the model or a prompt hash, `audit verify` checks the
+  append-only triggers rather than replaying decisions, the gate reads
+  `matching_spec.json` rather than `policy.yaml`, and `llm:` actors are not yet routed
+  to a human above materiality.
 
 ### Migration: neul-labs to esploro-group
 

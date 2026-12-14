@@ -11,9 +11,14 @@ It's the [closegate](https://github.com/esploro-group/closegate) chokepoint prim
 
 ## Install
 
+`closegate-policy` is not on PyPI yet (it ships with the 0.1.1 release, [#3](https://github.com/esploro-group/closegate/issues/3)). Until
+then, install it from GitHub:
+
 ```sh
-pip install closegate-policy
+pip install "closegate-policy @ git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_policy"
 ```
+
+After the release, `pip install closegate-policy` works.
 
 Python 3.12+. Dependencies are intentionally narrow — `pydantic`, `py-moneyed`, `babel`, `holidays`, `pandas-market-calendars`, `pyyaml`. No transitive heavyweights, no FastAPI, no MCP runtime, no Claude SDK.
 
@@ -23,7 +28,7 @@ Every state-changing action by an AI agent flows through one transactional gate 
 
 - **NIST AI RMF tier routing** — every tool call is tagged T0 (read-only) · T1 (reversible) · T2 (reversible above materiality / sensitive-account) · T3 (irreversible). The gate routes by tier automatically.
 - **Segregation of Duties (SoD)** — proposer ≠ confirmer. Defense-in-depth against same-actor confirms and `source=llm + actor.kind=llm` impersonation.
-- **Materiality thresholds** — global threshold + per-entity overrides (US parent $10K, JP sub ¥1M, IN sub ₹500K). Above-threshold actions route to human-in-the-loop (HITL).
+- **Materiality thresholds** — global threshold + per-entity overrides (US parent $10K, JP sub ¥1M, IN sub ₹500K). Above-threshold confirms by `engine` actors route to human-in-the-loop (HITL); `llm` actors are not routed yet ([#2](https://github.com/esploro-group/closegate/issues/2)).
 - **Sensitive accounts** — `always_human_accounts` (cash, legal accruals, intercompany clearing) force HITL regardless of materiality.
 - **Verbatim policy clause text** — every blocked event carries the rule's exact wording and a JSON-pointer into your `policy.yaml`. Auditors quote this verbatim.
 - **Per-actor identity** — `human:<id>` / `engine:<id>` / `llm:<id>` are distinguishable types. LLMs cannot impersonate humans.

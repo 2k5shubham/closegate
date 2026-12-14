@@ -19,8 +19,10 @@ This walkthrough takes ~3 minutes once you have closegate installed.
 
 ## Prerequisites
 
-- closegate installed (`pip install closegate-engine` or
-  `uvx closegate-engine`)
+- closegate installed from a clone of the repository (`uv sync --all-packages`). The AP
+  demo data lives in the repository's `seeds/` directory, and `pip install closegate-engine`
+  does not work until the 0.1.1 PyPI release
+  ([#3](https://github.com/esploro-group/closegate/issues/3)).
 - `CLOSEGATE_ACTOR_ID` exported (any string starting `human:`,
   `engine:`, or `llm:`; see [SoD](../../concepts/segregation-of-duties.md))
 - The repo's `seeds/saas/ap/` directory available (or your own data

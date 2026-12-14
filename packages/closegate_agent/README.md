@@ -12,17 +12,21 @@ It's the HITL + agent-loop half of the [closegate](https://github.com/esploro-gr
 
 ## Install
 
-```sh
-pip install closegate-agent
-```
-
-Or via `uv`:
+`closegate-agent` is not on PyPI yet (it ships with the 0.1.1 release, [#3](https://github.com/esploro-group/closegate/issues/3)). Until
+then, install it from a clone of the repository, which also gives you the engine and the
+policy package it depends on:
 
 ```sh
-uvx closegate-agent serve --port 8000
+git clone https://github.com/esploro-group/closegate && cd closegate
+uv sync --all-packages
+uv run closegate-agent serve --port 8000
 ```
 
-Or Docker:
+After the release, `pip install closegate-agent` and `uvx closegate-agent serve --port 8000`
+work.
+
+Or Docker (images are not published yet, [#6](https://github.com/esploro-group/closegate/issues/6); build one from
+[`deploy/`](https://github.com/esploro-group/closegate/blob/main/deploy/README.md)):
 
 ```sh
 docker run --rm -p 8000:8000 \

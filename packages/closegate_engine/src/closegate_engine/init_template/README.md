@@ -10,12 +10,14 @@ Initialized by `closegate-engine init` on ${INIT_DATE}.
 cp .env.example .env
 # Edit .env — set ANTHROPIC_API_KEY=sk-ant-...
 
-# Validate the initial schema + policy
-closegate-engine validate
-
-# Load reconciliation + AP synthetic data
+# Create data/recon.db and load reconciliation + AP synthetic data.
+# `ap seed` reads seeds/<pack>/ap/ from a clone of the closegate repository;
+# the AP demo pack is not bundled in the closegate-engine wheel yet.
 closegate-engine seed
 closegate-engine ap seed
+
+# Validate the schema, the matching spec and the audit-log triggers
+closegate-engine validate
 
 # Run the matchers
 closegate-engine recon

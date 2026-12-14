@@ -14,19 +14,30 @@ It ships 19 finance tools (`run_recon_pass`, `propose_match`, `confirm_match`, `
 
 ## Install
 
+> **Not installable from PyPI yet.** `closegate-engine` 0.1.0 on PyPI depends on
+> `closegate-policy`, which is not published, so `pip install closegate-engine` and
+> `uvx closegate-engine` fail until the 0.1.1 release ([#3](https://github.com/esploro-group/closegate/issues/3)). Install from GitHub
+> instead; the commands below work today.
+
 ```sh
-pip install closegate-engine
+# pip needs both packages named, because closegate-policy is not on PyPI either
+pip install "closegate-policy @ git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_policy" \
+            "closegate-engine @ git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine"
 ```
 
-Or via `uv` (no install, run from PyPI on every invocation):
+Or via `uv`, without installing:
 
 ```sh
-uvx closegate-engine --help
-uvx closegate-engine init my-recon          # scaffold a new project
-uvx closegate-engine mcp serve --transport stdio
+uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" closegate-engine --help
+uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" closegate-engine mcp serve --transport stdio
 ```
 
-Or Docker:
+After the 0.1.1 release the short forms work: `pip install closegate-engine`,
+`uvx closegate-engine ...`.
+
+Or Docker (images are not published yet, [#6](https://github.com/esploro-group/closegate/issues/6); build one from
+[`deploy/`](https://github.com/esploro-group/closegate/blob/main/deploy/README.md) and use your
+own tag in place of the one below):
 
 ```sh
 docker run --rm -i \
@@ -83,19 +94,26 @@ npx -y @smithery/cli install closegate-engine --client claude
 
 ### OpenAI Apps SDK / Mastra / LangGraph
 
-Point your MCP client at `uvx closegate-engine mcp serve` (stdio) or `http://localhost:8001/mcp` (HTTP transport — `--transport http --port 8001`).
+Point your MCP client at `uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine" closegate-engine mcp serve` (stdio; `uvx closegate-engine mcp serve` after the 0.1.1 release) or `http://localhost:8001/mcp` (HTTP transport — `--transport http --port 8001`).
 
 ## Scaffold a new closegate project
 
 ```sh
-uvx closegate-engine init my-recon
+# with closegate-engine installed as above
+closegate-engine init my-recon
 cd my-recon
-closegate-engine seed --pack saas      # or acme | holdco | fintech | jp-multi | apac-holdco
+closegate-engine seed                  # create data/recon.db and load the bundled demo data
+closegate-engine validate              # schema, spec and audit-trigger checks
 closegate-engine recon                 # run the deterministic recon pass
 closegate-engine state                 # KPI dump
 ```
 
-`init` drops a `policy/policy.yaml`, a sample seed, and a quickstart README into the target directory. Pick the seed pack that resembles your company — six synthetic packs ship, all with deterministic Decimal amounts (no floats) and hand-designed adversarial anomalies (above-materiality matches, vendor bank-change attempts, fat-finger amounts, multi-tz close-window overlaps).
+`init` drops a `policy/policy.yaml`, a `.env.example` and a quickstart README into the target
+directory. The bundled demo data is the April close used in the main README. Six more synthetic
+packs (`saas`, `acme`, `holdco`, `fintech`, `jp-multi`, `apac-holdco`) and the AP demo data
+live in the repository's `seeds/` directory and are not in the wheel, so
+`closegate-engine seed --pack <name>` and `closegate-engine ap seed` only work from a clone of
+the repository today.
 
 ## The 19 MCP tools — tier-routed by reversibility
 
@@ -161,7 +179,7 @@ Query via `query_audit` MCP tool or the CLI:
 
 ```sh
 closegate-engine audit tail -n 50                       # recent events
-closegate-engine audit verify                           # tamper-check the chain
+closegate-engine audit verify                           # check the append-only triggers fire
 closegate-engine audit-evidence-export --since 2026-01-01 --until 2026-03-31 \
   --out evidence.zip                                    # SOC 2 PBC bundle
 ```

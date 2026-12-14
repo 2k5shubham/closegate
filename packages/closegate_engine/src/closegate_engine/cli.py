@@ -183,12 +183,16 @@ def init(
     console.print("Next steps:")
     console.print(f"  cd {project_name}")
     console.print("  cp .env.example .env  # add your ANTHROPIC_API_KEY")
-    console.print("  closegate-engine validate")
+    # Seed first: it creates data/recon.db, and `validate` fails without it.
     if workflow in ("reconciliation", "both"):
-        console.print("  closegate-engine seed         # load reconciliation seed")
+        console.print("  closegate-engine seed         # create recon.db, load reconciliation seed")
+    if workflow in ("ap-three-way", "both"):
+        # The AP demo pack is not bundled in the wheel yet; it lives in the repo's seeds/.
+        console.print("  closegate-engine ap seed      # AP demo data; needs a repo clone today")
+    console.print("  closegate-engine validate     # check schema, spec and audit triggers")
+    if workflow in ("reconciliation", "both"):
         console.print("  closegate-engine recon        # run the matcher")
     if workflow in ("ap-three-way", "both"):
-        console.print("  closegate-engine ap seed      # load AP synthetic data")
         console.print("  closegate-engine ap match-all # run the AP matcher")
     console.print()
     console.print("Read [bold]README.md[/bold] in your new project for the full quickstart.")

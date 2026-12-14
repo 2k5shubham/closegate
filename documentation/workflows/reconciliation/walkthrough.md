@@ -18,7 +18,10 @@ Takes ~3 minutes once closegate is installed.
 
 ## Prerequisites
 
-- closegate installed (`pip install closegate-engine` or `uvx closegate-engine`)
+- closegate installed. Until the 0.1.1 PyPI release
+  ([#3](https://github.com/esploro-group/closegate/issues/3)), install from GitHub as shown in
+  the [README](https://github.com/esploro-group/closegate#quickstart) or run from a clone with
+  `uv sync --all-packages`; `pip install closegate-engine` does not work yet.
 - `CLOSEGATE_ACTOR_ID` exported — any string starting `human:`, `engine:`,
   or `llm:` (see [segregation of duties](../../concepts/segregation-of-duties.md))
 - The repo's `seed/` directory available (or your own GL/SL data loaded
