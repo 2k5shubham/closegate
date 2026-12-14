@@ -326,12 +326,9 @@ research and open-sources the tools it builds to do it.
 <!-- contributors:start -->
 ## Contributors
 
-Thank you to everyone outside the core team who has landed a change:
+Thank you to everyone who has contributed:
 
-<a href="https://github.com/esploro-group/closegate/pulls?q=is%3Apr+is%3Amerged+author%3Aayushdwivedi-stack" title="ayushdwivedi-stack"><img src="https://github.com/ayushdwivedi-stack.png?size=96" width="48" height="48" alt="ayushdwivedi-stack"></a> <a href="https://github.com/esploro-group/closegate/pulls?q=is%3Apr+is%3Amerged+author%3AAnasshaikh111" title="Anasshaikh111"><img src="https://github.com/Anasshaikh111.png?size=96" width="48" height="48" alt="Anasshaikh111"></a>
-
-- [@ayushdwivedi-stack](https://github.com/ayushdwivedi-stack): [#29](https://github.com/esploro-group/closegate/pull/29)
-- [@Anasshaikh111](https://github.com/Anasshaikh111): [#38](https://github.com/esploro-group/closegate/pull/38)
+<a href="https://github.com/ayushdwivedi-stack" title="ayushdwivedi-stack"><img src="https://github.com/ayushdwivedi-stack.png?size=96" width="48" height="48" alt="ayushdwivedi-stack"></a> <a href="https://github.com/Anasshaikh111" title="Anasshaikh111"><img src="https://github.com/Anasshaikh111.png?size=96" width="48" height="48" alt="Anasshaikh111"></a>
 
 Want to join them? Pick a [good first issue](https://github.com/esploro-group/closegate/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee), comment to claim it, and see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- contributors:end -->
