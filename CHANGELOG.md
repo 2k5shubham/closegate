@@ -65,6 +65,28 @@ All notable changes to closegate are documented here. The format follows [Keep a
 - ECB conversions now use the latest publication on or before the requested date and reject gaps over four days by default (#47).
 - `ROUND_FAT_FINGER` explanations now show the entry's currency code and leave the materiality threshold unlabelled (#44).
 
+### Security
+
+- **Workspace actions are attributed to the signed-in user** (#54). The agent service
+  used `human:demo-user` as the human actor for every session, so confirm, reject,
+  escalate and AP approve reached the gate as the same actor whoever signed in.
+  `POST /sessions` now takes the human actor from the signed-in caller, and the
+  session write routes (`/chat`, `/chat/stream`, confirm, reject, escalate, resolve
+  escalation, AP match and approve) return 403 when the caller does not own the
+  session. So do the session reads `/sessions/{id}/traces`, `/sessions/{id}/messages`
+  and `/approvals?session_id=`; `/approvals` without a session id lists only the
+  caller's sessions outside dev. Read proxies, including `/audit`, read as the
+  signed-in actor.
+- **`actor_id` override on `POST /mcp/call` and `POST /mcp/read` is dev-only** (#54).
+  It is honoured, with a logged warning, only when `CLOSEGATE_ENV=dev` (the default
+  when unset). In `staging` and `prod` a body `actor_id` that differs from the
+  signed-in actor is refused with 403. Without it, both routes now run as the
+  signed-in actor instead of the demo actor. The MCP Inspector's actor field now
+  starts empty (signed-in user).
+- Migration: clients that create a session as one user and act on it as another now
+  get 403; create the session as the user who acts. Sessions created before this
+  change keep `human:demo-user` as owner and can only be used by that actor.
+
 ### Migration: neul-labs to esploro-group
 
 The repository moved to `github.com/esploro-group/closegate`. Release workflows now

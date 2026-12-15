@@ -12,7 +12,9 @@ const error = ref<string | null>(null);
 // Tool firing state.
 const selected = ref<string | null>(null);
 const argsText = ref('{}');
-const actorId = ref('human:demo-user');
+// Empty means "as the signed-in user". An override is honoured only when
+// CLOSEGATE_ENV=dev; elsewhere the agent service refuses it with 403.
+const actorId = ref('');
 const result = ref<unknown>(null);
 const calling = ref(false);
 const callError = ref<string | null>(null);
@@ -134,10 +136,11 @@ onMounted(load);
           <input
             v-model="actorId"
             class="w-full border border-slate-300 rounded px-2 py-1.5 text-sm font-mono"
-            placeholder="human:demo-user | llm:debug | engine:probe"
+            placeholder="blank = you | llm:debug | engine:probe (dev only)"
           />
           <p class="text-xs text-slate-500 mt-1">
-            Debug surface — change actor to test SoD &amp; identity rules.
+            Debug surface — change actor to test SoD &amp; identity rules. Works only when
+            CLOSEGATE_ENV=dev.
           </p>
         </div>
 
