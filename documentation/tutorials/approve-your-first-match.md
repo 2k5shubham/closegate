@@ -127,7 +127,9 @@ decision.
 
 Go to the **Advanced tab → MCP Inspector**. Set `X-Actor-Id` to
 `engine:v1` (the engine's proposer actor). Pick any PROPOSED_MATCH
-match and call `confirm_match`.
+match and call `confirm_match`. The actor override only works when
+`CLOSEGATE_ENV=dev` (the demo default); in staging and prod the agent
+service refuses it with 403 and every call runs as the signed-in user.
 
 You'll get back a `policy_violation` envelope:
 
