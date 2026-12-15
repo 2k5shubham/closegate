@@ -73,7 +73,10 @@ All notable changes to closegate are documented here. The format follows [Keep a
   `POST /sessions` now takes the human actor from the signed-in caller, and the
   session write routes (`/chat`, `/chat/stream`, confirm, reject, escalate, resolve
   escalation, AP match and approve) return 403 when the caller does not own the
-  session. Read proxies, including `/audit`, read as the signed-in actor.
+  session. So do the session reads `/sessions/{id}/traces`, `/sessions/{id}/messages`
+  and `/approvals?session_id=`; `/approvals` without a session id lists only the
+  caller's sessions outside dev. Read proxies, including `/audit`, read as the
+  signed-in actor.
 - **`actor_id` override on `POST /mcp/call` and `POST /mcp/read` is dev-only** (#54).
   It is honoured, with a logged warning, only when `CLOSEGATE_ENV=dev` (the default
   when unset). In `staging` and `prod` a body `actor_id` that differs from the

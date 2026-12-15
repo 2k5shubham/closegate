@@ -139,13 +139,21 @@ class PendingApprovalRepo:
         )
 
     @staticmethod
-    def list_pending(cx: sqlite3.Connection, session_id: str | None = None) -> list[dict[str, Any]]:
-        sql = (
-            "SELECT * FROM pending_approvals WHERE state='PENDING'"
-            + (" AND session_id=?" if session_id else "")
-            + " ORDER BY created_at DESC"
-        )
-        params = (session_id,) if session_id else ()
+    def list_pending(
+        cx: sqlite3.Connection,
+        session_id: str | None = None,
+        human_actor_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Pending approvals, optionally for one session and/or one session owner."""
+        sql = "SELECT * FROM pending_approvals WHERE state='PENDING'"
+        params: tuple[str, ...] = ()
+        if session_id:
+            sql += " AND session_id=?"
+            params += (session_id,)
+        if human_actor_id:
+            sql += " AND session_id IN (SELECT id FROM sessions WHERE human_actor_id=?)"
+            params += (human_actor_id,)
+        sql += " ORDER BY created_at DESC"
         rows = cx.execute(sql, params).fetchall()
         return [{**dict(r), "envelope": json.loads(r["envelope_json"])} for r in rows]
 

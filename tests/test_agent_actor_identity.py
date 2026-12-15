@@ -263,6 +263,7 @@ def test_alice_cannot_confirm_a_match_she_proposed(workspace):
         ("post", "/ap/invoice/INV-001/match", {}),
         ("post", "/ap/invoice/INV-001/approve", {"rationale": "x"}),
         ("post", "/chat", {"message": "hi"}),
+        ("post", "/chat/stream", {"message": "hi"}),
     ],
 )
 def test_cannot_act_on_another_users_session(workspace, method, path, body):
@@ -275,6 +276,58 @@ def test_cannot_act_on_another_users_session(workspace, method, path, body):
     )
     assert r.status_code == 403, r.text
     assert calls == []
+
+
+def _pending_approval(client: TestClient, session_id: str, approval_id: str) -> None:
+    from closegate_agent.store import db as agent_db
+    from closegate_agent.store.repos import PendingApprovalRepo
+
+    cx = agent_db.connect(client.app.state.settings.db_path)
+    try:
+        with agent_db.tx(cx):
+            PendingApprovalRepo.create(
+                cx, approval_id, session_id, "MATCH-X", "MATERIALITY_OVER_THRESHOLD", {}
+            )
+    finally:
+        cx.close()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/sessions/{sid}/traces",
+        "/sessions/{sid}/messages",
+        "/approvals?session_id={sid}",
+    ],
+)
+def test_cannot_read_another_users_session(workspace, path):
+    client, *_ = workspace
+    alice_sid = _session(client, ALICE)
+    _pending_approval(client, alice_sid, "appr-alice")
+    r = client.get(path.format(sid=alice_sid), headers=BOB)
+    assert r.status_code == 403, r.text
+    # The owner still can.
+    r = client.get(path.format(sid=alice_sid), headers=ALICE)
+    assert r.status_code == 200, r.text
+
+
+def test_approvals_without_session_lists_only_the_callers_sessions(workspace):
+    client, *_ = workspace
+    _pending_approval(client, _session(client, ALICE), "appr-alice")
+    _pending_approval(client, _session(client, BOB), "appr-bob")
+    r = client.get("/approvals", headers=BOB)
+    assert r.status_code == 200, r.text
+    assert [a["id"] for a in r.json()["items"]] == ["appr-bob"]
+
+
+def test_approvals_without_session_lists_all_in_dev(workspace, monkeypatch):
+    client, *_ = workspace
+    _pending_approval(client, _session(client, ALICE), "appr-alice")
+    _pending_approval(client, _session(client, BOB), "appr-bob")
+    monkeypatch.setenv("CLOSEGATE_ENV", "dev")
+    r = client.get("/approvals", headers=BOB)
+    assert r.status_code == 200, r.text
+    assert {a["id"] for a in r.json()["items"]} == {"appr-alice", "appr-bob"}
 
 
 # ---- The actor_id override on /mcp/call and /mcp/read ----------------------------

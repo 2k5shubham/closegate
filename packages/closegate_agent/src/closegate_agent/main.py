@@ -595,7 +595,8 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
     # ---- Telemetry / approvals ----
 
     @app.get("/sessions/{session_id}/traces")
-    def session_traces(session_id: str):
+    def session_traces(session_id: str, request: Request):
+        _owned_session(request, session_id)
         cx = agent_db.connect(settings.db_path)
         try:
             return {"items": TraceRepo.for_session(cx, session_id)}
@@ -603,7 +604,8 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
             cx.close()
 
     @app.get("/sessions/{session_id}/messages")
-    def session_messages(session_id: str):
+    def session_messages(session_id: str, request: Request):
+        _owned_session(request, session_id)
         cx = agent_db.connect(settings.db_path)
         try:
             return {"items": ChatRepo.for_session(cx, session_id)}
@@ -611,10 +613,17 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
             cx.close()
 
     @app.get("/approvals")
-    def approvals(session_id: str | None = None):
+    def approvals(request: Request, session_id: str | None = None):
+        # One session: the caller must own it. No session: the caller's own
+        # sessions only, except in dev where the demo lists every session.
+        if session_id:
+            _owned_session(request, session_id)
+            owner = None
+        else:
+            owner = None if _is_dev() else _caller(request)
         cx = agent_db.connect(settings.db_path)
         try:
-            return {"items": PendingApprovalRepo.list_pending(cx, session_id)}
+            return {"items": PendingApprovalRepo.list_pending(cx, session_id, human_actor_id=owner)}
         finally:
             cx.close()
 
