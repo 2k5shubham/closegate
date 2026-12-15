@@ -328,7 +328,7 @@ research and open-sources the tools it builds to do it.
 
 Thank you to everyone who has contributed:
 
-<a href="https://github.com/ayushdwivedi-stack" title="ayushdwivedi-stack"><img src="https://github.com/ayushdwivedi-stack.png?size=96" width="48" height="48" alt="ayushdwivedi-stack"></a> <a href="https://github.com/Anasshaikh111" title="Anasshaikh111"><img src="https://github.com/Anasshaikh111.png?size=96" width="48" height="48" alt="Anasshaikh111"></a> <a href="https://github.com/BernardoCarvajal" title="BernardoCarvajal"><img src="https://github.com/BernardoCarvajal.png?size=96" width="48" height="48" alt="BernardoCarvajal"></a>
+<a href="https://github.com/ayushdwivedi-stack" title="ayushdwivedi-stack"><img src="https://github.com/ayushdwivedi-stack.png?size=96" width="48" height="48" alt="ayushdwivedi-stack"></a> <a href="https://github.com/Anasshaikh111" title="Anasshaikh111"><img src="https://github.com/Anasshaikh111.png?size=96" width="48" height="48" alt="Anasshaikh111"></a> <a href="https://github.com/BernardoCarvajal" title="BernardoCarvajal"><img src="https://github.com/BernardoCarvajal.png?size=96" width="48" height="48" alt="BernardoCarvajal"></a> <a href="https://github.com/hunkyukang" title="hunkyukang"><img src="https://github.com/hunkyukang.png?size=96" width="48" height="48" alt="hunkyukang"></a>
 
 Want to join them? Pick a [good first issue](https://github.com/esploro-group/closegate/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee), comment to claim it, and see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- contributors:end -->
