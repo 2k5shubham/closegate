@@ -137,6 +137,7 @@ def test_payer_must_be_human_not_llm():
             actor_id="llm:s1",
             actor_kind="llm",
             previous_actor_id="human:bob",
+            originator_id="human:alice",
         )
 
 
@@ -149,6 +150,7 @@ def test_payer_must_be_human_not_engine():
             actor_id="engine:auto",
             actor_kind="engine",
             previous_actor_id="human:bob",
+            originator_id="human:alice",
         )
 
 
@@ -160,6 +162,7 @@ def test_distinct_human_payer_passes():
         actor_id="human:carol",
         actor_kind="human",
         previous_actor_id="human:bob",
+        originator_id="human:alice",
     )
     assert t.to_state == SUBMITTED
 
@@ -271,6 +274,7 @@ def test_full_three_actor_lifecycle():
         actor_id="human:carol",
         actor_kind="human",
         previous_actor_id="human:bob",
+        originator_id=requestor,
     )
     assert t2.to_state == SUBMITTED
 
