@@ -326,6 +326,16 @@ research and open-sources the tools it builds to do it.
 | eventindex | Enterprise event-risk hedging for treasury and risk teams: express timing, regulatory and macro exposures, and clear them through a regulated venue with audit trails. Not public yet. |
 | autoxgb | AutoML for financial tabular data, built around XGBoost: walk-forward validation, credit and fraud templates, SHAP explanations and model cards. Not public yet. |
 
+## Further reading
+
+[*Governed by Design*](https://github.com/esploro-group/governed-by-design) is an open book series from Esploro Group Press on building compliant AI agents in financial services. These chapters discuss the problems this project addresses:
+
+- *Implementation & Operations*, Chapter 5: [Policy Enforcement Implementation](https://esploro-group.github.io/governed-by-design/implementation/imp-5/)
+- *Architecture & Strategy*, Chapter 5: [Policy Enforcement Architecture](https://esploro-group.github.io/governed-by-design/architecture/arc-5/)
+- *Governance & Risk*, Chapter 9: [Control Framework for AI Agents](https://esploro-group.github.io/governed-by-design/governance/gov-9/)
+
+The book's [tools page](https://esploro-group.github.io/governed-by-design/tools/) lists this project next to open-source alternatives.
+
 <!-- contributors:start -->
 ## Contributors
 
