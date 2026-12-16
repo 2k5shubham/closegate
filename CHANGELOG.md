@@ -6,6 +6,16 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Added
 
+- **Claude Code and Codex plugin** (`.claude-plugin/`, `.mcp.json`, `skills/`, `hooks/`): the MCP
+  server, four skills (`recon-operator`, `propose-journal-or-payment`, `handle-approval`,
+  `read-audit-trail`) and an opt-in PreToolUse hook that asks the gate before the agent calls a
+  tool on another MCP server, blocks on deny or requires-approval, and fails closed when the gate
+  is unreachable. The gate side is `POST /gate/tool-call` on the HTTP transport
+  (`closegate_engine.toolgate`, `CLOSEGATE_TOOL_GATE_MAP`) with `closegate-engine toolgate
+  check|pending|approve`; every decision is an audit row. Not the policy proxy of #37; actor
+  identity is configured, not authenticated (#54, #55).
+  See [agent harnesses](documentation/integrations/agent-harnesses.md).
+
 - [RBI agentic AI safeguard mapping](docs/regulatory/rbi-agentic-ai.md) with
   code references, deployment assumptions and gaps (#79).
 

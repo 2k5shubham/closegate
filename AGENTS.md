@@ -59,7 +59,8 @@ uv run closegate-engine --help
 
 ## CI
 
-- `ci.yml` (push to `main`, pull requests): ruff check and format, pytest, web build, building
+- `ci.yml` (push to `main`, pull requests): ruff check and format, pytest, the harness-hook
+  end-to-end script, the plugin manifest check (`scripts/check_plugin.py`), web build, building
   all four distributions plus a check that the installed engine wheel serves MCP over stdio.
 - `docs.yml`: strict mkdocs build on docs changes; the deploy job is skipped until the docs
   bucket is configured (#7).
@@ -92,6 +93,10 @@ uv run closegate-engine --help
 - `web/`: Vue workspace. `examples/`, `templates/`: framework integrations with smoke tests.
 - `seed/`: reference demo data and `matching_spec.json`. `seeds/`: generators and packs for
   other demo companies.
+- `.claude-plugin/`, `.mcp.json`, `skills/`, `hooks/`: the Claude Code and Codex plugin. `skills/`
+  are user-facing; `hooks/closegate_gate_hook.py` is stdlib-only and talks to `POST /gate/tool-call`
+  (`packages/closegate_engine/src/closegate_engine/toolgate.py`). `scripts/check_plugin.py` checks
+  the manifests. `.claude/skills/` is separate (see "Do not touch").
 - `mcp/`: MCP registry manifests (`server.json`, `smithery.yaml`). `deploy/`: Dockerfile and
   Fly config.
 - `docs/`: engineering docs and ADRs (`docs/adr/`), formal RFCs (`docs/rfcs/`).

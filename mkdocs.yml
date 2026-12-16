@@ -304,6 +304,7 @@ nav:
     - Mastra: integrations/agent-mastra.md
     - Slack HITL via webhook: integrations/slack-hitl-webhook.md
     - SIEM audit export: integrations/siem-audit-export.md
+    - Claude Code, Codex and other coding agents: integrations/agent-harnesses.md
   - Tutorials:
     - Set up your first reconciliation: tutorials/set-up-your-first-reconciliation.md
     - Approve your first match: tutorials/approve-your-first-match.md

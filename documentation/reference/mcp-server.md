@@ -22,7 +22,7 @@ closegate-engine mcp inspect   # print everything below from the running code
 | `serverInfo.version` | the `closegate-engine` package version |
 | Capabilities | tools, prompts, resources |
 | Instructions | Returned on `initialize`: how identity works, what the tiers mean, and how to treat approval envelopes and errors. |
-| Transports | `stdio`; streamable HTTP at `/mcp` with `/healthz` |
+| Transports | `stdio`; streamable HTTP at `/mcp` with `/healthz` and the tool-call gate at `/gate/tool-call` |
 
 ## Identity
 
@@ -153,6 +153,7 @@ CLOSEGATE_MCP_AUTH_TOKEN=... closegate-engine mcp serve --transport http --port 
 | Setting | Effect |
 |---|---|
 | `CLOSEGATE_MCP_AUTH_TOKEN` | Every request except `/healthz` needs `Authorization: Bearer <token>`; otherwise `401` with `WWW-Authenticate: Bearer`. The bundled agent sends it when the same variable is set in its environment. |
+| `CLOSEGATE_TOOL_GATE_MAP` | Tool-gate map for `POST /gate/tool-call`, the route the Claude Code and Codex hook asks before another MCP server's tool runs. Unset, every request there is denied. See [coding agents](../integrations/agent-harnesses.md#gate-other-mcp-tools-with-the-hook). |
 | `CLOSEGATE_MCP_ALLOWED_HOSTS` | Extra `Host` values accepted by DNS-rebinding protection (localhost is always allowed), e.g. `engine:*` inside compose. |
 
 The token authenticates the calling service, which then asserts the actor with

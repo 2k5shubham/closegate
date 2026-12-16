@@ -172,6 +172,23 @@ uvx --from "git+https://github.com/esploro-group/closegate#subdirectory=packages
 Install guides for each client: [mcp/README.md](mcp/README.md). Reference:
 [documentation/reference/mcp-server.md](documentation/reference/mcp-server.md).
 
+## Use it from Claude Code or Codex
+
+closegate is a plugin for both, served from this repository. Install the engine from GitHub, then
+the plugin:
+
+```sh
+uv tool install "git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine"
+claude plugin marketplace add esploro-group/closegate && claude plugin install closegate@closegate
+codex plugin marketplace add esploro-group/closegate && codex plugin add closegate@closegate
+```
+
+You get the MCP server, skills for reconciling, proposing journals and payments, handling
+approvals and reading the audit trail, and an opt-in PreToolUse hook that sends the agent's calls
+to *other* MCP servers (an ERP, a bank) through the same gate and blocks them when the gate says
+no or cannot be reached. Setup, the hook's limits, and Cursor, Gemini CLI and Antigravity CLI snippets:
+[documentation/integrations/agent-harnesses.md](documentation/integrations/agent-harnesses.md).
+
 ## Integrations
 
 Each example runs against the real MCP server and has a smoke test that needs no API key
@@ -179,6 +196,7 @@ Each example runs against the real MCP server and has a smoke test that needs no
 
 | Integration | How closegate plugs in | Example |
 |---|---|---|
+| Claude Code, Codex | Plugin: MCP server, skills and a fail-closed hook that gates other MCP tools | [agent harnesses](documentation/integrations/agent-harnesses.md) |
 | Claude Code, Claude Desktop, Cursor, VS Code | MCP over stdio | [mcp/README.md](mcp/README.md) |
 | Claude Agent SDK | `mcp_servers` + a `can_use_tool` callback | [examples/claude-agent-sdk](examples/claude-agent-sdk/) |
 | OpenAI Agents SDK | `MCPServerStdio` with `require_approval` | [examples/openai-agents](examples/openai-agents/) |

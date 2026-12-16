@@ -1,0 +1,39 @@
+{
+  "name": "closegate",
+  "displayName": "closegate",
+  "description": "Operate finance workflows under closegate's policy gate (segregation of duties, materiality, human sign-off, append-only audit log), and optionally put the same gate in front of other MCP tools with a fail-closed PreToolUse hook.",
+  "author": {
+    "name": "Esploro Group",
+    "url": "https://github.com/esploro-group"
+  },
+  "homepage": "https://github.com/esploro-group/closegate/blob/main/documentation/integrations/agent-harnesses.md",
+  "repository": "https://github.com/esploro-group/closegate",
+  "license": "Apache-2.0",
+  "keywords": ["finance", "policy-gate", "segregation-of-duties", "hitl", "audit-log", "mcp"],
+  "userConfig": {
+    "actor_id": {
+      "type": "string",
+      "title": "Agent actor id",
+      "description": "Who this agent acts as, for the closegate MCP server and the gate hook. Must start with llm:. The agent cannot change it.",
+      "default": "llm:claude-code"
+    },
+    "gated_tools": {
+      "type": "string",
+      "title": "Gated tools (regex)",
+      "description": "Regex over MCP tool names that the PreToolUse hook sends to the closegate gate first, for example ^mcp__erp__. Empty (the default) gates nothing.",
+      "default": ""
+    },
+    "gate_url": {
+      "type": "string",
+      "title": "Gate URL",
+      "description": "Base URL of the closegate engine serving POST /gate/tool-call (closegate-engine mcp serve --transport http).",
+      "default": "http://127.0.0.1:8001"
+    },
+    "gate_token": {
+      "type": "string",
+      "title": "Gate bearer token",
+      "description": "CLOSEGATE_MCP_AUTH_TOKEN of the gate, if it requires one.",
+      "sensitive": true
+    }
+  }
+}

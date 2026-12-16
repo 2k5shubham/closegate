@@ -26,6 +26,9 @@ The engine owns the book of record (`data/recon.db`) and the MCP server.
 | `audit tail -n 50` | Print the last N audit events. |
 | `mcp serve --transport stdio` | Run the MCP server over stdio (for desktop and IDE clients). |
 | `mcp serve --transport http` | Run the MCP server over streamable HTTP at `http://127.0.0.1:8001/mcp`. |
+| `toolgate check <map.yaml>` | Validate a tool-gate map for `POST /gate/tool-call` and print its rules. |
+| `toolgate pending [--json]` | List tool calls the gate is holding for a human. |
+| `toolgate approve <tcr_id> --rationale "..."` | Approve one held tool call as the `human:` actor in `CLOSEGATE_ACTOR_ID`. See [coding agents](../integrations/agent-harnesses.md#gate-other-mcp-tools-with-the-hook). |
 | `mcp inspect` | List the registered tools (with tier and hints), prompts and resources. |
 | `ap seed` / `ap status` / `ap match-all` | AP three-way match workflow (alpha): load data, KPIs, run the matcher. |
 | `sweeper aged-exception` / `sweeper recovery` | Run a background sweeper once. |

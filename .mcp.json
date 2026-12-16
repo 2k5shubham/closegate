@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "closegate": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "bin=\"${CLOSEGATE_ENGINE_BIN:-closegate-engine}\"; if ! command -v \"$bin\" >/dev/null 2>&1; then echo \"closegate plugin: the closegate-engine command was not found on PATH. Install it with: uv tool install 'git+https://github.com/esploro-group/closegate#subdirectory=packages/closegate_engine' (needs uv and Python 3.12+), or set CLOSEGATE_ENGINE_BIN to its full path, then restart your agent. Setup guide: https://github.com/esploro-group/closegate/blob/main/documentation/integrations/agent-harnesses.md\" >&2; exit 127; fi; actor=\"${CLOSEGATE_ACTOR_ID:-$CLOSEGATE_PLUGIN_ACTOR_ID}\"; case \"$actor\" in ''|*'{'*) actor=llm:coding-agent;; esac; export CLOSEGATE_ACTOR_ID=\"$actor\"; export CLOSEGATE_DB_PATH=\"${CLOSEGATE_DB_PATH:-$HOME/.closegate/recon.db}\"; exec \"$bin\" mcp serve --transport stdio"
+      ],
+      "env": {
+        "CLOSEGATE_PLUGIN_ACTOR_ID": "${user_config.actor_id}"
+      },
+      "env_vars": [
+        "CLOSEGATE_ACTOR_ID",
+        "CLOSEGATE_DB_PATH",
+        "CLOSEGATE_ENGINE_BIN",
+        "CLOSEGATE_SEED_DIR"
+      ]
+    }
+  }
+}

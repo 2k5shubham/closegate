@@ -45,6 +45,17 @@ jobs:
         run: uv sync --frozen --all-packages
       - name: pytest
         run: uv run --frozen pytest -q
+      - name: Harness hook end to end (real gate, sample hook payloads)
+        run: examples/harness-hook/e2e.sh
+
+  plugin:
+    name: Agent plugin manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check plugin manifests, hooks and skills
+        run: python3 scripts/check_plugin.py
 
   web:
     runs-on: ubuntu-latest

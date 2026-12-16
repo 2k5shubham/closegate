@@ -1,0 +1,17 @@
+{
+  "name": "closegate",
+  "description": "The closegate plugin for Claude Code, served from the closegate repository itself.",
+  "owner": {
+    "name": "Esploro Group",
+    "url": "https://github.com/esploro-group"
+  },
+  "plugins": [
+    {
+      "name": "closegate",
+      "source": "./",
+      "description": "Work under closegate's policy gate through its MCP server, with skills for proposing journals and payments, handling approvals and reading the audit trail, and an opt-in fail-closed hook that gates other MCP tools.",
+      "category": "productivity",
+      "tags": ["finance", "policy-gate", "mcp"]
+    }
+  ]
+}
