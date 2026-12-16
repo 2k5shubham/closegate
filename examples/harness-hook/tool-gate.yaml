@@ -1,0 +1,27 @@
+# Tool-gate map for the toy ledger MCP server in this folder.
+#
+# Keys are fnmatch globs over the tool name as the harness reports it
+# (mcp__<server>__<tool>); the first matching entry wins, and a tool that
+# matches none is denied. Field paths are dotted; `name[]` walks a list.
+#
+#   effect: read    allow
+#   effect: deny    deny
+#   effect: write   apply the policy: an account in the policy's always-human
+#                   accounts, or an amount above its materiality threshold,
+#                   needs a human; require_approval: true always does.
+#
+# Validate with: closegate-engine toolgate check examples/harness-hook/tool-gate.yaml
+tools:
+  "mcp__ledger__list_*":
+    effect: read
+  "mcp__ledger__post_journal":
+    effect: write
+    amount: "lines[].debit"
+    accounts: ["lines[].account"]
+  "mcp__ledger__create_payment":
+    effect: write
+    amount: amount
+    accounts: [from_account]
+    require_approval: true
+  "mcp__ledger__*":
+    effect: deny

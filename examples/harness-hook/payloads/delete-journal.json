@@ -1,0 +1,12 @@
+{
+  "session_id": "demo-session",
+  "transcript_path": "/tmp/t.jsonl",
+  "cwd": "/tmp",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp__ledger__delete_journal",
+  "tool_input": {
+    "journal_id": "JE-0001"
+  },
+  "tool_use_id": "toolu_delete"
+}

@@ -58,6 +58,13 @@ ap_app = typer.Typer(
 )
 app.add_typer(ap_app, name="ap")
 
+toolgate_app = typer.Typer(
+    name="toolgate",
+    help="Tool-call gate for agent-harness hooks: check the map, list and approve requests.",
+    no_args_is_help=True,
+)
+app.add_typer(toolgate_app, name="toolgate")
+
 
 _RECON_POLICY_BLOCK = """\
 # Reconciliation strategy tolerances (M0 reference workflow).
@@ -1388,6 +1395,94 @@ def soc2_monitor(
         console.print(f"[red]→[/red] SOC 2 monitor failed: see {out}")
         raise typer.Exit(code=2)
     console.print(f"[green]✓[/green] monitor artifact: {out}")
+
+
+# ---------------------------------------------------------------------------
+# toolgate: the tool-call gate behind the Claude Code / Codex PreToolUse hook
+# ---------------------------------------------------------------------------
+
+
+@toolgate_app.command("check")
+def toolgate_check(
+    path: Path = typer.Argument(..., help="Tool-gate map (YAML) to validate."),
+) -> None:
+    """Validate a tool-gate map and print its rules."""
+    from closegate_engine.toolgate import ToolGateError, load_map
+
+    try:
+        gate_map = load_map(path)
+    except ToolGateError as exc:
+        console.print(f"[red]✗[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    table = Table(title=str(path), title_justify="left")
+    for col in ("tool (glob)", "effect", "amount", "accounts", "require_approval"):
+        table.add_column(col)
+    for rule in gate_map.rules:
+        table.add_row(
+            rule.pattern,
+            rule.effect,
+            rule.amount or "—",
+            ", ".join(rule.accounts) or "—",
+            "yes" if rule.require_approval else "no",
+        )
+    console.print(table)
+    console.print("Tools that match no rule are denied.")
+
+
+@toolgate_app.command("pending")
+def toolgate_pending(
+    json_output: bool = typer.Option(False, "--json", help="Print JSON."),
+) -> None:
+    """List tool calls waiting for a human approval."""
+    from closegate_engine.toolgate import ToolGate
+
+    rows = ToolGate(load_settings()).pending()
+    if json_output:
+        typer.echo(json.dumps(rows, indent=2, default=str))
+        return
+    if not rows:
+        console.print("No tool calls are waiting for approval.")
+        return
+    table = Table()
+    for col in ("request", "audit", "ts", "actor", "tool", "reason", "input"):
+        table.add_column(col)
+    for r in rows:
+        table.add_row(
+            r["request_id"],
+            str(r["audit_id"]),
+            r["ts"],
+            r["actor_id"],
+            r["tool_name"] or "",
+            r["reason"] or "",
+            json.dumps(r["tool_input"])[:80],
+        )
+    console.print(table)
+
+
+@toolgate_app.command("approve")
+def toolgate_approve(
+    request_id: str = typer.Argument(..., help="Request id from the gate's answer (tcr_...)."),
+    rationale: str = typer.Option(..., "--rationale", help="Why you approve this call."),
+) -> None:
+    """Approve one held tool call, as the human in CLOSEGATE_ACTOR_ID.
+
+    The approval covers the exact tool name and arguments the agent sent, can
+    be used once and expires after 24 hours. The agent then retries the call.
+    """
+    import os
+
+    from closegate_engine.toolgate import ToolGate, ToolGateError
+
+    approver = os.environ.get("CLOSEGATE_ACTOR_ID", "")
+    try:
+        audit_id = ToolGate(load_settings()).approve(request_id, approver, rationale)
+    except ToolGateError as exc:
+        console.print(f"[red]✗[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"[green]✓[/green] {request_id} approved by {approver} (audit row {audit_id}); "
+        "the agent can retry the identical call once within 24 hours."
+    )
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ SMOKES=(
   "crewai|uv run --project examples/crewai python examples/crewai/smoke_test.py"
   "slack-hitl-webhook|uv run python examples/slack-hitl-webhook/smoke_test.py"
   "siem-audit-export|uv run python examples/siem-audit-export/smoke_test.py"
+  "harness-hook|bash examples/harness-hook/e2e.sh"
   "mastra|npm --prefix templates/mastra-recon install --no-audit --no-fund --silent && npm --prefix templates/mastra-recon run --silent smoke"
 )
 

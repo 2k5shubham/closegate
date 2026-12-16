@@ -1,0 +1,15 @@
+{
+  "session_id": "demo-session",
+  "transcript_path": "/tmp/t.jsonl",
+  "cwd": "/tmp",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp__ledger__create_payment",
+  "tool_input": {
+    "vendor": "Acme Corp",
+    "amount": 1200,
+    "currency": "USD",
+    "from_account": "1030"
+  },
+  "tool_use_id": "toolu_pay"
+}

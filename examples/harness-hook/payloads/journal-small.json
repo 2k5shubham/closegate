@@ -1,0 +1,24 @@
+{
+  "session_id": "demo-session",
+  "transcript_path": "/tmp/t.jsonl",
+  "cwd": "/tmp",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp__ledger__post_journal",
+  "tool_input": {
+    "lines": [
+      {
+        "account": "6100",
+        "debit": 420.0,
+        "credit": 0
+      },
+      {
+        "account": "1010",
+        "debit": 0,
+        "credit": 420.0
+      }
+    ],
+    "memo": "Office supplies, April"
+  },
+  "tool_use_id": "toolu_small"
+}

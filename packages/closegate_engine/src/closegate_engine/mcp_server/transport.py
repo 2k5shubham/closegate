@@ -6,7 +6,9 @@ Two transports are supported:
                        CLOSEGATE_ACTOR_ID in the parent env.
   streamable-http    — for the in-app agent service and remote clients; actor
                        identity comes from the X-Actor-Id header on each HTTP
-                       request. Served at /mcp, with a /healthz probe.
+                       request. Served at /mcp, with a /healthz probe and the
+                       tool-call gate for harness hooks at POST /gate/tool-call
+                       (closegate_engine.toolgate).
 
 In the HTTP path we mount a Starlette middleware that copies X-Actor-Id into
 the auth.actor_id_var ContextVar so tools and resources can resolve identity
@@ -28,6 +30,7 @@ import hmac
 import logging
 import sys
 
+import anyio.to_thread
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -92,6 +95,64 @@ async def _healthz(_request: Request) -> JSONResponse:
     marked unhealthy, blocking dependent services.
     """
     return JSONResponse({"status": "ok"})
+
+
+def _tool_gate_route(settings: EngineSettings) -> Route:
+    """``POST /gate/tool-call``: the tool-call gate for agent-harness hooks.
+
+    The body is ``{"tool_name", "tool_input", "session_id"?, "tool_use_id"?,
+    "harness"?}``. The actor comes from ``X-Actor-Id``, never from the body.
+    The answer is ``{"decision": "allow" | "deny" | "requires_human_approval",
+    "reason", "rule_text", "rule_source", "detail", "audit_id", "request_id"?}``;
+    see :mod:`closegate_engine.toolgate`. Bearer-token auth, when configured,
+    applies as for ``/mcp``.
+    """
+    from closegate_engine.toolgate import ToolCall, ToolGate, ToolGateError
+
+    gate: ToolGate | None = None
+    gate_error: str | None = None
+    try:
+        gate = ToolGate(settings)
+    except ToolGateError as exc:
+        gate_error = str(exc)
+        log.error("tool-call gate disabled: %s", exc)
+
+    async def tool_call(request: Request) -> JSONResponse:
+        if gate is None:
+            return JSONResponse({"error": "tool_gate_unavailable", "detail": gate_error}, 503)
+        try:
+            body = await request.json()
+        except ValueError:
+            return JSONResponse({"error": "invalid_json"}, 400)
+        tool_name = body.get("tool_name") if isinstance(body, dict) else None
+        tool_input = body.get("tool_input", {}) if isinstance(body, dict) else None
+        if not isinstance(tool_name, str) or not isinstance(tool_input, dict):
+            return JSONResponse(
+                {"error": "invalid_request", "detail": "tool_name and tool_input are required"},
+                400,
+            )
+        actor_id = request.headers.get("x-actor-id") or ""
+        if not actor_id:
+            return JSONResponse(
+                {"error": "no_actor", "detail": "send the actor in the X-Actor-Id header"}, 400
+            )
+
+        def _opt(key: str) -> str | None:
+            value = body.get(key)
+            return value if isinstance(value, str) else None
+
+        call = ToolCall(
+            tool_name=tool_name,
+            tool_input=tool_input,
+            actor_id=actor_id,
+            session_id=_opt("session_id"),
+            tool_use_id=_opt("tool_use_id"),
+            harness=_opt("harness"),
+        )
+        decision = await anyio.to_thread.run_sync(gate.decide, call)
+        return JSONResponse(decision.to_payload())
+
+    return Route("/gate/tool-call", tool_call, methods=["POST"])
 
 
 def _configure_logging() -> None:
@@ -159,7 +220,7 @@ def build_http_app(settings: EngineSettings | None = None) -> Starlette:
         )
     return Starlette(
         debug=False,
-        routes=[Route("/healthz", _healthz), *asgi.routes],
+        routes=[Route("/healthz", _healthz), _tool_gate_route(settings), *asgi.routes],
         middleware=middleware,
         lifespan=asgi.router.lifespan_context,
     )

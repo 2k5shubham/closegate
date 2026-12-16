@@ -279,6 +279,11 @@ class EngineSettings(BaseSettings):
     # works. Never touches an existing database.
     mcp_auto_seed: bool = True
 
+    # Tool-gate map for POST /gate/tool-call (closegate_engine.toolgate): which
+    # harness tool names the gate knows and how to read their amounts and
+    # accounts. Unset means every tool-call request is denied.
+    tool_gate_map: Path | None = None
+
     @model_validator(mode="after")
     def _fallback_to_packaged_seed(self) -> EngineSettings:
         # MCP client configs often pass "~/.closegate/recon.db".

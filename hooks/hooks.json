@@ -1,0 +1,18 @@
+{
+  "description": "closegate gate on MCP tool calls: opt-in, inert until the gated_tools option (or CLOSEGATE_HOOK_TOOLS) names the tools to gate. Fails closed.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/closegate_gate_hook.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
