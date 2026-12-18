@@ -296,7 +296,7 @@ Planned work is grouped into milestones; every item is an issue on the
 
 - [0.2: controls that match the docs](https://github.com/esploro-group/closegate/milestone/1): the
   LLM-actor materiality gap ([#2](https://github.com/esploro-group/closegate/issues/2), fixed), loading
-  `policy.yaml` ([#20](https://github.com/esploro-group/closegate/issues/20)), and installable
+  `policy.yaml` ([#20](https://github.com/esploro-group/closegate/issues/20), fixed), and installable
   releases ([#3](https://github.com/esploro-group/closegate/issues/3),
   [#6](https://github.com/esploro-group/closegate/issues/6)).
 - [0.3: one gate for every action](https://github.com/esploro-group/closegate/milestone/2): AP and

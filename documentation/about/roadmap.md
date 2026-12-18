@@ -16,11 +16,10 @@ page is the short version for finance teams.
 ## Where we are
 
 closegate is **alpha**. The reconciliation workflow runs end to end and the AP three-way match is
-alpha. One gap matters for anyone evaluating it: the engine takes its thresholds from
-`matching_spec.json` rather than `policy.yaml`
-([#20](https://github.com/esploro-group/closegate/issues/20)), which is in the first milestone. The
-other early gap is closed: an LLM actor now needs a human to confirm above-materiality matches and
-fuzzy or many-to-one matches ([#2](https://github.com/esploro-group/closegate/issues/2)).
+alpha. The two early gaps are closed: an LLM actor now needs a human to confirm above-materiality
+matches and fuzzy or many-to-one matches
+([#2](https://github.com/esploro-group/closegate/issues/2)), and the engine loads its thresholds
+from `policy.yaml` ([#20](https://github.com/esploro-group/closegate/issues/20)).
 
 ## What's next, in order
 

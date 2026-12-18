@@ -31,7 +31,7 @@ Make every control closegate describes true in the code, and make it installable
 | Area | Issues |
 |---|---|
 | The gate applies materiality and the never-auto-confirm strategies to LLM actors | [#2](https://github.com/esploro-group/closegate/issues/2) (done) |
-| The engine loads the `policy.yaml` it tells users to edit | [#20](https://github.com/esploro-group/closegate/issues/20) |
+| The engine loads the `policy.yaml` it tells users to edit | [#20](https://github.com/esploro-group/closegate/issues/20) (done) |
 | First-run commands fail cleanly | [#22](https://github.com/esploro-group/closegate/issues/22), [#24](https://github.com/esploro-group/closegate/issues/24) |
 | 0.1.1 on PyPI from esploro-group; container images; MCP registry listing | [#3](https://github.com/esploro-group/closegate/issues/3), [#4](https://github.com/esploro-group/closegate/issues/4), [#6](https://github.com/esploro-group/closegate/issues/6) |
 | MCP Python SDK 2.x; deployed docs site; integration smoke tests in CI | [#5](https://github.com/esploro-group/closegate/issues/5), [#7](https://github.com/esploro-group/closegate/issues/7), [#12](https://github.com/esploro-group/closegate/issues/12) |
