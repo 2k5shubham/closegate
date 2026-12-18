@@ -15,8 +15,11 @@ these approvals and the safeguards that require ongoing human review.
 Any confirmation of a match where `amount_usd > 10 000` must be presented to
 the user for approval before execution. In this system:
 
-- The engine's policy gate refuses `actor.kind=ENGINE` confirms above the
-  threshold with `RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)`. There
+- The engine's policy gate refuses confirms by any non-human actor
+  (`actor.kind=ENGINE` or `actor.kind=LLM`) above the threshold with
+  `RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)`, with or without a
+  rationale. The same actors get `RequireHumanApproval` for match types the
+  spec marks as never auto-confirm (`fuzzy_match`, `multi_to_one`). There
   is no auto-confirm path that doesn't pass through the gate.
 - The MCP tool returns the approval envelope, which the agent loop
   recognizes and persists in `agent.db.pending_approvals`.

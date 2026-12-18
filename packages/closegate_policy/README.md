@@ -28,7 +28,7 @@ Every state-changing action by an AI agent flows through one transactional gate 
 
 - **NIST AI RMF tier routing** — every tool call is tagged T0 (read-only) · T1 (reversible) · T2 (reversible above materiality / sensitive-account) · T3 (irreversible). The gate routes by tier automatically.
 - **Segregation of Duties (SoD)** — proposer ≠ confirmer. Defense-in-depth against same-actor confirms and `source=llm + actor.kind=llm` impersonation.
-- **Materiality thresholds** — global threshold + per-entity overrides (US parent $10K, JP sub ¥1M, IN sub ₹500K). Above-threshold confirms by `engine` actors route to human-in-the-loop (HITL); `llm` actors are not routed yet ([#2](https://github.com/esploro-group/closegate/issues/2)).
+- **Materiality thresholds** — global threshold + per-entity overrides (US parent $10K, JP sub ¥1M, IN sub ₹500K). Above-threshold confirms by `engine` and `llm` actors route to human-in-the-loop (HITL).
 - **Sensitive accounts** — `always_human_accounts` (cash, legal accruals, intercompany clearing) force HITL regardless of materiality.
 - **Verbatim policy clause text** — every blocked event carries the rule's exact wording and a JSON-pointer into your `policy.yaml`. Auditors quote this verbatim.
 - **Per-actor identity** — `human:<id>` / `engine:<id>` / `llm:<id>` are distinguishable types. LLMs cannot impersonate humans.

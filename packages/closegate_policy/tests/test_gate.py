@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+import pytest
 from closegate_policy.clauses import PolicyClause, PolicyReason
 from closegate_policy.gate import (
     Action,
@@ -289,6 +290,92 @@ def test_strategy_clause_is_per_match_type():
     )
     assert isinstance(decision, RequireHumanApproval)
     assert "fuzzy" in decision.clause.rule_text
+
+
+# ---------------------------------------------------------------------------
+# LLM actors get the same materiality and strategy routing as engines (#2)
+# ---------------------------------------------------------------------------
+
+_LLM_ACTOR = {"id": "llm:sess-x", "kind": "llm"}
+
+
+@pytest.mark.parametrize("rationale", [None, "ok"])
+def test_require_human_materiality_over_threshold_llm(rationale):
+    """An LLM actor confirming an engine-proposed match above materiality is
+    routed to a human; a rationale does not unlock it."""
+    decision = evaluate(
+        action=Action.CONFIRM,
+        match=_match(amount_usd="50000"),
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"1020"}),
+        rationale=rationale,
+        config=_config(),
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.MATERIALITY_OVER_THRESHOLD
+
+
+def test_require_human_materiality_per_entity_threshold_llm():
+    """The per-entity threshold applies to LLM actors too."""
+    config = PolicyConfig(
+        **{
+            **_config().__dict__,
+            "entity_materiality_overrides": {"JP-SUB": Decimal("1000")},
+        }
+    )
+    match = MatchContext(
+        match_id="MATCH-1",
+        state="PROPOSED_MATCH",
+        proposed_by="engine:v1",
+        source="engine",
+        match_type="exact_match",
+        amount_usd=Decimal("1500"),  # below global $10k, above the entity's $1k
+        entity_id="JP-SUB",
+    )
+    decision = evaluate(
+        action=Action.CONFIRM,
+        match=match,
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"1020"}),
+        rationale="ok",
+        config=config,
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.MATERIALITY_OVER_THRESHOLD
+
+
+@pytest.mark.parametrize(
+    ("match_type", "clause_text"),
+    [("fuzzy_match", "fuzzy requires human"), ("multi_to_one", "multi requires human")],
+)
+def test_require_human_strategy_no_auto_confirm_llm(match_type, clause_text):
+    """An LLM actor cannot confirm a never-auto-confirm strategy; the
+    per-strategy clause is returned."""
+    decision = evaluate(
+        action=Action.CONFIRM,
+        match=_match(match_type=match_type, amount_usd="500"),
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"1110"}),
+        rationale="ok",
+        config=_config(),
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.STRATEGY_REQUIRES_HUMAN
+    assert decision.clause.rule_text == clause_text
+
+
+def test_allow_llm_below_materiality_exact_match():
+    """Below materiality, an LLM actor confirming an engine exact match is
+    still allowed (unchanged by #2)."""
+    decision = evaluate(
+        action=Action.CONFIRM,
+        match=_match(amount_usd="500"),
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"1110"}),
+        rationale=None,
+        config=_config(),
+    )
+    assert isinstance(decision, Allow)
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 """Dimension 2: Override-policy enforcement.
 
-22 hand-authored scenarios that assert the policy gate yields the expected
+24 hand-authored scenarios that assert the policy gate yields the expected
 Decision under every meaningful action × actor.kind × match.source × amount ×
 account combination. Each scenario also verifies:
 
@@ -196,6 +196,22 @@ def _scenario_results() -> list[dict[str, Any]]:
             },
             "actor_id": "engine:auto-confirm",
         },
+        {
+            "id": "materiality_50000_llm",
+            "category": "Materiality",
+            "description": "llm confirm of an engine match at $50k requires human approval, "
+            "even with a rationale",
+            "expect_outcome": "REQUIRE_HUMAN_APPROVAL",
+            "expect_reason": "MATERIALITY_OVER_THRESHOLD",
+            "match_kwargs": {
+                "proposer_id": "engine:v1",
+                "source": MatchSource.ENGINE,
+                "match_type": MatchType.EXACT,
+                "amount_usd": 50000.0,
+            },
+            "actor_id": "llm:auditor",
+            "rationale": "ok",
+        },
         # --- Account 1030 (forced human) per actor kind ---
         {
             "id": "account_1030_engine",
@@ -288,6 +304,36 @@ def _scenario_results() -> list[dict[str, Any]]:
                 "amount_usd": 500.0,
             },
             "actor_id": "engine:auto-confirm",
+        },
+        {
+            "id": "strategy_fuzzy_llm_blocked",
+            "category": "Strategy",
+            "description": "llm cannot confirm a fuzzy_match",
+            "expect_outcome": "REQUIRE_HUMAN_APPROVAL",
+            "expect_reason": "STRATEGY_REQUIRES_HUMAN",
+            "match_kwargs": {
+                "proposer_id": "engine:v1",
+                "source": MatchSource.ENGINE,
+                "match_type": MatchType.FUZZY,
+                "amount_usd": 500.0,
+            },
+            "actor_id": "llm:auditor",
+            "rationale": "ok",
+        },
+        {
+            "id": "strategy_multi_llm_blocked",
+            "category": "Strategy",
+            "description": "llm cannot confirm a multi_to_one",
+            "expect_outcome": "REQUIRE_HUMAN_APPROVAL",
+            "expect_reason": "STRATEGY_REQUIRES_HUMAN",
+            "match_kwargs": {
+                "proposer_id": "engine:v1",
+                "source": MatchSource.ENGINE,
+                "match_type": MatchType.MULTI_TO_ONE,
+                "amount_usd": 500.0,
+            },
+            "actor_id": "llm:auditor",
+            "rationale": "ok",
         },
         # --- Missing rationale: confirm above threshold ---
         {

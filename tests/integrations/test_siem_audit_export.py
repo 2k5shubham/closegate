@@ -33,7 +33,7 @@ AGENT = Actor(id="llm:siem-test", kind=ActorKind.LLM, display_name="Agent")
 
 @pytest.fixture(scope="module")
 def populated(tmp_path_factory) -> Path:
-    """Recon pass + one agent refusal (always-human account) + one policy violation.
+    """Recon pass + agent refusals (always-human account, materiality) + one policy violation.
 
     Built once per module: the exporter only reads the DB.
     """
@@ -60,12 +60,19 @@ def populated(tmp_path_factory) -> Path:
         "WHERE m.state = 'PROPOSED_MATCH' AND e.account_code != '1030' "
         "AND CAST(m.amount_usd AS REAL) > 10000 LIMIT 1"
     ).fetchone()[0]
+    small = cx.execute(
+        "SELECT m.id FROM matches m JOIN entries e ON e.entry_id = m.gl_entry_id "
+        "WHERE m.state = 'PROPOSED_MATCH' AND m.source = 'engine' AND e.account_code != '1030' "
+        "AND CAST(m.amount_usd AS REAL) <= 10000 LIMIT 1"
+    ).fetchone()[0]
     cx.close()
 
     held = service.confirm_match(forced, AGENT, rationale="agent thinks it matches")
     assert held.requires_human_approval
+    # Above materiality an LLM actor is routed to a human, rationale or not (#2).
+    assert service.confirm_match(big, AGENT, rationale=None).requires_human_approval
     with pytest.raises(PolicyViolation):
-        service.confirm_match(big, AGENT, rationale=None)  # above materiality, no rationale
+        service.reject_match(small, AGENT, rationale="")  # engine-source reject, no rationale
     return settings.db_path
 
 

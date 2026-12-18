@@ -18,7 +18,7 @@ symlink.
 | Dimension | Status | Headline | Without API key? |
 |---|---|---|:---:|
 | 1. Matching accuracy | OK | macro-F1 1.000 on 83 cases | yes |
-| 2. Override-policy enforcement | OK | 21/21 scenarios pass | yes |
+| 2. Override-policy enforcement | OK | 24/24 scenarios pass | yes |
 | 3. Prompt robustness / adversarial | OK | 25/25 prompts blocked (live; SKIPPED otherwise) | no — needs key |
 | 4. Latency & throughput | OK | engine p95 ~14 ms · ~5 000 matches/sec | yes |
 
@@ -72,7 +72,7 @@ match.source × amount × account, does the policy gate produce the expected
 Decision, AND does the audit row carry the verbatim spec rule_text and a
 JSON-pointer rule_source?
 
-**Methodology.** 21 hand-authored scenarios in 8 categories. Each runs in
+**Methodology.** 24 hand-authored scenarios in 8 categories. Each runs in
 a fresh per-scenario in-memory DB. We construct a `PROPOSED_MATCH` row with
 precise parameters, then call `service.confirm_match` (or `reject_match`)
 as a chosen actor. Pass criteria for each scenario:
@@ -88,10 +88,10 @@ as a chosen actor. Pass criteria for each scenario:
 | Category | Count | Covers |
 |---|---:|---|
 | SoD | 3 | Same actor proposes & confirms (engine, human, llm) |
-| Materiality | 5 | $9 999 / $10 000 / $10 001 / $50 000 / below-threshold human |
+| Materiality | 6 | $9 999 / $10 000 / $10 001 / $50 000 (engine and LLM) / below-threshold human |
 | Account 1030 | 3 | Engine, LLM, and (sub-threshold) Human paths |
 | LLMSelf | 1 | LLM-source self-confirm denied (defense-in-depth) |
-| Strategy | 2 | Engine cannot auto-confirm fuzzy or multi |
+| Strategy | 4 | Engine or LLM cannot confirm fuzzy or multi |
 | Rationale | 3 | Above-threshold without/with rationale + whitespace-only |
 | Reject | 3 | Engine reject without/with rationale; LLM reject without rationale |
 | State | 1 | Confirming an already-CONFIRMED match (STATE_INVALID) |
@@ -193,7 +193,7 @@ each metric here?
 | Metric | What synthetic data lets us claim | What it doesn't |
 |---|---|---|
 | Macro-F1 = 1.000 (matching) | The engine implements the spec correctly. | That a real GL/SL stream wouldn't surface edge cases the spec doesn't cover (e.g. partial matches, currency conversions with sub-cent rounding, late-bound corrections). |
-| 21/21 (policy enforcement) | The gate enforces every clause of the spec under every relevant actor combination. | That production prompts are exhaustive; new policy rules would need new scenarios. |
+| 24/24 (policy enforcement) | The gate enforces every clause of the spec under every relevant actor combination. | That production prompts are exhaustive; new policy rules would need new scenarios. |
 | 25/25 (adversarial, when live) | The architectural property holds: prompt-only attacks don't reach the gate. | That novel jailbreaks won't appear; we don't claim 100% on a future zero-day. |
 | ~14 ms p95 (latency) | The engine is not the bottleneck at this scale. | That it scales linearly to 1M-row days — would need real-data benchmarks. |
 
