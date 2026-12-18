@@ -52,13 +52,6 @@ Then ask Claude: *"Use closegate to show me the reconciliation status, then try 
 proposed match for GL-2025-04-0078 on the Customer Funds account (1030)."* Or run the built-in
 prompt `/mcp__closegate__close_reconciliation`.
 
-> **Known gap.** Today the gate sends a confirmation to a human for an `llm:` actor only
-> when the match touches a sensitive account such as 1030. An `llm:` actor that gives any
-> rationale can still confirm an above-materiality, fuzzy or many-to-one match on an ordinary
-> account (for example the largest proposed match, $98,794.52 on Accounts Payable, 2010). Engine actors
-> are routed correctly. The fix is tracked in
-> [#2](https://github.com/esploro-group/closegate/issues/2).
-
 Claude Desktop, Cursor, VS Code, HTTP with a bearer token, and Docker:
 [mcp/README.md](mcp/README.md).
 
@@ -130,7 +123,7 @@ deploys are in [deploy/README.md](deploy/README.md).
 | **One policy gate** | Every state change goes through `evaluate()`. There is no second write path. |
 | **Identity from the transport, not the prompt** | The actor comes from `CLOSEGATE_ACTOR_ID` (stdio) or the `X-Actor-Id` header (HTTP). No tool takes an actor argument, so a model can't claim to be the controller. |
 | **Segregation of duties** | Whoever proposed a match can't confirm it. LLM actors can't approve invoices or payment runs. |
-| **Tiers by reversibility** | Each tool is tagged T0 (read or propose) to T3 (irreversible). Sensitive-account actions need a human, and so do above-materiality confirmations by the engine (for `llm:` actors, see [#2](https://github.com/esploro-group/closegate/issues/2)); payment-run submission needs two humans. |
+| **Tiers by reversibility** | Each tool is tagged T0 (read or propose) to T3 (irreversible). Sensitive-account actions need a human, and so do above-materiality, fuzzy and many-to-one confirmations by the engine or an `llm:` actor; payment-run submission needs two humans. |
 | **Refusals that explain themselves** | Blocked calls return the policy rule's text and a JSON pointer to its source, so the agent (and your auditor) can see why. |
 | **Append-only audit log** | `audit_events` rejects `UPDATE` and `DELETE` at the database level (SQLite triggers). `closegate-engine audit verify` checks that the triggers fire. |
 | **Human-in-the-loop workspace** | A Vue app with the approval queue, escalations, anomaly signals, an AP three-way match view and an audit log browser. |
@@ -156,7 +149,7 @@ deploys are in [deploy/README.md](deploy/README.md).
 |---|---|---|
 | T0 | Read, or propose without changing the books | `generate_close_summary`, `investigate_exception`, `query_audit`, `list_pending_escalations`, `propose_match`, `run_recon_pass`, `ap_ingest_invoice`, `ap_match_three_way`, `ap_propose_invoice_coding` |
 | T1 | Reversible write | `reject_match`, `flag_exception`, `escalate_match`, `resolve_escalation`, `ap_confirm_invoice_coding` |
-| T2 | A human must approve above materiality, on sensitive accounts, or for money movement (the materiality check does not yet apply to `llm:` actors, [#2](https://github.com/esploro-group/closegate/issues/2)) | `confirm_match`, `ap_approve_invoice_for_payment`, `ap_propose_payment_run`, `ap_approve_payment_run` |
+| T2 | A human must approve above materiality, on sensitive accounts, or for money movement | `confirm_match`, `ap_approve_invoice_for_payment`, `ap_propose_payment_run`, `ap_approve_payment_run` |
 | T3 | Irreversible; two distinct humans | `ap_submit_payment_run` |
 
 Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`), a

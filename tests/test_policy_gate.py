@@ -230,6 +230,42 @@ def test_engine_exact_under_threshold_allowed(policy: Policy):
     assert isinstance(decision, Allow)
 
 
+# === LLM actors confirming engine proposals (#2) ==============================
+
+
+@pytest.mark.parametrize("rationale", [None, "ok"])
+@pytest.mark.parametrize("amount", [10_000.01, 50_000.0])
+def test_llm_above_threshold_requires_human(policy: Policy, raw_spec: dict, amount, rationale):
+    """An LLM actor gets the engine's materiality routing; rationale doesn't unlock it."""
+    match = _match(amount_usd=amount)
+    decision = policy.gate(Action.CONFIRM, match, _llm(), {"1020"}, rationale)
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.MATERIALITY_OVER_THRESHOLD
+    rule = next(
+        r for r in raw_spec["constraint_hard_rules"] if "Auto-confirm is NEVER permitted" in r
+    )
+    assert decision.clause.rule_text == rule
+
+
+@pytest.mark.parametrize("match_type", [MatchType.FUZZY, MatchType.MULTI_TO_ONE])
+def test_llm_never_auto_confirm_strategy_requires_human(
+    policy: Policy, raw_spec: dict, match_type: MatchType
+):
+    match = _match(match_type=match_type, amount_usd=500.0)
+    decision = policy.gate(Action.CONFIRM, match, _llm(), {"1010"}, "ok")
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.STRATEGY_REQUIRES_HUMAN
+    idx = next(i for i, s in enumerate(raw_spec["strategies"]) if s["name"] == match_type.value)
+    assert decision.clause.rule_text == raw_spec["strategies"][idx]["notes"]
+
+
+def test_llm_exact_under_threshold_allowed(policy: Policy):
+    """Below materiality an LLM confirm of an engine exact match is unchanged."""
+    match = _match(match_type=MatchType.EXACT, amount_usd=500.0)
+    decision = policy.gate(Action.CONFIRM, match, _llm(), {"1010"}, None)
+    assert isinstance(decision, Allow)
+
+
 # === LLM proposals can never self-confirm =====================================
 
 

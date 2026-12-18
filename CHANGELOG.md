@@ -87,6 +87,14 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Fixed
 
+- The policy gate now routes `llm:` actors to a human the same way it routes engine actors
+  (#2). An `llm:` confirm of a match above the effective materiality threshold (global or
+  per-entity) returns `RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)` whatever rationale it
+  gives, and an `llm:` confirm of a `fuzzy_match` or `multi_to_one` match returns
+  `RequireHumanApproval` with the per-strategy clause. Before, any non-empty rationale let it
+  through. Below-materiality `exact_match` confirms and human-actor behaviour are unchanged.
+  The policy-enforcement eval gains three LLM-actor scenarios (24 in total).
+
 - Starter policies under `documentation/policy-library` now load through
   the engine: the 1.0 -> 1.1 migration translates the legacy starter keys
   (`always_human_accounts`, `no_auto_confirm_match_types`, bare-tag/null

@@ -19,8 +19,8 @@ The decision matrix preserved exactly from the engine-internal form:
     proposed_by == actor.id                                 -> Deny(SOD_SAME_ACTOR)
     any account in always_human_accounts:
       actor.kind != human                                   -> RequireHumanApproval(ACCOUNT_FORCED_HUMAN)
-    actor.kind == engine and amount_usd > materiality       -> RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)
-    actor.kind == engine and match_type in no_auto_confirm  -> RequireHumanApproval(STRATEGY_REQUIRES_HUMAN)
+    actor.kind != human and amount_usd > materiality        -> RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)
+    actor.kind != human and match_type in no_auto_confirm   -> RequireHumanApproval(STRATEGY_REQUIRES_HUMAN)
     source == llm and actor.kind == llm                     -> Deny(SOD_SAME_ACTOR) [defense in depth]
     amount_usd > materiality and not rationale              -> Deny(MISSING_RATIONALE)
 
@@ -206,15 +206,15 @@ def evaluate(
         if (accounts_set & config.always_human_accounts) and actor.kind != _HUMAN:
             return RequireHumanApproval(config.clauses[PolicyReason.ACCOUNT_FORCED_HUMAN])
 
-        # 4. Materiality cap on auto-confirm. Per-entity override applies
-        # when the match carries an entity_id with a custom threshold;
-        # otherwise the global default kicks in.
+        # 4. Materiality cap on non-human confirms (engine and llm actors).
+        # Per-entity override applies when the match carries an entity_id
+        # with a custom threshold; otherwise the global default kicks in.
         threshold = _effective_materiality(match, config)
-        if actor.kind == _ENGINE and match.amount_usd > threshold:
+        if actor.kind != _HUMAN and match.amount_usd > threshold:
             return RequireHumanApproval(config.clauses[PolicyReason.MATERIALITY_OVER_THRESHOLD])
 
-        # 5. Strategies the spec says never auto-confirm.
-        if actor.kind == _ENGINE and match.match_type in config.no_auto_confirm_match_types:
+        # 5. Strategies the spec says never auto-confirm (non-human actors).
+        if actor.kind != _HUMAN and match.match_type in config.no_auto_confirm_match_types:
             # Per-match-type strategy clause; falls back to the generic
             # STRATEGY_REQUIRES_HUMAN if the specific one wasn't built.
             clause = config.strategy_clauses_by_match_type.get(
