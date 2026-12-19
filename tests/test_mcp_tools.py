@@ -227,6 +227,27 @@ async def test_human_above_threshold_with_rationale_succeeds(mcp_app):
     assert out["match"]["id"] == target.id
 
 
+async def test_llm_reject_above_threshold_returns_approval_envelope(mcp_app):
+    """#85: an llm: actor rejecting above materiality gets an approval envelope;
+    the match stays proposed."""
+    app, service = mcp_app
+    auth.set_actor_id("engine:v1")
+    await _call_json(app, "run_recon_pass", {})
+    target = next(
+        m
+        for m in service.list_matches(state=MatchState.PROPOSED_MATCH.value)
+        if m.amount_usd > service.policy.cap
+    )
+    auth.set_actor_id("llm:sess-1")
+    out = await _call_json(app, "reject_match", {"match_id": target.id, "rationale": "looks wrong"})
+    assert out.get("requires_human_approval") is True
+    assert out["policy_violation"]["reason"] in {
+        "MATERIALITY_OVER_THRESHOLD",
+        "ACCOUNT_FORCED_HUMAN",
+    }
+    assert out["match"]["state"] == "PROPOSED_MATCH"
+
+
 # === Resources ================================================================
 
 

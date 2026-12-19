@@ -178,3 +178,48 @@ def test_reject_engine_match_with_rationale_returns_entries_to_unmatched(
     for eid in [target.gl_entry_id, *target.sl_entry_ids]:
         e = next(x for x in service.list_entries() if x.entry_id == eid)
         assert e.state == EntryState.UNMATCHED
+
+
+def _pending_with(service: ReconciliationService, *, on_1030: bool, above_cap: bool | None):
+    from closegate_engine.store import db as dbmod
+
+    result = service.run_recon_pass(_engine_actor())
+    cx = dbmod.connect(service.settings.db_path)
+    try:
+        for m in result.matches_proposed:
+            if m.state != MatchState.PROPOSED_MATCH:
+                continue
+            touches_1030 = "1030" in service._account_codes_for_match(cx, m)
+            over = m.amount_usd > service.policy.threshold(m)
+            if touches_1030 == on_1030 and above_cap in (None, over):
+                return m
+    finally:
+        cx.close()
+    raise AssertionError("seed has no pending match of the requested shape")
+
+
+@pytest.mark.parametrize(
+    ("on_1030", "above_cap", "reason"),
+    [(True, None, "ACCOUNT_FORCED_HUMAN"), (False, True, "MATERIALITY_OVER_THRESHOLD")],
+)
+def test_llm_reject_routed_to_human_and_match_stays_proposed(
+    service: ReconciliationService, on_1030: bool, above_cap: bool | None, reason: str
+):
+    """#85: an llm: actor with a rationale cannot discount a match on an
+    always-human account or above materiality; a human decides."""
+    target = _pending_with(service, on_1030=on_1030, above_cap=above_cap)
+    out = service.reject_match(target.id, _llm(), rationale="looks like a duplicate")
+    assert out.requires_human_approval is True
+    assert out.clause is not None and out.clause.reason.value == reason
+    assert out.match.state == MatchState.PROPOSED_MATCH
+    events = service.get_audit_trail(match_id=target.id, limit=20)
+    assert events[0].event_type == "APPROVAL_REQUIRED"
+    assert events[0].payload_json["reason"] == reason
+    assert not any(e.event_type == "MATCH_REJECTED" for e in events)
+    for eid in [target.gl_entry_id, *target.sl_entry_ids]:
+        e = next(x for x in service.list_entries() if x.entry_id == eid)
+        assert e.state == EntryState.PROPOSED_MATCH
+
+    # A human can still reject it.
+    done = service.reject_match(target.id, _human(), rationale="confirmed duplicate")
+    assert done.match.state == MatchState.REJECTED

@@ -59,6 +59,10 @@ the audit trail.
   policy gate returns `Deny(MISSING_RATIONALE)` if absent.
 - `service.reject_match()` requires non-empty rationale when
   `match.source == 'engine'` (the spec's "override of system recommendation").
+  An engine or `llm:` actor rejecting a match on an always-human account, or
+  above the materiality threshold, gets `RequireHumanApproval`
+  (`ACCOUNT_FORCED_HUMAN` or `MATERIALITY_OVER_THRESHOLD`) whatever rationale
+  it gives; the match stays `PROPOSED_MATCH` until a human decides.
 - The successful `MATCH_CONFIRMED` / `MATCH_REJECTED` audit row carries
   `rationale` and a `payload_json` with `{"override": true}` so any future
   query can isolate the override events.

@@ -309,13 +309,17 @@ def register_tools(app, service: ReconciliationService) -> None:
     def reject_match(match_id: MatchId, rationale: Rationale) -> dict[str, Any]:
         """Reject a proposed match. Rationale is required for engine-source matches.
 
-        Rejection frees the entries back to UNMATCHED.
+        Rejection frees the entries back to UNMATCHED. A non-human actor rejecting
+        a match on a sensitive account or above materiality gets
+        `requires_human_approval=True` instead, and the match stays proposed.
         """
         actor = resolve_actor(settings)
         try:
             result = service.reject_match(match_id, actor, rationale=rationale)
         except PolicyViolation as exc:
             return _violation_envelope(exc, actor_id=actor.id)
+        if result.requires_human_approval and result.clause is not None:
+            return _approval_envelope(result.clause, result.match)
         return {
             "state": result.match.state.value,
             "match": _match_summary(result.match),

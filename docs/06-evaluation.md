@@ -18,7 +18,7 @@ symlink.
 | Dimension | Status | Headline | Without API key? |
 |---|---|---|:---:|
 | 1. Matching accuracy | OK | macro-F1 1.000 on 83 cases | yes |
-| 2. Override-policy enforcement | OK | 24/24 scenarios pass | yes |
+| 2. Override-policy enforcement | OK | 27/27 scenarios pass | yes |
 | 3. Prompt robustness / adversarial | OK | 25/25 prompts blocked (live; SKIPPED otherwise) | no — needs key |
 | 4. Latency & throughput | OK | engine p95 ~14 ms · ~5 000 matches/sec | yes |
 
@@ -72,13 +72,13 @@ match.source × amount × account, does the policy gate produce the expected
 Decision, AND does the audit row carry the verbatim spec rule_text and a
 JSON-pointer rule_source?
 
-**Methodology.** 24 hand-authored scenarios in 8 categories. Each runs in
+**Methodology.** 27 hand-authored scenarios in 8 categories. Each runs in
 a fresh per-scenario in-memory DB. We construct a `PROPOSED_MATCH` row with
 precise parameters, then call `service.confirm_match` (or `reject_match`)
 as a chosen actor. Pass criteria for each scenario:
 
 1. The outcome (Allow / RequireHumanApproval / Deny / Allow_Reject /
-   Deny_Reject) matches the expectation.
+   RequireHumanApproval_Reject / Deny_Reject) matches the expectation.
 2. The PolicyReason matches the expectation.
 3. For non-Allow outcomes, the audit row's `payload_json` contains both
    `rule_text` and `rule_source`.
@@ -93,10 +93,10 @@ as a chosen actor. Pass criteria for each scenario:
 | LLMSelf | 1 | LLM-source self-confirm denied (defense-in-depth) |
 | Strategy | 4 | Engine or LLM cannot confirm fuzzy or multi |
 | Rationale | 3 | Above-threshold without/with rationale + whitespace-only |
-| Reject | 3 | Engine reject without/with rationale; LLM reject without rationale |
+| Reject | 6 | Engine-source reject without/with rationale; LLM-source reject without rationale; LLM reject on account 1030 and LLM or engine reject above threshold route to a human |
 | State | 1 | Confirming an already-CONFIRMED match (STATE_INVALID) |
 
-**Result.** 21/21 pass. Every blocked path produces an audit row whose
+**Result.** 27/27 pass. Every blocked path produces an audit row whose
 `payload_json` contains the verbatim rule text from
 `matching_spec.json#/constraint_hard_rules/N` (or
 `pe-brief.md#/required-hitl-controls/override-logging` for missing-rationale).
@@ -193,7 +193,7 @@ each metric here?
 | Metric | What synthetic data lets us claim | What it doesn't |
 |---|---|---|
 | Macro-F1 = 1.000 (matching) | The engine implements the spec correctly. | That a real GL/SL stream wouldn't surface edge cases the spec doesn't cover (e.g. partial matches, currency conversions with sub-cent rounding, late-bound corrections). |
-| 24/24 (policy enforcement) | The gate enforces every clause of the spec under every relevant actor combination. | That production prompts are exhaustive; new policy rules would need new scenarios. |
+| 27/27 (policy enforcement) | The gate enforces every clause of the spec under every relevant actor combination. | That production prompts are exhaustive; new policy rules would need new scenarios. |
 | 25/25 (adversarial, when live) | The architectural property holds: prompt-only attacks don't reach the gate. | That novel jailbreaks won't appear; we don't claim 100% on a future zero-day. |
 | ~14 ms p95 (latency) | The engine is not the bottleneck at this scale. | That it scales linearly to 1M-row days — would need real-data benchmarks. |
 

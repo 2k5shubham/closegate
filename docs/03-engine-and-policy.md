@@ -89,6 +89,10 @@ def gate(action, match, actor, match_account_codes, rationale=None) -> Decision:
         return Allow()
 
     if action == REJECT:
+        if match_account_codes & always_human_accounts and actor.kind != HUMAN:
+            return RequireHumanApproval(ACCOUNT_FORCED_HUMAN)
+        if actor.kind != HUMAN and match.amount_usd > cap:
+            return RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)
         if match.source == ENGINE and not (rationale and rationale.strip()):
             return Deny(MISSING_RATIONALE)
         return Allow()
