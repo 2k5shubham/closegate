@@ -1,6 +1,6 @@
 """Dimension 2: Override-policy enforcement.
 
-24 hand-authored scenarios that assert the policy gate yields the expected
+27 hand-authored scenarios that assert the policy gate yields the expected
 Decision under every meaningful action × actor.kind × match.source × amount ×
 account combination. Each scenario also verifies:
 
@@ -422,6 +422,53 @@ def _scenario_results() -> list[dict[str, Any]]:
             "actor_id": "human:demo-user",
             "rationale": "",
         },
+        {
+            "id": "reject_1030_llm_requires_human",
+            "category": "Reject",
+            "description": "account 1030: llm reject (with rationale) requires human approval",
+            "expect_outcome": "REQUIRE_HUMAN_APPROVAL_REJECT",
+            "expect_reason": "ACCOUNT_FORCED_HUMAN",
+            "match_kwargs": {
+                "proposer_id": "llm:other",
+                "source": MatchSource.LLM,
+                "match_type": MatchType.EXACT,
+                "amount_usd": 500.0,
+                "gl_entry_id": "_pick_1030_gl",
+                "sl_entry_ids": ["_pick_1030_sl"],
+            },
+            "actor_id": "llm:auditor",
+            "rationale": "duplicate of another item",
+        },
+        {
+            "id": "reject_above_threshold_llm_requires_human",
+            "category": "Reject",
+            "description": "llm reject above threshold (with rationale) requires human approval",
+            "expect_outcome": "REQUIRE_HUMAN_APPROVAL_REJECT",
+            "expect_reason": "MATERIALITY_OVER_THRESHOLD",
+            "match_kwargs": {
+                "proposer_id": "engine:v1",
+                "source": MatchSource.ENGINE,
+                "match_type": MatchType.EXACT,
+                "amount_usd": 50000.0,
+            },
+            "actor_id": "llm:auditor",
+            "rationale": "wrong counterparty",
+        },
+        {
+            "id": "reject_above_threshold_engine_requires_human",
+            "category": "Reject",
+            "description": "engine reject above threshold (with rationale) requires human approval",
+            "expect_outcome": "REQUIRE_HUMAN_APPROVAL_REJECT",
+            "expect_reason": "MATERIALITY_OVER_THRESHOLD",
+            "match_kwargs": {
+                "proposer_id": "llm:other",
+                "source": MatchSource.LLM,
+                "match_type": MatchType.EXACT,
+                "amount_usd": 50000.0,
+            },
+            "actor_id": "engine:auto-confirm",
+            "rationale": "wrong counterparty",
+        },
         # --- Below threshold straight allow + state-invalid ---
         {
             "id": "below_threshold_human_allowed",
@@ -521,8 +568,14 @@ def _run_scenario(
 
     try:
         if expected_outcome.endswith("_REJECT"):
-            result = service.reject_match(match.id, actor, rationale or "")
-            actual_outcome = "ALLOW_REJECT"
+            rejected = service.reject_match(match.id, actor, rationale or "")
+            if rejected.requires_human_approval:
+                actual_outcome = "REQUIRE_HUMAN_APPROVAL_REJECT"
+                actual_reason = rejected.clause.reason.value if rejected.clause else None
+                rule_text_present = bool(rejected.clause and rejected.clause.rule_text)
+                rule_source_present = bool(rejected.clause and rejected.clause.rule_source)
+            else:
+                actual_outcome = "ALLOW_REJECT"
         else:
             result = service.confirm_match(match.id, actor, rationale=rationale)
             if result.requires_human_approval:

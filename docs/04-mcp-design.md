@@ -11,7 +11,7 @@ client all reach the engine through it.
 | `run_recon_pass` | `{}` | `{matches_proposed, auto_confirmed, requires_approval, unmatched_gl_count, summary}` |
 | `propose_match` | `{gl_entry_id, sl_entry_ids[], match_type, rationale?}` | `{match, requires_human_approval, policy_violation?}` |
 | `confirm_match` | `{match_id, rationale?}` | `{state, match}` ∣ `{requires_human_approval, policy_violation, match}` ∣ `{policy_violation}` |
-| `reject_match` | `{match_id, rationale}` | `{state, match}` ∣ `{policy_violation}` |
+| `reject_match` | `{match_id, rationale}` | `{state, match}` ∣ `{requires_human_approval, policy_violation, match}` ∣ `{policy_violation}` |
 | `flag_exception` | `{entry_id, rationale}` | `{entry_id, state, rationale}` |
 | `investigate_exception` | `{entry_id}` | `{entry, near_misses[], suggested_actions[]}` (read-only) |
 | `generate_close_summary` | `{account_code?}` | `{scope, kpis, match_count, narrative}` (read-only) |

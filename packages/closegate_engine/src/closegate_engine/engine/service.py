@@ -78,6 +78,8 @@ class ConfirmResult:
 @dataclass
 class RejectResult:
     match: Match
+    requires_human_approval: bool = False
+    clause: PolicyClause | None = None
 
 
 @dataclass
@@ -549,7 +551,9 @@ class ReconciliationService:
     def reject_match(self, match_id: str, actor: Actor, rationale: str) -> RejectResult:
         """Reject a proposed match. Rationale required for engine-source matches.
 
-        Like confirm_match, audit rows for Deny decisions are committed before the
+        Non-human actors are routed to a human (``requires_human_approval``) when
+        the match touches an always-human account or is above materiality; the
+        match then stays PROPOSED_MATCH. Like confirm_match, audit rows for Deny decisions are committed before the
         PolicyViolation is raised.
         """
         cx = self._connect()
@@ -585,6 +589,23 @@ class ReconciliationService:
                         decision.clause.reason.value,
                         rule_text=decision.clause.rule_text,
                         rule_source=decision.clause.rule_source,
+                    )
+                elif isinstance(decision, RequireHumanApproval):
+                    # The match stays PROPOSED_MATCH until a human decides (#85).
+                    AuditRepo.write(
+                        cx,
+                        AuditEvent(
+                            actor_id=actor.id,
+                            event_type="APPROVAL_REQUIRED",
+                            match_id=match_id,
+                            rationale=rationale,
+                            payload_json=self.policy.audit_payload(
+                                match, **decision.clause.to_payload()
+                            ),
+                        ),
+                    )
+                    result = RejectResult(
+                        match=match, requires_human_approval=True, clause=decision.clause
                     )
                 else:
                     MatchRepo.transition(cx, match_id, MatchState.REJECTED, resolved_by=actor.id)

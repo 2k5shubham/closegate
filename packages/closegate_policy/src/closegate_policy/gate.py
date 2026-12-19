@@ -25,6 +25,9 @@ The decision matrix preserved exactly from the engine-internal form:
     amount_usd > materiality and not rationale              -> Deny(MISSING_RATIONALE)
 
   action=REJECT
+    any account in always_human_accounts:
+      actor.kind != human                                   -> RequireHumanApproval(ACCOUNT_FORCED_HUMAN)
+    actor.kind != human and amount_usd > materiality        -> RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)
     source == engine and not rationale                      -> Deny(MISSING_RATIONALE)
 
   action=PROPOSE                                            -> Allow
@@ -237,6 +240,15 @@ def evaluate(
         return Allow()
 
     if action == Action.REJECT:
+        # Discounting a match is a decision about the books too (#85): the
+        # same account-level and materiality routing CONFIRM applies to
+        # non-human actors applies here, whatever rationale they give.
+        accounts_set = frozenset(match_account_codes)
+        if (accounts_set & config.always_human_accounts) and actor.kind != _HUMAN:
+            return RequireHumanApproval(config.clauses[PolicyReason.ACCOUNT_FORCED_HUMAN])
+        if actor.kind != _HUMAN and match.amount_usd > _effective_materiality(match, config):
+            return RequireHumanApproval(config.clauses[PolicyReason.MATERIALITY_OVER_THRESHOLD])
+
         # Override of an engine match — rationale required.
         if match.source == _ENGINE_SOURCE and not (rationale and rationale.strip()):
             return Deny(config.clauses[PolicyReason.MISSING_RATIONALE])

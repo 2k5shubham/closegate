@@ -87,6 +87,16 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Fixed
 
+- The policy gate now applies the always-human account list and the materiality check to
+  REJECT as well as CONFIRM (#85). An engine or `llm:` actor rejecting a match on an
+  always-human account (for example 1030) returns `RequireHumanApproval(ACCOUNT_FORCED_HUMAN)`,
+  and one rejecting a match above the effective materiality threshold (global or per-entity)
+  returns `RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)`, whatever rationale it gives.
+  Before, any `llm:` actor with a rationale could discount such a match. `reject_match` writes
+  an `APPROVAL_REQUIRED` audit row and leaves the match proposed; the MCP tool returns the
+  approval envelope. Human rejects are unchanged. The policy-enforcement eval gains three
+  reject scenarios (27 in total).
+
 - The policy gate now routes `llm:` actors to a human the same way it routes engine actors
   (#2). An `llm:` confirm of a match above the effective materiality threshold (global or
   per-entity) returns `RequireHumanApproval(MATERIALITY_OVER_THRESHOLD)` whatever rationale it

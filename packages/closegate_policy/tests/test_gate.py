@@ -379,6 +379,110 @@ def test_allow_llm_below_materiality_exact_match():
 
 
 # ---------------------------------------------------------------------------
+# REJECT gets the same account and materiality routing as CONFIRM (#85)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", ["llm", "engine"])
+@pytest.mark.parametrize("rationale", [None, "duplicate of another item"])
+def test_reject_always_human_account_non_human_routed(kind, rationale):
+    """A non-human actor cannot discount a match on an always-human account,
+    whatever rationale it gives."""
+    decision = evaluate(
+        action=Action.REJECT,
+        match=_match(source="llm", proposed_by="llm:other", amount_usd="500"),
+        actor=_actor(id=f"{kind}:x", kind=kind),
+        match_account_codes=frozenset({"1030"}),
+        rationale=rationale,
+        config=_config(),
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.ACCOUNT_FORCED_HUMAN
+
+
+@pytest.mark.parametrize("kind", ["llm", "engine"])
+@pytest.mark.parametrize("rationale", [None, "ok"])
+def test_reject_above_materiality_non_human_routed(kind, rationale):
+    """A non-human actor rejecting above materiality is routed to a human."""
+    decision = evaluate(
+        action=Action.REJECT,
+        match=_match(amount_usd="50000"),
+        actor=_actor(id=f"{kind}:x", kind=kind),
+        match_account_codes=frozenset({"2010"}),
+        rationale=rationale,
+        config=_config(),
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.MATERIALITY_OVER_THRESHOLD
+
+
+def test_reject_per_entity_threshold_llm_routed():
+    """The per-entity threshold applies to REJECT as it does to CONFIRM."""
+    config = PolicyConfig(
+        **{**_config().__dict__, "entity_materiality_overrides": {"JP-SUB": Decimal("1000")}}
+    )
+    match = MatchContext(
+        match_id="MATCH-1",
+        state="PROPOSED_MATCH",
+        proposed_by="engine:v1",
+        source="engine",
+        match_type="exact_match",
+        amount_usd=Decimal("1500"),
+        entity_id="JP-SUB",
+    )
+    decision = evaluate(
+        action=Action.REJECT,
+        match=match,
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"1020"}),
+        rationale="ok",
+        config=config,
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.MATERIALITY_OVER_THRESHOLD
+
+
+def test_reject_forced_account_fires_before_materiality():
+    decision = evaluate(
+        action=Action.REJECT,
+        match=_match(amount_usd="50000"),
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"1030"}),
+        rationale="ok",
+        config=_config(),
+    )
+    assert isinstance(decision, RequireHumanApproval)
+    assert decision.clause.reason == PolicyReason.ACCOUNT_FORCED_HUMAN
+
+
+@pytest.mark.parametrize(("accounts", "amount"), [({"1030"}, "500"), ({"2010"}, "50000")])
+def test_reject_human_not_routed(accounts, amount):
+    """Humans may still reject on sensitive accounts and above materiality."""
+    decision = evaluate(
+        action=Action.REJECT,
+        match=_match(amount_usd=amount),
+        actor=_actor(id="human:alice", kind="human"),
+        match_account_codes=frozenset(accounts),
+        rationale="wrong counterparty",
+        config=_config(),
+    )
+    assert isinstance(decision, Allow)
+
+
+def test_reject_llm_below_materiality_ordinary_account_allowed():
+    """Below materiality on an ordinary account, an LLM reject is unchanged."""
+    decision = evaluate(
+        action=Action.REJECT,
+        match=_match(amount_usd="500"),
+        actor=_actor(**_LLM_ACTOR),
+        match_account_codes=frozenset({"2010"}),
+        rationale="wrong counterparty",
+        config=_config(),
+    )
+    assert isinstance(decision, Allow)
+
+
+# ---------------------------------------------------------------------------
 # Decision precedence — earlier checks fire first
 # ---------------------------------------------------------------------------
 
