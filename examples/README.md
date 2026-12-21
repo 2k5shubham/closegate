@@ -15,6 +15,7 @@ API key.
 | [Mastra (TypeScript)](../templates/mastra-recon/) | `MCPClient` from `@mastra/mcp`, an Agent `beforeToolCall` hook | `cd templates/mastra-recon && npm install && npm run demo` | yes: tools listed and executed through `MCPClient` (no agent loop) |
 | [Slack HITL via webhook](slack-hitl-webhook/) | Agent refused, escalates; the engine outbox posts a Block Kit card to a Slack Incoming Webhook; a human approves under their own identity | `SLACK_WEBHOOK_URL=... uv run python examples/slack-hitl-webhook/demo.py` | yes: local webhook receiver, full flow, audit trail checked |
 | [SIEM audit export](siem-audit-export/) | `audit_events` as ECS-style JSON Lines, with an incremental cursor, for Splunk, Datadog or Elastic | `uv run python examples/siem-audit-export/export_audit_jsonl.py --db data/recon.db` | yes: smoke script, plus unit tests in the default `pytest` run |
+| [Event-contract hook](event-contract-hook/) | `PreToolUse` tool-call gate for simulated event-contract orders (`notional_usd` materiality, `require_approval`, wildcard deny) | `bash examples/event-contract-hook/e2e.sh` | yes: offline `e2e.sh` against local HTTP gate + audit-row check |
 
 Run every smoke test:
 
