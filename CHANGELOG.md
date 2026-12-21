@@ -96,6 +96,11 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Fixed
 
+- `make skill-sync` now renders `.claude/skills/recon-operator/SKILL.md` instead of copying it
+  (#117): the override policy and hard rules are filled in from the seed spec with the
+  runtime's loader, `$<digit>` is escaped so Claude Code does not read `$0.18` as an argument,
+  the description says when to use it, and the extra fields sit under `metadata:`.
+  `tests/test_skill_sync.py` compares the committed copy with the render.
 - Corrected the MCP tool count and GitHub installation instructions on the docs home page, FAQs and architecture guides (#25).
 
 - The policy gate now applies the always-human account list and the materiality check to
