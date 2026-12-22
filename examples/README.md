@@ -17,6 +17,7 @@ API key.
 | [JSON webhook notifier (m9m)](json-webhook-notifier/) | Generic `ApprovalNotifier` that POSTs `approval.notify` / `escalation.notify` JSON to any URL (with `X-API-Key` and an m9m email-forwarding workflow) | `CLOSEGATE_NOTIFY_WEBHOOK_URL=... uv run python examples/json-webhook-notifier/demo.py` | yes: local HTTP receiver, `X-API-Key`, both envelopes, non-2xx retry signal |
 | [SIEM audit export](siem-audit-export/) | `audit_events` as ECS-style JSON Lines, with an incremental cursor, for Splunk, Datadog or Elastic | `uv run python examples/siem-audit-export/export_audit_jsonl.py --db data/recon.db` | yes: smoke script, plus unit tests in the default `pytest` run |
 | [Event-contract hook](event-contract-hook/) | `PreToolUse` tool-call gate for simulated event-contract orders (`notional_usd` materiality, `require_approval`, wildcard deny) | `bash examples/event-contract-hook/e2e.sh` | yes: offline `e2e.sh` against local HTTP gate + audit-row check |
+| [OrmAI ledger gate](ormai-ledger/) | `PreToolUse` tool-call gate in front of an OrmAI-shaped SQLite MCP server (`read` pass, `db.create` materiality/1030/unreadable, `db.update` held, `db.delete` denied) | `bash examples/ormai-ledger/e2e.sh` | yes: offline `e2e.sh` against local HTTP gate + audit-row check |
 
 Run every smoke test:
 
