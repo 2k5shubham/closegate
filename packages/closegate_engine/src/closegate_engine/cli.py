@@ -1449,7 +1449,8 @@ def toolgate_pending(
     """List tool calls waiting for a human approval."""
     from closegate_engine.toolgate import ToolGate
 
-    rows = ToolGate(load_settings()).pending()
+    with ToolGate(load_settings()) as gate:
+        rows = gate.pending()
     if json_output:
         typer.echo(json.dumps(rows, indent=2, default=str))
         return
@@ -1489,7 +1490,8 @@ def toolgate_approve(
 
     approver = os.environ.get("CLOSEGATE_ACTOR_ID", "")
     try:
-        audit_id = ToolGate(load_settings()).approve(request_id, approver, rationale)
+        with ToolGate(load_settings()) as gate:
+            audit_id = gate.approve(request_id, approver, rationale)
     except (ToolGateError, ActorSuspended) as exc:
         console.print(f"[red]✗[/red] {exc}")
         raise typer.Exit(code=1) from exc

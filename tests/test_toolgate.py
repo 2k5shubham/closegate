@@ -356,3 +356,21 @@ def test_toolgate_client_parses_response_and_errors(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", fail_urlopen)
     with pytest.raises(ToolGateError, match="HTTP 503"):
         client.decide("mcp__ledger__post_journal", {"amount": 10})
+
+
+def test_multi_thread_use_and_close(settings: EngineSettings):
+    from concurrent.futures import ThreadPoolExecutor
+
+    g = ToolGate(settings, load_map(EXAMPLE_MAP))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: g.decide(_call("journal-small")).decision, range(4)))
+    assert results == ["allow"] * 4
+    g.close()
+    assert g.decide(_call("journal-small")).decision == "allow"
+    g.close()
+
+
+def test_toolgate_client_rejects_non_http_schemes():
+    for bad in ("file:///etc/passwd", "ftp://example.com/gate", "not-a-url"):
+        with pytest.raises(ToolGateError, match="http:// or https://"):
+            ToolGateClient(bad, AGENT)

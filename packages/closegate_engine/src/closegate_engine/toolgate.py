@@ -41,6 +41,7 @@ import secrets
 import sqlite3
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -364,8 +365,9 @@ def _ensure_actor(cx: sqlite3.Connection, actor_id: str) -> None:
 class ToolGate:
     """Decides tool calls and writes one audit row per decision.
 
-    Safe to keep open across calls: each thread reuses one SQLite connection
-    and ``apply_schema`` runs once on first use instead of on every call.
+    Safe to keep open across calls and threads: one SQLite connection
+    (``check_same_thread=False``) is guarded by an ``RLock`` and
+    ``apply_schema`` runs once on first use instead of on every call.
     """
 
     def __init__(self, settings: EngineSettings, gate_map: ToolGateMap | None = None):
@@ -375,32 +377,27 @@ class ToolGate:
         self.gate_map = gate_map
         if gate_map is None and settings.tool_gate_map is not None:
             self.gate_map = load_map(settings.tool_gate_map)
-        self._local = threading.local()
-        self._conns_lock = threading.Lock()
-        self._conns: list[sqlite3.Connection] = []
+        self._lock = threading.RLock()
+        self._cx: sqlite3.Connection | None = None
         self._schema_ready = False
 
     def _connect(self) -> sqlite3.Connection:
-        cx: sqlite3.Connection | None = getattr(self._local, "cx", None)
-        if cx is not None:
-            return cx
-        cx = dbmod.connect(self.settings.db_path)
-        with self._conns_lock:
+        with self._lock:
+            if self._cx is not None:
+                return self._cx
+            cx = dbmod.connect(self.settings.db_path, check_same_thread=False)
             if not self._schema_ready:
                 dbmod.apply_schema(cx)
                 self._schema_ready = True
-            self._conns.append(cx)
-        self._local.cx = cx
-        return cx
+            self._cx = cx
+            return cx
 
     def close(self) -> None:
-        """Close all SQLite connections opened by this ToolGate."""
-        with self._conns_lock:
-            for cx in self._conns:
-                cx.close()
-            self._conns.clear()
-        if hasattr(self._local, "cx"):
-            delattr(self._local, "cx")
+        """Close the shared SQLite connection opened by this ToolGate."""
+        with self._lock:
+            if self._cx is not None:
+                self._cx.close()
+                self._cx = None
 
     def __enter__(self) -> ToolGate:
         return self
@@ -436,69 +433,70 @@ class ToolGate:
             "rule_source": source,
             "detail": detail,
         }
-        cx = self._connect()
-        with dbmod.tx(cx):
-            actor_id = call.actor_id
-            try:
-                derive_actor_kind(actor_id)
-            except ValueError:
-                actor_id = "engine:v1"  # unknown prefix: attribute the denial to the gate
-                payload["asserted_actor"] = call.actor_id
-            _ensure_actor(cx, actor_id)
-            # Operator kill switch (#81), read in this transaction: a suspended
-            # actor is denied whatever the map says, and cannot use an approval.
-            record = ActorRepo.get_record(cx, actor_id)
-            if record is not None and record.is_suspended:
-                clause = ACTOR_SUSPENDED_CLAUSE
-                decision, reason = "deny", clause.reason.value
-                text, source = clause.rule_text, clause.rule_source
-                detail = (
-                    f"{actor_id} was suspended by {record.suspended_by} at "
-                    f"{record.suspended_at}: {record.suspension_reason}"
-                )
-                payload.update(
-                    gate_decision=payload["decision"],
-                    gate_reason=payload["reason"],
-                    decision=decision,
-                    reason=reason,
-                    rule_text=text,
-                    rule_source=source,
-                    detail=detail,
-                    suspended_actor=actor_id,
-                )
-            request_id: str | None = None
-            if decision == "requires_human_approval":
-                approved = _usable_approval(cx, call.fingerprint, now)
-                if approved is not None:
-                    decision, reason = "allow", APPROVED_BY_HUMAN
-                    detail = f"A human approved request {approved}; this use consumes it."
+        with self._lock:
+            cx = self._connect()
+            with dbmod.tx(cx):
+                actor_id = call.actor_id
+                try:
+                    derive_actor_kind(actor_id)
+                except ValueError:
+                    actor_id = "engine:v1"  # unknown prefix: attribute the denial to the gate
+                    payload["asserted_actor"] = call.actor_id
+                _ensure_actor(cx, actor_id)
+                # Operator kill switch (#81), read in this transaction: a suspended
+                # actor is denied whatever the map says, and cannot use an approval.
+                record = ActorRepo.get_record(cx, actor_id)
+                if record is not None and record.is_suspended:
+                    clause = ACTOR_SUSPENDED_CLAUSE
+                    decision, reason = "deny", clause.reason.value
+                    text, source = clause.rule_text, clause.rule_source
+                    detail = (
+                        f"{actor_id} was suspended by {record.suspended_by} at "
+                        f"{record.suspended_at}: {record.suspension_reason}"
+                    )
                     payload.update(
+                        gate_decision=payload["decision"],
+                        gate_reason=payload["reason"],
                         decision=decision,
                         reason=reason,
+                        rule_text=text,
+                        rule_source=source,
                         detail=detail,
-                        approval_request_id=approved,
-                        gate_reason=payload["reason"],
+                        suspended_actor=actor_id,
                     )
-                else:
-                    request_id = _open_request(cx, call.fingerprint) or (
-                        "tcr_" + secrets.token_hex(6)
-                    )
-                    payload["request_id"] = request_id
-            event_type = {
-                "allow": EVENT_ALLOWED,
-                "deny": EVENT_DENIED,
-                "requires_human_approval": EVENT_APPROVAL_REQUIRED,
-            }[decision]
-            audit_id = AuditRepo.write(
-                cx,
-                AuditEvent(
-                    actor_id=actor_id,
-                    session_id=call.session_id,
-                    event_type=event_type,
-                    rationale=detail or None,
-                    payload_json=payload,
-                ),
-            )
+                request_id: str | None = None
+                if decision == "requires_human_approval":
+                    approved = _usable_approval(cx, call.fingerprint, now)
+                    if approved is not None:
+                        decision, reason = "allow", APPROVED_BY_HUMAN
+                        detail = f"A human approved request {approved}; this use consumes it."
+                        payload.update(
+                            decision=decision,
+                            reason=reason,
+                            detail=detail,
+                            approval_request_id=approved,
+                            gate_reason=payload["reason"],
+                        )
+                    else:
+                        request_id = _open_request(cx, call.fingerprint) or (
+                            "tcr_" + secrets.token_hex(6)
+                        )
+                        payload["request_id"] = request_id
+                event_type = {
+                    "allow": EVENT_ALLOWED,
+                    "deny": EVENT_DENIED,
+                    "requires_human_approval": EVENT_APPROVAL_REQUIRED,
+                }[decision]
+                audit_id = AuditRepo.write(
+                    cx,
+                    AuditEvent(
+                        actor_id=actor_id,
+                        session_id=call.session_id,
+                        event_type=event_type,
+                        rationale=detail or None,
+                        payload_json=payload,
+                    ),
+                )
         return ToolDecision(
             decision=decision,
             reason=reason,
@@ -513,24 +511,25 @@ class ToolGate:
 
     def pending(self) -> list[dict[str, Any]]:
         """Requests waiting for a human, oldest first."""
-        cx = self._connect()
-        approved = {_payload(r).get("request_id") for r in _rows(cx, EVENT_APPROVED)}
-        seen: dict[str, dict[str, Any]] = {}
-        for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
-            p = _payload(row)
-            rid = p.get("request_id")
-            if rid and rid not in approved and rid not in seen:
-                seen[rid] = {
-                    "request_id": rid,
-                    "audit_id": row["id"],
-                    "ts": row["ts"],
-                    "actor_id": row["actor_id"],
-                    "tool_name": p.get("tool_name"),
-                    "tool_input": p.get("tool_input"),
-                    "reason": p.get("reason"),
-                    "detail": p.get("detail"),
-                }
-        return list(seen.values())
+        with self._lock:
+            cx = self._connect()
+            approved = {_payload(r).get("request_id") for r in _rows(cx, EVENT_APPROVED)}
+            seen: dict[str, dict[str, Any]] = {}
+            for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
+                p = _payload(row)
+                rid = p.get("request_id")
+                if rid and rid not in approved and rid not in seen:
+                    seen[rid] = {
+                        "request_id": rid,
+                        "audit_id": row["id"],
+                        "ts": row["ts"],
+                        "actor_id": row["actor_id"],
+                        "tool_name": p.get("tool_name"),
+                        "tool_input": p.get("tool_input"),
+                        "reason": p.get("reason"),
+                        "detail": p.get("detail"),
+                    }
+            return list(seen.values())
 
     def approve(self, request_id: str, approver_id: str, rationale: str) -> int:
         """Record a human approval for ``request_id``. Returns the audit row id."""
@@ -538,39 +537,42 @@ class ToolGate:
             raise ToolGateError("Only a human: actor can approve a tool call.")
         if not rationale.strip():
             raise ToolGateError("An approval needs a rationale.")
-        cx = self._connect()
-        with actor_tx(cx, approver_id, action="toolgate_approve"):
-            requests = [
-                (row, _payload(row))
-                for row in _rows(cx, EVENT_APPROVAL_REQUIRED)
-                if _payload(row).get("request_id") == request_id
-            ]
-            if not requests:
-                raise ToolGateError(f"No tool-call request {request_id!r}.")
-            if any(_payload(r).get("request_id") == request_id for r in _rows(cx, EVENT_APPROVED)):
-                raise ToolGateError(f"Request {request_id!r} is already approved.")
-            row, p = requests[-1]
-            if row["actor_id"] == approver_id:
-                raise ToolGateError("The actor that requested a call cannot approve it.")
-            _ensure_actor(cx, approver_id)
-            expires = gate_now_utc() + APPROVAL_TTL
-            audit_id = AuditRepo.write(
-                cx,
-                AuditEvent(
-                    actor_id=approver_id,
-                    event_type=EVENT_APPROVED,
-                    rationale=rationale,
-                    payload_json={
-                        "request_id": request_id,
-                        "fingerprint": p["fingerprint"],
-                        "tool_name": p["tool_name"],
-                        "requested_by": row["actor_id"],
-                        "request_audit_id": row["id"],
-                        "expires_at": expires.isoformat(),
-                    },
-                ),
-            )
-            return audit_id
+        with self._lock:
+            cx = self._connect()
+            with actor_tx(cx, approver_id, action="toolgate_approve"):
+                requests = [
+                    (row, _payload(row))
+                    for row in _rows(cx, EVENT_APPROVAL_REQUIRED)
+                    if _payload(row).get("request_id") == request_id
+                ]
+                if not requests:
+                    raise ToolGateError(f"No tool-call request {request_id!r}.")
+                if any(
+                    _payload(r).get("request_id") == request_id for r in _rows(cx, EVENT_APPROVED)
+                ):
+                    raise ToolGateError(f"Request {request_id!r} is already approved.")
+                row, p = requests[-1]
+                if row["actor_id"] == approver_id:
+                    raise ToolGateError("The actor that requested a call cannot approve it.")
+                _ensure_actor(cx, approver_id)
+                expires = gate_now_utc() + APPROVAL_TTL
+                audit_id = AuditRepo.write(
+                    cx,
+                    AuditEvent(
+                        actor_id=approver_id,
+                        event_type=EVENT_APPROVED,
+                        rationale=rationale,
+                        payload_json={
+                            "request_id": request_id,
+                            "fingerprint": p["fingerprint"],
+                            "tool_name": p["tool_name"],
+                            "requested_by": row["actor_id"],
+                            "request_audit_id": row["id"],
+                            "expires_at": expires.isoformat(),
+                        },
+                    ),
+                )
+                return audit_id
 
 
 class ToolGateClient:
@@ -584,6 +586,11 @@ class ToolGateClient:
         auth_token: str | None = None,
         timeout: float = 10.0,
     ) -> None:
+        parsed = urllib.parse.urlsplit(base_url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ToolGateError(
+                f"ToolGateClient base_url must use http:// or https://, got {base_url!r}."
+            )
         self.base_url = base_url.rstrip("/")
         self.actor_id = actor_id
         self.auth_token = auth_token
@@ -624,7 +631,9 @@ class ToolGateClient:
                 raw = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
-            raise ToolGateError(f"POST /gate/tool-call failed with HTTP {exc.code}: {detail}") from exc
+            raise ToolGateError(
+                f"POST /gate/tool-call failed with HTTP {exc.code}: {detail}"
+            ) from exc
         except (urllib.error.URLError, ValueError) as exc:
             raise ToolGateError(f"POST /gate/tool-call failed: {exc}") from exc
 
