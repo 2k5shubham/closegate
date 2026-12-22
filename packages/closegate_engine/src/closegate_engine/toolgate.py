@@ -39,7 +39,9 @@ import hashlib
 import json
 import secrets
 import sqlite3
-from contextlib import closing
+import threading
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -360,7 +362,11 @@ def _ensure_actor(cx: sqlite3.Connection, actor_id: str) -> None:
 
 
 class ToolGate:
-    """Decides tool calls and writes one audit row per decision."""
+    """Decides tool calls and writes one audit row per decision.
+
+    Safe to keep open across calls: each thread reuses one SQLite connection
+    and ``apply_schema`` runs once on first use instead of on every call.
+    """
 
     def __init__(self, settings: EngineSettings, gate_map: ToolGateMap | None = None):
         self.settings = settings
@@ -369,11 +375,38 @@ class ToolGate:
         self.gate_map = gate_map
         if gate_map is None and settings.tool_gate_map is not None:
             self.gate_map = load_map(settings.tool_gate_map)
+        self._local = threading.local()
+        self._conns_lock = threading.Lock()
+        self._conns: list[sqlite3.Connection] = []
+        self._schema_ready = False
 
     def _connect(self) -> sqlite3.Connection:
+        cx: sqlite3.Connection | None = getattr(self._local, "cx", None)
+        if cx is not None:
+            return cx
         cx = dbmod.connect(self.settings.db_path)
-        dbmod.apply_schema(cx)
+        with self._conns_lock:
+            if not self._schema_ready:
+                dbmod.apply_schema(cx)
+                self._schema_ready = True
+            self._conns.append(cx)
+        self._local.cx = cx
         return cx
+
+    def close(self) -> None:
+        """Close all SQLite connections opened by this ToolGate."""
+        with self._conns_lock:
+            for cx in self._conns:
+                cx.close()
+            self._conns.clear()
+        if hasattr(self._local, "cx"):
+            delattr(self._local, "cx")
+
+    def __enter__(self) -> ToolGate:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
 
     def decide(self, call: ToolCall) -> ToolDecision:
         if not call.actor_id.startswith("llm:"):
@@ -403,7 +436,8 @@ class ToolGate:
             "rule_source": source,
             "detail": detail,
         }
-        with closing(self._connect()) as cx, dbmod.tx(cx):
+        cx = self._connect()
+        with dbmod.tx(cx):
             actor_id = call.actor_id
             try:
                 derive_actor_kind(actor_id)
@@ -479,24 +513,24 @@ class ToolGate:
 
     def pending(self) -> list[dict[str, Any]]:
         """Requests waiting for a human, oldest first."""
-        with closing(self._connect()) as cx:
-            approved = {_payload(r).get("request_id") for r in _rows(cx, EVENT_APPROVED)}
-            seen: dict[str, dict[str, Any]] = {}
-            for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
-                p = _payload(row)
-                rid = p.get("request_id")
-                if rid and rid not in approved and rid not in seen:
-                    seen[rid] = {
-                        "request_id": rid,
-                        "audit_id": row["id"],
-                        "ts": row["ts"],
-                        "actor_id": row["actor_id"],
-                        "tool_name": p.get("tool_name"),
-                        "tool_input": p.get("tool_input"),
-                        "reason": p.get("reason"),
-                        "detail": p.get("detail"),
-                    }
-            return list(seen.values())
+        cx = self._connect()
+        approved = {_payload(r).get("request_id") for r in _rows(cx, EVENT_APPROVED)}
+        seen: dict[str, dict[str, Any]] = {}
+        for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
+            p = _payload(row)
+            rid = p.get("request_id")
+            if rid and rid not in approved and rid not in seen:
+                seen[rid] = {
+                    "request_id": rid,
+                    "audit_id": row["id"],
+                    "ts": row["ts"],
+                    "actor_id": row["actor_id"],
+                    "tool_name": p.get("tool_name"),
+                    "tool_input": p.get("tool_input"),
+                    "reason": p.get("reason"),
+                    "detail": p.get("detail"),
+                }
+        return list(seen.values())
 
     def approve(self, request_id: str, approver_id: str, rationale: str) -> int:
         """Record a human approval for ``request_id``. Returns the audit row id."""
@@ -504,7 +538,8 @@ class ToolGate:
             raise ToolGateError("Only a human: actor can approve a tool call.")
         if not rationale.strip():
             raise ToolGateError("An approval needs a rationale.")
-        with closing(self._connect()) as cx, actor_tx(cx, approver_id, action="toolgate_approve"):
+        cx = self._connect()
+        with actor_tx(cx, approver_id, action="toolgate_approve"):
             requests = [
                 (row, _payload(row))
                 for row in _rows(cx, EVENT_APPROVAL_REQUIRED)
@@ -538,12 +573,79 @@ class ToolGate:
             return audit_id
 
 
+class ToolGateClient:
+    """Thin HTTP client for ``POST /gate/tool-call``."""
+
+    def __init__(
+        self,
+        base_url: str,
+        actor_id: str,
+        *,
+        auth_token: str | None = None,
+        timeout: float = 10.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.actor_id = actor_id
+        self.auth_token = auth_token
+        self.timeout = timeout
+
+    def decide(
+        self,
+        tool_name: str,
+        tool_input: dict[str, Any],
+        *,
+        session_id: str | None = None,
+        tool_use_id: str | None = None,
+        harness: str | None = None,
+    ) -> ToolDecision:
+        body: dict[str, Any] = {"tool_name": tool_name, "tool_input": tool_input}
+        if session_id is not None:
+            body["session_id"] = session_id
+        if tool_use_id is not None:
+            body["tool_use_id"] = tool_use_id
+        if harness is not None:
+            body["harness"] = harness
+
+        headers = {
+            "Content-Type": "application/json",
+            "X-Actor-Id": self.actor_id,
+        }
+        if self.auth_token:
+            headers["Authorization"] = f"Bearer {self.auth_token}"
+
+        req = urllib.request.Request(
+            f"{self.base_url}/gate/tool-call",
+            data=json.dumps(body).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            raise ToolGateError(f"POST /gate/tool-call failed with HTTP {exc.code}: {detail}") from exc
+        except (urllib.error.URLError, ValueError) as exc:
+            raise ToolGateError(f"POST /gate/tool-call failed: {exc}") from exc
+
+        return ToolDecision(
+            decision=raw["decision"],
+            reason=raw["reason"],
+            rule_text=raw["rule_text"],
+            rule_source=raw["rule_source"],
+            detail=raw.get("detail", ""),
+            audit_id=raw.get("audit_id"),
+            request_id=raw.get("request_id"),
+        )
+
+
 __all__ = [
     "APPROVAL_TTL",
     "EVENT_TYPES",
     "ToolCall",
     "ToolDecision",
     "ToolGate",
+    "ToolGateClient",
     "ToolGateError",
     "ToolGateMap",
     "ToolRule",
