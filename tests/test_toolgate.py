@@ -374,3 +374,141 @@ def test_toolgate_client_rejects_non_http_schemes():
     for bad in ("file:///etc/passwd", "ftp://example.com/gate", "not-a-url"):
         with pytest.raises(ToolGateError, match="http:// or https://"):
             ToolGateClient(bad, AGENT)
+
+
+def test_indexed_approval_transitions_and_single_key(gate, settings):
+    from closegate_engine.toolgate import approval_key
+
+    call = _call("journal-large")
+    first = gate.decide(call)
+    assert first.request_id is not None
+
+    cx = dbmod.connect(settings.db_path)
+    try:
+        row = cx.execute(
+            "SELECT approval_key, status, approval_audit_id, consumed_audit_id "
+            "FROM toolgate_approvals WHERE request_id=?",
+            (first.request_id,),
+        ).fetchone()
+        assert row["approval_key"] == approval_key(call)
+        assert row["status"] == "PENDING"
+        assert row["approval_audit_id"] is None
+        assert row["consumed_audit_id"] is None
+
+        approve_id = gate.approve(first.request_id, "human:alice", "verified")
+        row = cx.execute(
+            "SELECT status, approval_audit_id, consumed_audit_id "
+            "FROM toolgate_approvals WHERE request_id=?",
+            (first.request_id,),
+        ).fetchone()
+        assert row["status"] == "APPROVED"
+        assert row["approval_audit_id"] == approve_id
+
+        allowed = gate.decide(call)
+        assert allowed.decision == "allow"
+        row = cx.execute(
+            "SELECT status, consumed_audit_id FROM toolgate_approvals WHERE request_id=?",
+            (first.request_id,),
+        ).fetchone()
+        assert row["status"] == "CONSUMED"
+        assert row["consumed_audit_id"] == allowed.audit_id
+    finally:
+        cx.close()
+
+
+def test_expired_approval_distinguished_from_never_existed(gate, settings):
+    # Never existed
+    fresh = gate.decide(_call("journal-large"))
+    assert fresh.decision == "requires_human_approval"
+    assert "expired" not in fresh.detail.lower()
+    assert _audit(settings)[-1]["payload"]["approval_status"] == "none"
+
+    start = datetime(2026, 4, 30, 12, 0, tzinfo=UTC)
+    with fake_now(start):
+        gate.approve(fresh.request_id, "human:alice", "ok")
+
+    with fake_now(start + APPROVAL_TTL + timedelta(minutes=1)):
+        expired = gate.decide(_call("journal-large"))
+        assert expired.decision == "requires_human_approval"
+        assert "expired" in expired.detail.lower()
+        assert fresh.request_id in expired.detail
+        assert _audit(settings)[-1]["payload"]["approval_status"] == "expired"
+
+
+def test_tampered_index_fails_closed(gate, settings):
+    from closegate_engine.toolgate import approval_key
+
+    call = _call("journal-large")
+    first = gate.decide(call)
+    other_call = _call("payment-customer-funds")
+    # Insert a bogus APPROVED index row pointing at a non-approval audit event
+    cx = dbmod.connect(settings.db_path)
+    try:
+        wrong_id = first.audit_id
+        with dbmod.tx(cx):
+            cx.execute(
+                "INSERT INTO toolgate_approvals("
+                "request_id, approval_key, request_audit_id, approval_audit_id, "
+                "requested_by, approved_by, expires_at, status"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, 'APPROVED')",
+                (
+                    "tcr_forged",
+                    approval_key(other_call),
+                    wrong_id,
+                    wrong_id,
+                    AGENT,
+                    "human:mallory",
+                    (datetime.now(UTC) + timedelta(hours=24)).isoformat(),
+                ),
+            )
+    finally:
+        cx.close()
+
+    res = gate.decide(other_call)
+    assert res.decision == "requires_human_approval"
+    assert _audit(settings)[-1]["payload"]["approval_status"] == "mismatch"
+    assert "missing or invalid" in res.detail.lower() or "disagrees" in res.detail.lower()
+
+
+def test_resetting_consumed_index_row_fails_closed(gate, settings):
+    call = _call("journal-large")
+    first = gate.decide(call)
+    gate.approve(first.request_id, "human:alice", "one-time approval")
+    allowed = gate.decide(call)
+    assert (allowed.decision, allowed.reason) == ("allow", "APPROVED_BY_HUMAN")
+
+    # Simulate bug, manual fix-up, or tampering that resets status back to APPROVED.
+    cx = dbmod.connect(settings.db_path)
+    try:
+        with dbmod.tx(cx):
+            cx.execute(
+                "UPDATE toolgate_approvals SET status='APPROVED', consumed_audit_id=NULL "
+                "WHERE request_id=?",
+                (first.request_id,),
+            )
+    finally:
+        cx.close()
+
+    retry = gate.decide(call)
+    assert retry.decision == "requires_human_approval"
+    assert _audit(settings)[-1]["payload"]["approval_status"] == "mismatch"
+    assert "already consumed" in retry.detail.lower()
+
+
+def test_backfill_migrates_pre_index_db(settings):
+    call = _call("journal-large")
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as g:
+        first = g.decide(call)
+        g.approve(first.request_id, "human:alice", "legacy approval")
+
+    # Simulate pre-index DB by clearing toolgate_approvals only
+    cx = dbmod.connect(settings.db_path)
+    try:
+        with dbmod.tx(cx):
+            cx.execute("DELETE FROM toolgate_approvals")
+    finally:
+        cx.close()
+
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as g2:
+        retry = g2.decide(call)
+        assert (retry.decision, retry.reason) == ("allow", "APPROVED_BY_HUMAN")

@@ -72,6 +72,7 @@ APPROVAL_TTL = timedelta(hours=24)
 
 Effect = Literal["read", "write", "deny"]
 DecisionKind = Literal["allow", "deny", "requires_human_approval"]
+ApprovalLookupStatus = Literal["usable", "expired", "none", "mismatch"]
 
 #: Reason codes for decisions that do not come from a policy clause.
 UNMAPPED_TOOL = "UNMAPPED_TOOL"
@@ -319,6 +320,15 @@ def _payload(row: sqlite3.Row) -> dict[str, Any]:
     return json.loads(row["payload_json"]) if row["payload_json"] else {}
 
 
+def approval_key(call: ToolCall) -> str:
+    """Derive the lookup key binding a tool call to its approval.
+
+    Kept in one place so approval-key changes (such as field scoping in #114)
+    only need to update this function.
+    """
+    return call.fingerprint
+
+
 def _rows(cx: sqlite3.Connection, event_type: str) -> list[sqlite3.Row]:
     return cx.execute(
         "SELECT * FROM audit_events WHERE event_type=? ORDER BY id", (event_type,)
@@ -329,30 +339,164 @@ def _parse_ts(value: str) -> datetime:
     return datetime.fromisoformat(value)
 
 
-def _usable_approval(cx: sqlite3.Connection, fingerprint: str, now: datetime) -> str | None:
-    """Request id of an approved, unused, unexpired request for this fingerprint."""
-    used = {
-        _payload(r).get("approval_request_id")
-        for r in _rows(cx, EVENT_ALLOWED)
-        if _payload(r).get("approval_request_id")
-    }
-    for row in reversed(_rows(cx, EVENT_APPROVED)):
+def _backfill_approval_index(cx: sqlite3.Connection) -> None:
+    """Populate ``toolgate_approvals`` once for pre-index databases."""
+    has_index = cx.execute("SELECT 1 FROM toolgate_approvals LIMIT 1").fetchone()
+    if has_index is not None:
+        return
+    has_events = cx.execute(
+        "SELECT 1 FROM audit_events WHERE event_type IN (?, ?) LIMIT 1",
+        (EVENT_APPROVAL_REQUIRED, EVENT_APPROVED),
+    ).fetchone()
+    if has_events is None:
+        return
+    used: dict[str, int] = {}
+    for row in _rows(cx, EVENT_ALLOWED):
+        rid = _payload(row).get("approval_request_id")
+        if rid and rid not in used:
+            used[str(rid)] = int(row["id"])
+    approved: dict[str, tuple[sqlite3.Row, dict[str, Any]]] = {}
+    for row in _rows(cx, EVENT_APPROVED):
         p = _payload(row)
-        if p.get("fingerprint") != fingerprint or p.get("request_id") in used:
+        rid = p.get("request_id")
+        if rid:
+            approved[str(rid)] = (row, p)
+    for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
+        p = _payload(row)
+        rid = p.get("request_id")
+        key = p.get("fingerprint")
+        if not rid or not key:
             continue
-        if now <= _parse_ts(p["expires_at"]):
-            return str(p["request_id"])
+        rid_s = str(rid)
+        app_entry = approved.get(rid_s)
+        consumed_id = used.get(rid_s)
+        if app_entry is not None:
+            app_row, app_p = app_entry
+            status = "CONSUMED" if consumed_id is not None else "APPROVED"
+            cx.execute(
+                "INSERT OR IGNORE INTO toolgate_approvals("
+                "request_id, approval_key, request_audit_id, approval_audit_id, "
+                "requested_by, approved_by, expires_at, consumed_audit_id, status"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    rid_s,
+                    str(key),
+                    int(row["id"]),
+                    int(app_row["id"]),
+                    str(row["actor_id"]),
+                    str(app_row["actor_id"]),
+                    app_p.get("expires_at"),
+                    consumed_id,
+                    status,
+                ),
+            )
+        else:
+            cx.execute(
+                "INSERT OR IGNORE INTO toolgate_approvals("
+                "request_id, approval_key, request_audit_id, approval_audit_id, "
+                "requested_by, approved_by, expires_at, consumed_audit_id, status"
+                ") VALUES (?, ?, ?, NULL, ?, NULL, NULL, NULL, 'PENDING')",
+                (rid_s, str(key), int(row["id"]), str(row["actor_id"])),
+            )
+
+
+def _verify_approval_audit(cx: sqlite3.Connection, idx_row: sqlite3.Row, key: str) -> str | None:
+    """Verify an indexed APPROVED row against ``audit_events`` by primary key.
+
+    Returns ``None`` when backed by matching audit rows, or a short mismatch
+    explanation (caller fails closed).
+    """
+    rid = idx_row["request_id"]
+    app_audit_id = idx_row["approval_audit_id"]
+    req_audit_id = idx_row["request_audit_id"]
+    if app_audit_id is None:
+        return f"Index row {rid} has no approval_audit_id."
+    app_row = cx.execute(
+        "SELECT id, event_type, actor_id, payload_json FROM audit_events WHERE id=?",
+        (app_audit_id,),
+    ).fetchone()
+    if app_row is None or app_row["event_type"] != EVENT_APPROVED:
+        return f"Index row {rid} points at missing or invalid approval audit row {app_audit_id}."
+    app_p = _payload(app_row)
+    if (
+        app_p.get("request_id") != rid
+        or app_p.get("fingerprint") != key
+        or app_p.get("expires_at") != idx_row["expires_at"]
+    ):
+        return f"Index row {rid} disagrees with approval audit row {app_audit_id}."
+    req_row = cx.execute(
+        "SELECT id, event_type, payload_json FROM audit_events WHERE id=?",
+        (req_audit_id,),
+    ).fetchone()
+    if req_row is None or req_row["event_type"] != EVENT_APPROVAL_REQUIRED:
+        return f"Index row {rid} points at missing or invalid request audit row {req_audit_id}."
+    req_p = _payload(req_row)
+    if req_p.get("request_id") != rid or req_p.get("fingerprint") != key:
+        return f"Index row {rid} disagrees with request audit row {req_audit_id}."
+    consumed_row = cx.execute(
+        "SELECT id FROM audit_events "
+        "WHERE event_type=? AND json_extract(payload_json, '$.approval_request_id')=? LIMIT 1",
+        (EVENT_ALLOWED, rid),
+    ).fetchone()
+    if consumed_row is not None:
+        return (
+            f"Index row {rid} claims APPROVED, but audit row {consumed_row['id']} "
+            "already consumed it."
+        )
     return None
 
 
-def _open_request(cx: sqlite3.Connection, fingerprint: str) -> str | None:
-    """The latest request id for this fingerprint that no human has approved yet."""
-    approved = {_payload(r).get("request_id") for r in _rows(cx, EVENT_APPROVED)}
-    for row in reversed(_rows(cx, EVENT_APPROVAL_REQUIRED)):
-        p = _payload(row)
-        if p.get("fingerprint") == fingerprint and p.get("request_id") not in approved:
-            return str(p["request_id"])
-    return None
+def _lookup_approval(
+    cx: sqlite3.Connection, key: str, now: datetime
+) -> tuple[ApprovalLookupStatus, str | None, str]:
+    """Indexed lookup for an approval matching ``key``.
+
+    Returns ``(status, request_id, detail)`` where ``status`` distinguishes:
+    - ``"usable"``: backed by matching audit rows, unused, and unexpired.
+    - ``"expired"``: an approval existed for ``key`` but has passed ``expires_at``.
+    - ``"mismatch"``: index row disagrees with ``audit_events`` (fail closed).
+    - ``"none"``: no approval has ever been recorded for ``key``.
+    """
+    rows = cx.execute(
+        "SELECT request_id, approval_key, request_audit_id, approval_audit_id, "
+        "expires_at, status FROM toolgate_approvals "
+        "WHERE approval_key=? AND status='APPROVED' ORDER BY approval_audit_id DESC",
+        (key,),
+    ).fetchall()
+    expired_hit: tuple[str, str] | None = None
+    for row in rows:
+        mismatch = _verify_approval_audit(cx, row, key)
+        if mismatch is not None:
+            return ("mismatch", str(row["request_id"]), mismatch)
+        expires_raw = row["expires_at"]
+        if not expires_raw:
+            return (
+                "mismatch",
+                str(row["request_id"]),
+                f"Index row {row['request_id']} lacks expires_at.",
+            )
+        if now <= _parse_ts(str(expires_raw)):
+            return ("usable", str(row["request_id"]), "")
+        if expired_hit is None:
+            expired_hit = (str(row["request_id"]), str(expires_raw))
+    if expired_hit is not None:
+        rid, exp = expired_hit
+        return (
+            "expired",
+            rid,
+            f"Previous approval {rid} expired at {exp}; a new approval is required.",
+        )
+    return ("none", None, "")
+
+
+def _open_request(cx: sqlite3.Connection, key: str) -> str | None:
+    """Latest request id for ``key`` that no human has approved yet (indexed)."""
+    row = cx.execute(
+        "SELECT request_id FROM toolgate_approvals "
+        "WHERE approval_key=? AND status='PENDING' ORDER BY request_audit_id DESC LIMIT 1",
+        (key,),
+    ).fetchone()
+    return str(row["request_id"]) if row is not None else None
 
 
 def _ensure_actor(cx: sqlite3.Connection, actor_id: str) -> None:
@@ -388,6 +532,7 @@ class ToolGate:
             cx = dbmod.connect(self.settings.db_path, check_same_thread=False)
             if not self._schema_ready:
                 dbmod.apply_schema(cx)
+                _backfill_approval_index(cx)
                 self._schema_ready = True
             self._cx = cx
             return cx
@@ -421,10 +566,11 @@ class ToolGate:
             decision, reason, text, source, detail = _evaluate(call, self.gate_map, self.policy)
 
         now = gate_now_utc()
+        key = approval_key(call)
         payload: dict[str, Any] = {
             "tool_name": call.tool_name,
             "tool_input": call.tool_input,
-            "fingerprint": call.fingerprint,
+            "fingerprint": key,
             "tool_use_id": call.tool_use_id,
             "harness": call.harness,
             "decision": decision,
@@ -465,22 +611,26 @@ class ToolGate:
                         suspended_actor=actor_id,
                     )
                 request_id: str | None = None
+                consumed_request_id: str | None = None
                 if decision == "requires_human_approval":
-                    approved = _usable_approval(cx, call.fingerprint, now)
-                    if approved is not None:
+                    lookup_status, hit_id, lookup_detail = _lookup_approval(cx, key, now)
+                    payload["approval_status"] = lookup_status
+                    if lookup_status == "usable" and hit_id is not None:
                         decision, reason = "allow", APPROVED_BY_HUMAN
-                        detail = f"A human approved request {approved}; this use consumes it."
+                        consumed_request_id = hit_id
+                        detail = f"A human approved request {hit_id}; this use consumes it."
                         payload.update(
                             decision=decision,
                             reason=reason,
                             detail=detail,
-                            approval_request_id=approved,
+                            approval_request_id=hit_id,
                             gate_reason=payload["reason"],
                         )
                     else:
-                        request_id = _open_request(cx, call.fingerprint) or (
-                            "tcr_" + secrets.token_hex(6)
-                        )
+                        if lookup_status in ("expired", "mismatch") and lookup_detail:
+                            detail = f"{detail} {lookup_detail}".strip()
+                            payload["detail"] = detail
+                        request_id = _open_request(cx, key) or ("tcr_" + secrets.token_hex(6))
                         payload["request_id"] = request_id
                 event_type = {
                     "allow": EVENT_ALLOWED,
@@ -497,6 +647,19 @@ class ToolGate:
                         payload_json=payload,
                     ),
                 )
+                if consumed_request_id is not None:
+                    cx.execute(
+                        "UPDATE toolgate_approvals SET status='CONSUMED', consumed_audit_id=? "
+                        "WHERE request_id=?",
+                        (audit_id, consumed_request_id),
+                    )
+                elif request_id is not None:
+                    cx.execute(
+                        "INSERT OR IGNORE INTO toolgate_approvals("
+                        "request_id, approval_key, request_audit_id, requested_by, status"
+                        ") VALUES (?, ?, ?, ?, 'PENDING')",
+                        (request_id, key, audit_id, actor_id),
+                    )
         return ToolDecision(
             decision=decision,
             reason=reason,
@@ -510,26 +673,33 @@ class ToolGate:
     # -- approvals ----------------------------------------------------------
 
     def pending(self) -> list[dict[str, Any]]:
-        """Requests waiting for a human, oldest first."""
+        """Requests waiting for a human, oldest first (indexed)."""
         with self._lock:
             cx = self._connect()
-            approved = {_payload(r).get("request_id") for r in _rows(cx, EVENT_APPROVED)}
-            seen: dict[str, dict[str, Any]] = {}
-            for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
+            rows = cx.execute(
+                "SELECT a.id, a.ts, a.actor_id, a.payload_json "
+                "FROM toolgate_approvals idx "
+                "JOIN audit_events a ON a.id = idx.request_audit_id "
+                "WHERE idx.status='PENDING' ORDER BY idx.request_audit_id"
+            ).fetchall()
+            out: list[dict[str, Any]] = []
+            for row in rows:
                 p = _payload(row)
                 rid = p.get("request_id")
-                if rid and rid not in approved and rid not in seen:
-                    seen[rid] = {
-                        "request_id": rid,
-                        "audit_id": row["id"],
-                        "ts": row["ts"],
-                        "actor_id": row["actor_id"],
-                        "tool_name": p.get("tool_name"),
-                        "tool_input": p.get("tool_input"),
-                        "reason": p.get("reason"),
-                        "detail": p.get("detail"),
-                    }
-            return list(seen.values())
+                if rid:
+                    out.append(
+                        {
+                            "request_id": rid,
+                            "audit_id": row["id"],
+                            "ts": row["ts"],
+                            "actor_id": row["actor_id"],
+                            "tool_name": p.get("tool_name"),
+                            "tool_input": p.get("tool_input"),
+                            "reason": p.get("reason"),
+                            "detail": p.get("detail"),
+                        }
+                    )
+            return out
 
     def approve(self, request_id: str, approver_id: str, rationale: str) -> int:
         """Record a human approval for ``request_id``. Returns the audit row id."""
@@ -540,18 +710,24 @@ class ToolGate:
         with self._lock:
             cx = self._connect()
             with actor_tx(cx, approver_id, action="toolgate_approve"):
-                requests = [
-                    (row, _payload(row))
-                    for row in _rows(cx, EVENT_APPROVAL_REQUIRED)
-                    if _payload(row).get("request_id") == request_id
-                ]
-                if not requests:
+                idx_row = cx.execute(
+                    "SELECT request_id, approval_key, request_audit_id, requested_by, status "
+                    "FROM toolgate_approvals WHERE request_id=?",
+                    (request_id,),
+                ).fetchone()
+                if idx_row is None:
                     raise ToolGateError(f"No tool-call request {request_id!r}.")
-                if any(
-                    _payload(r).get("request_id") == request_id for r in _rows(cx, EVENT_APPROVED)
-                ):
+                if idx_row["status"] != "PENDING":
                     raise ToolGateError(f"Request {request_id!r} is already approved.")
-                row, p = requests[-1]
+                row = cx.execute(
+                    "SELECT id, actor_id, event_type, payload_json FROM audit_events WHERE id=?",
+                    (idx_row["request_audit_id"],),
+                ).fetchone()
+                if row is None or row["event_type"] != EVENT_APPROVAL_REQUIRED:
+                    raise ToolGateError(
+                        f"Index row for request {request_id!r} disagrees with audit log."
+                    )
+                p = _payload(row)
                 if row["actor_id"] == approver_id:
                     raise ToolGateError("The actor that requested a call cannot approve it.")
                 _ensure_actor(cx, approver_id)
@@ -571,6 +747,11 @@ class ToolGate:
                             "expires_at": expires.isoformat(),
                         },
                     ),
+                )
+                cx.execute(
+                    "UPDATE toolgate_approvals SET status='APPROVED', approval_audit_id=?, "
+                    "approved_by=?, expires_at=? WHERE request_id=?",
+                    (audit_id, approver_id, expires.isoformat(), request_id),
                 )
                 return audit_id
 
@@ -651,6 +832,7 @@ class ToolGateClient:
 __all__ = [
     "APPROVAL_TTL",
     "EVENT_TYPES",
+    "ApprovalLookupStatus",
     "ToolCall",
     "ToolDecision",
     "ToolGate",
@@ -658,6 +840,7 @@ __all__ = [
     "ToolGateError",
     "ToolGateMap",
     "ToolRule",
+    "approval_key",
     "extract",
     "load_map",
 ]

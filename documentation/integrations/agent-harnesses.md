@@ -407,9 +407,26 @@ client = ToolGateClient("http://127.0.0.1:8001", actor_id="llm:my-agent")
 decision = client.decide("mcp__ledger__post_journal", {"lines": [...]})
 ```
 
-### Latency benchmark (Part 1 baseline)
+### Indexed approval lookup and status reporting
 
-Measured with `python scripts/benchmark_toolgate.py --rows 1000 100000 --iterations 50` on Windows 11, Python 3.13.1, 12 CPUs (in-process `TestClient` for HTTP):
+Approval state is indexed in `toolgate_approvals` (written in the same transaction as its
+`audit_events` row). Before allowing a call, `ToolGate` verifies the matched index row against
+`audit_events` by primary key (`approval_audit_id` and `request_audit_id`) and fails closed if
+they disagree. Approval matching goes through one helper, `approval_key(call)`, so future key
+changes (such as field binding and TTL in #114) touch a single function.
+
+For `requires_human_approval` decisions, the audit row records `payload.approval_status`:
+
+| `approval_status` | Meaning | Decision |
+|---|---|---|
+| `usable` | Backed by matching audit rows, unused, and unexpired | `allow` (`APPROVED_BY_HUMAN`), row marked `CONSUMED` |
+| `expired` | An approval existed for this key, but `expires_at` has passed | `requires_human_approval`; `detail` names the expired `request_id` and timestamp |
+| `none` | No approval has ever been recorded for this key | `requires_human_approval` |
+| `mismatch` | Index row disagrees with `audit_events` (fail closed) | `requires_human_approval`; `detail` explains the mismatch |
+
+### Latency benchmark
+
+Baseline (Part 1, full scan of `audit_events`) was measured with `python scripts/benchmark_toolgate.py --rows 1000 100000 --iterations 50` on Windows 11, Python 3.13.1, 12 CPUs (in-process `TestClient` for HTTP):
 
 | Audit rows | Path | Case | p50 (ms) | p99 (ms) |
 |---:|---|---|---:|---:|
@@ -422,7 +439,26 @@ Measured with `python scripts/benchmark_toolgate.py --rows 1000 100000 --iterati
 | 100,000 | `ToolGate.decide()` | `approval_check` | 684.45 | 943.55 |
 | 100,000 | `POST /gate/tool-call` | `approval_check` | 712.61 | 796.59 |
 
-`allow` stays sub-millisecond in-process regardless of audit log size; `approval_check` still scans `audit_events` until the indexed lookup follow-up lands after #114.
+With the `toolgate_approvals` index and the partial expression index confirming single use
+against `audit_events` (same command on Windows 11, Python 3.12.14, 8 CPUs, in-process
+`TestClient` for HTTP):
+
+| Audit rows | Path | Case | p50 (ms) | p99 (ms) |
+|---:|---|---|---:|---:|
+| 1,000 | `ToolGate.decide()` | `allow` | 0.80 | 6.47 |
+| 1,000 | `POST /gate/tool-call` | `allow` | 30.64 | 97.43 |
+| 1,000 | `ToolGate.decide()` | `no_approval` | 0.88 | 14.04 |
+| 1,000 | `POST /gate/tool-call` | `no_approval` | 66.85 | 150.08 |
+| 1,000 | `ToolGate.decide()` | `expired_approval` | 3.16 | 47.33 |
+| 1,000 | `POST /gate/tool-call` | `expired_approval` | 67.50 | 264.07 |
+| 100,000 | `ToolGate.decide()` | `allow` | 0.60 | 7.39 |
+| 100,000 | `POST /gate/tool-call` | `allow` | 110.05 | 358.05 |
+| 100,000 | `ToolGate.decide()` | `no_approval` | 0.73 | 3.32 |
+| 100,000 | `POST /gate/tool-call` | `no_approval` | 89.81 | 596.48 |
+| 100,000 | `ToolGate.decide()` | `expired_approval` | 1.70 | 18.32 |
+| 100,000 | `POST /gate/tool-call` | `expired_approval` | 96.24 | 244.89 |
+
+At 100,000 audit rows, in-process `ToolGate.decide()` drops from `684.45 ms` p50 / `943.55 ms` p99 (full scan) to `0.73 ms` p50 / `3.32 ms` p99 (`no_approval`) and `1.70 ms` p50 / `18.32 ms` p99 (`expired_approval`).
 
 ## Troubleshooting
 

@@ -19,7 +19,7 @@ from pathlib import Path
 from closegate_engine.config import EngineSettings
 from closegate_engine.mcp_server.transport import build_http_app
 from closegate_engine.store import db as dbmod
-from closegate_engine.toolgate import ToolCall, ToolGate, load_map
+from closegate_engine.toolgate import ToolCall, ToolGate, approval_key, load_map
 from starlette.testclient import TestClient
 
 REPO = Path(__file__).resolve().parent.parent
@@ -31,13 +31,17 @@ def _percentile(sorted_ms: list[float], pct: float) -> float:
     return sorted_ms[idx]
 
 
-def _seed_audit_rows(db_path: Path, count: int) -> None:
+def _seed_audit_rows(db_path: Path, count: int, *, expired_call: ToolCall | None = None) -> None:
     cx = dbmod.connect(db_path)
     try:
         dbmod.apply_schema(cx)
         cx.execute(
             "INSERT OR IGNORE INTO actors(id, kind, display_name) VALUES (?, ?, ?)",
             ("llm:bench", "llm", "llm:bench"),
+        )
+        cx.execute(
+            "INSERT OR IGNORE INTO actors(id, kind, display_name) VALUES (?, ?, ?)",
+            ("human:bench", "human", "human:bench"),
         )
         rows = [
             (
@@ -65,6 +69,51 @@ def _seed_audit_rows(db_path: Path, count: int) -> None:
                 "VALUES (?, ?, ?, ?, ?, ?)",
                 rows,
             )
+            # Populate the index table for seeded pending requests so startup
+            # reflects an already-indexed production DB rather than an empty one.
+            cx.execute(
+                "INSERT INTO toolgate_approvals("
+                "request_id, approval_key, request_audit_id, requested_by, status"
+                ") SELECT json_extract(payload_json, '$.request_id'), "
+                "json_extract(payload_json, '$.fingerprint'), id, actor_id, 'PENDING' "
+                "FROM audit_events WHERE event_type='TOOL_CALL_APPROVAL_REQUIRED'"
+            )
+            if expired_call is not None:
+                key = approval_key(expired_call)
+                rid = "tcr_expired_bench"
+                cur_req = cx.execute(
+                    "INSERT INTO audit_events(ts, actor_id, event_type, payload_json) VALUES (?, ?, ?, ?)",
+                    (
+                        "2020-01-01T00:00:00+00:00",
+                        "llm:bench",
+                        "TOOL_CALL_APPROVAL_REQUIRED",
+                        json.dumps({"request_id": rid, "fingerprint": key}),
+                    ),
+                )
+                req_id = int(cur_req.lastrowid)
+                cur_app = cx.execute(
+                    "INSERT INTO audit_events(ts, actor_id, event_type, payload_json) VALUES (?, ?, ?, ?)",
+                    (
+                        "2020-01-01T00:01:00+00:00",
+                        "human:bench",
+                        "TOOL_CALL_APPROVED",
+                        json.dumps(
+                            {
+                                "request_id": rid,
+                                "fingerprint": key,
+                                "expires_at": "2020-01-02T00:01:00+00:00",
+                            }
+                        ),
+                    ),
+                )
+                app_id = int(cur_app.lastrowid)
+                cx.execute(
+                    "INSERT INTO toolgate_approvals("
+                    "request_id, approval_key, request_audit_id, approval_audit_id, "
+                    "requested_by, approved_by, expires_at, status"
+                    ") VALUES (?, ?, ?, ?, 'llm:bench', 'human:bench', '2020-01-02T00:01:00+00:00', 'APPROVED')",
+                    (rid, key, req_id, app_id),
+                )
     finally:
         cx.close()
 
@@ -119,25 +168,37 @@ def main() -> None:
     print("|---:|---|---|---:|---:|")
 
     cases = [
-        ("allow", "mcp__ledger__list_accounts", {}),
+        ("allow", "mcp__ledger__list_accounts", {}, False),
         (
-            "approval_check",
+            "no_approval",
             "mcp__ledger__post_journal",
             {"lines": [{"account": "2010", "debit": 25000.0}], "memo": "bench"},
+            False,
+        ),
+        (
+            "expired_approval",
+            "mcp__ledger__post_journal",
+            {"lines": [{"account": "2010", "debit": 26000.0}], "memo": "bench-expired"},
+            True,
         ),
     ]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for row_count in args.rows:
-            for case_name, tool_name, tool_input in cases:
+            for case_name, tool_name, tool_input, seed_expired in cases:
+                exp_call = (
+                    ToolCall(tool_name=tool_name, tool_input=tool_input, actor_id="llm:bench")
+                    if seed_expired
+                    else None
+                )
                 db_in = Path(tmp) / f"in_{row_count}_{case_name}.db"
-                _seed_audit_rows(db_in, row_count)
+                _seed_audit_rows(db_in, row_count, expired_call=exp_call)
                 p50, p99 = _bench_in_process(db_in, args.iterations, tool_name, tool_input)
                 print(
                     f"| {row_count:,} | `ToolGate.decide()` | {case_name} | {p50:.2f} | {p99:.2f} |"
                 )
 
                 db_http = Path(tmp) / f"http_{row_count}_{case_name}.db"
-                _seed_audit_rows(db_http, row_count)
+                _seed_audit_rows(db_http, row_count, expired_call=exp_call)
                 p50_h, p99_h = _bench_http(db_http, args.iterations, tool_name, tool_input)
                 print(
                     f"| {row_count:,} | `POST /gate/tool-call` | {case_name} | {p50_h:.2f} | {p99_h:.2f} |"

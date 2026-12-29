@@ -188,3 +188,32 @@ CREATE TABLE IF NOT EXISTS escalations (
 CREATE INDEX IF NOT EXISTS idx_escalations_match     ON escalations(match_id);
 CREATE INDEX IF NOT EXISTS idx_escalations_status    ON escalations(status);
 CREATE INDEX IF NOT EXISTS idx_escalations_to        ON escalations(escalated_to);
+
+-- ---------------------------------------------------------------------------
+-- Tool-call gate approval index (#115). Speeds up approval lookups without
+-- scanning audit_events. Every row is written in the same transaction as its
+-- audit event, and ToolGate verifies every APPROVED hit against audit_events
+-- by primary key before allowing a call (failing closed on any mismatch).
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS toolgate_approvals (
+  request_id         TEXT PRIMARY KEY,
+  approval_key       TEXT NOT NULL,
+  request_audit_id   INTEGER NOT NULL REFERENCES audit_events(id),
+  approval_audit_id  INTEGER REFERENCES audit_events(id),
+  requested_by       TEXT NOT NULL,
+  approved_by        TEXT,
+  expires_at         TEXT,
+  consumed_audit_id  INTEGER REFERENCES audit_events(id),
+  status             TEXT NOT NULL
+                     CHECK(status IN ('PENDING', 'APPROVED', 'CONSUMED'))
+);
+CREATE INDEX IF NOT EXISTS idx_toolgate_approvals_key_status
+  ON toolgate_approvals(approval_key, status);
+CREATE INDEX IF NOT EXISTS idx_toolgate_approvals_status
+  ON toolgate_approvals(status);
+-- Keeps single-use consumption checks against audit_events O(log n).
+CREATE INDEX IF NOT EXISTS idx_audit_tool_approval_used
+  ON audit_events(json_extract(payload_json, '$.approval_request_id'))
+  WHERE event_type = 'TOOL_CALL_ALLOWED'
+    AND json_extract(payload_json, '$.approval_request_id') IS NOT NULL;
