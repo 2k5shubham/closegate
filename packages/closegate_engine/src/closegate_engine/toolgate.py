@@ -20,11 +20,16 @@ What it does, and what it does not:
   The amount is read from the tool input at the path the map gives and is
   compared in the policy's reporting currency; no FX conversion is applied.
 * A call that needs a human gets a request id. A distinct ``human:`` actor
-  approves it out of band (``closegate-engine toolgate approve``). The approval
-  binds the exact tool name, arguments and requesting actor, is single use and
-  expires after :data:`APPROVAL_TTL`; the agent then retries the identical call.
+  approves or rejects it out of band (``closegate-engine toolgate approve`` /
+  ``reject``), with a rationale either way; the first decision wins and is
+  terminal. The approval binds the exact tool name, arguments and requesting
+  actor, is single use and expires after :data:`APPROVAL_TTL`; the agent then
+  retries the identical call. A rejection binds the same fingerprint: an
+  identical retry returns the earlier rejection and its rationale instead of
+  opening a new request, while any payload change is a new call.
 * Every decision is an ``audit_events`` row (append-only). Approval state is
-  derived from those rows, so this module adds no table.
+  indexed in ``toolgate_approvals``, written in the same transaction as its
+  audit row and verified against it before a call is allowed.
 
 It is not the policy proxy of issue #37: nothing here forwards calls to an
 upstream server, and the harness hook is a guardrail on the harness, not a
@@ -65,7 +70,14 @@ EVENT_ALLOWED = "TOOL_CALL_ALLOWED"
 EVENT_DENIED = "TOOL_CALL_DENIED"
 EVENT_APPROVAL_REQUIRED = "TOOL_CALL_APPROVAL_REQUIRED"
 EVENT_APPROVED = "TOOL_CALL_APPROVED"
-EVENT_TYPES = (EVENT_ALLOWED, EVENT_DENIED, EVENT_APPROVAL_REQUIRED, EVENT_APPROVED)
+EVENT_REJECTED = "TOOL_CALL_REJECTED"
+EVENT_TYPES = (
+    EVENT_ALLOWED,
+    EVENT_DENIED,
+    EVENT_APPROVAL_REQUIRED,
+    EVENT_APPROVED,
+    EVENT_REJECTED,
+)
 
 #: How long a human approval stays usable.
 APPROVAL_TTL = timedelta(hours=24)
@@ -73,6 +85,7 @@ APPROVAL_TTL = timedelta(hours=24)
 Effect = Literal["read", "write", "deny"]
 DecisionKind = Literal["allow", "deny", "requires_human_approval"]
 ApprovalLookupStatus = Literal["usable", "expired", "none", "mismatch"]
+RejectionLookupStatus = Literal["rejected", "none", "mismatch"]
 
 #: Reason codes for decisions that do not come from a policy clause.
 UNMAPPED_TOOL = "UNMAPPED_TOOL"
@@ -82,6 +95,7 @@ AMOUNT_UNREADABLE = "AMOUNT_UNREADABLE"
 NO_TOOL_GATE_MAP = "NO_TOOL_GATE_MAP"
 ACTOR_NOT_ALLOWED = "ACTOR_NOT_ALLOWED"
 APPROVED_BY_HUMAN = "APPROVED_BY_HUMAN"
+REJECTED_BY_HUMAN = "REJECTED_BY_HUMAN"
 READ_ONLY_TOOL = "READ_ONLY_TOOL"
 WITHIN_POLICY = "WITHIN_POLICY"
 
@@ -227,6 +241,8 @@ class ToolDecision:
     detail: str = ""
     audit_id: int | None = None
     request_id: str | None = None
+    rejected_request_id: str | None = None
+    rejection_rationale: str | None = None
 
     def to_payload(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -243,6 +259,13 @@ class ToolDecision:
                 f"CLOSEGATE_ACTOR_ID=human:<approver> closegate-engine toolgate approve "
                 f'{self.request_id} --rationale "<why>"'
             )
+            out["reject_command"] = (
+                f"CLOSEGATE_ACTOR_ID=human:<approver> closegate-engine toolgate reject "
+                f'{self.request_id} --rationale "<why>"'
+            )
+        if self.rejected_request_id:
+            out["rejected_request_id"] = self.rejected_request_id
+            out["rejection_rationale"] = self.rejection_rationale
         return out
 
 
@@ -345,8 +368,8 @@ def _backfill_approval_index(cx: sqlite3.Connection) -> None:
     if has_index is not None:
         return
     has_events = cx.execute(
-        "SELECT 1 FROM audit_events WHERE event_type IN (?, ?) LIMIT 1",
-        (EVENT_APPROVAL_REQUIRED, EVENT_APPROVED),
+        "SELECT 1 FROM audit_events WHERE event_type IN (?, ?, ?) LIMIT 1",
+        (EVENT_APPROVAL_REQUIRED, EVENT_APPROVED, EVENT_REJECTED),
     ).fetchone()
     if has_events is None:
         return
@@ -359,8 +382,14 @@ def _backfill_approval_index(cx: sqlite3.Connection) -> None:
     for row in _rows(cx, EVENT_APPROVED):
         p = _payload(row)
         rid = p.get("request_id")
-        if rid:
+        if rid and str(rid) not in approved:
             approved[str(rid)] = (row, p)
+    rejected: dict[str, tuple[sqlite3.Row, dict[str, Any]]] = {}
+    for row in _rows(cx, EVENT_REJECTED):
+        p = _payload(row)
+        rid = p.get("request_id")
+        if rid and str(rid) not in rejected:
+            rejected[str(rid)] = (row, p)
     for row in _rows(cx, EVENT_APPROVAL_REQUIRED):
         p = _payload(row)
         rid = p.get("request_id")
@@ -369,8 +398,29 @@ def _backfill_approval_index(cx: sqlite3.Connection) -> None:
             continue
         rid_s = str(rid)
         app_entry = approved.get(rid_s)
+        rej_entry = rejected.get(rid_s)
         consumed_id = used.get(rid_s)
-        if app_entry is not None:
+        # First terminal decision wins, even in a legacy log that somehow
+        # holds both an approval and a rejection for one request.
+        if rej_entry is not None and (
+            app_entry is None or int(rej_entry[0]["id"]) < int(app_entry[0]["id"])
+        ):
+            rej_row, _rej_p = rej_entry
+            cx.execute(
+                "INSERT OR IGNORE INTO toolgate_approvals("
+                "request_id, approval_key, request_audit_id, rejection_audit_id, "
+                "requested_by, rejected_by, status"
+                ") VALUES (?, ?, ?, ?, ?, ?, 'REJECTED')",
+                (
+                    rid_s,
+                    str(key),
+                    int(row["id"]),
+                    int(rej_row["id"]),
+                    str(row["actor_id"]),
+                    str(rej_row["actor_id"]),
+                ),
+            )
+        elif app_entry is not None:
             app_row, app_p = app_entry
             status = "CONSUMED" if consumed_id is not None else "APPROVED"
             cx.execute(
@@ -489,8 +539,79 @@ def _lookup_approval(
     return ("none", None, "")
 
 
+def _lookup_rejection(
+    cx: sqlite3.Connection, key: str
+) -> tuple[RejectionLookupStatus, str | None, str, str | None]:
+    """Indexed lookup for a rejection matching ``key`` (the call fingerprint).
+
+    Returns ``(status, request_id, detail, rationale)``. A ``"rejected"`` hit
+    is verified against its ``TOOL_CALL_REJECTED`` and request audit rows by
+    primary key, like an approval; any disagreement is ``"mismatch"`` and the
+    caller fails closed instead of trusting the index. There is no expiry: a
+    human already declined this exact call, so an identical retry keeps
+    returning that decision until the payload changes.
+    """
+    row = cx.execute(
+        "SELECT request_id, request_audit_id, rejection_audit_id, rejected_by "
+        "FROM toolgate_approvals WHERE approval_key=? AND status='REJECTED' "
+        "ORDER BY rejection_audit_id DESC LIMIT 1",
+        (key,),
+    ).fetchone()
+    if row is None:
+        return ("none", None, "", None)
+    rid = str(row["request_id"])
+    rej_audit_id = row["rejection_audit_id"]
+    if rej_audit_id is None:
+        return ("mismatch", rid, f"Index row {rid} has no rejection_audit_id.", None)
+    rej_row = cx.execute(
+        "SELECT id, event_type, actor_id, rationale, payload_json FROM audit_events WHERE id=?",
+        (rej_audit_id,),
+    ).fetchone()
+    if rej_row is None or rej_row["event_type"] != EVENT_REJECTED:
+        return (
+            "mismatch",
+            rid,
+            f"Index row {rid} points at missing or invalid rejection audit row {rej_audit_id}.",
+            None,
+        )
+    rej_p = _payload(rej_row)
+    rationale = rej_p.get("rationale") or rej_row["rationale"]
+    if rej_p.get("request_id") != rid or rej_p.get("fingerprint") != key or not rationale:
+        return (
+            "mismatch",
+            rid,
+            f"Index row {rid} disagrees with rejection audit row {rej_audit_id}.",
+            None,
+        )
+    req_row = cx.execute(
+        "SELECT id, event_type, payload_json FROM audit_events WHERE id=?",
+        (row["request_audit_id"],),
+    ).fetchone()
+    if req_row is None or req_row["event_type"] != EVENT_APPROVAL_REQUIRED:
+        return (
+            "mismatch",
+            rid,
+            f"Index row {rid} points at missing or invalid request audit row "
+            f"{row['request_audit_id']}.",
+            None,
+        )
+    req_p = _payload(req_row)
+    if req_p.get("request_id") != rid or req_p.get("fingerprint") != key:
+        return (
+            "mismatch",
+            rid,
+            f"Index row {rid} disagrees with request audit row {row['request_audit_id']}.",
+            None,
+        )
+    detail = (
+        f"Request {rid} was rejected by {rej_row['actor_id']}: {rationale} "
+        "An identical retry returns that rejection; change the call to ask again."
+    )
+    return ("rejected", rid, detail, str(rationale))
+
+
 def _open_request(cx: sqlite3.Connection, key: str) -> str | None:
-    """Latest request id for ``key`` that no human has approved yet (indexed)."""
+    """Latest request id for ``key`` still waiting for a human decision (indexed)."""
     row = cx.execute(
         "SELECT request_id FROM toolgate_approvals "
         "WHERE approval_key=? AND status='PENDING' ORDER BY request_audit_id DESC LIMIT 1",
@@ -560,7 +681,7 @@ class ToolGate:
             )
             detail = (
                 f"Actor {call.actor_id!r} is not an llm: actor. Configure the hook with the "
-                "agent's own llm: id; humans approve through `closegate-engine toolgate approve`."
+                "agent's own llm: id; humans decide through `closegate-engine toolgate approve|reject`."
             )
         else:
             decision, reason, text, source, detail = _evaluate(call, self.gate_map, self.policy)
@@ -612,26 +733,55 @@ class ToolGate:
                     )
                 request_id: str | None = None
                 consumed_request_id: str | None = None
+                rejected_request_id: str | None = None
+                rejection_rationale: str | None = None
                 if decision == "requires_human_approval":
-                    lookup_status, hit_id, lookup_detail = _lookup_approval(cx, key, now)
-                    payload["approval_status"] = lookup_status
-                    if lookup_status == "usable" and hit_id is not None:
-                        decision, reason = "allow", APPROVED_BY_HUMAN
-                        consumed_request_id = hit_id
-                        detail = f"A human approved request {hit_id}; this use consumes it."
+                    # A fingerprint-bound rejection is terminal and checked
+                    # first: an identical retry returns it (fail closed)
+                    # instead of re-pending or consuming an approval.
+                    rej_status, rej_id, rej_detail, rej_rationale = _lookup_rejection(cx, key)
+                    if rej_status == "rejected" and rej_id is not None:
+                        decision, reason = "deny", REJECTED_BY_HUMAN
+                        text = "A human rejected this exact tool call."
+                        source = "system"
+                        detail = rej_detail
+                        rejected_request_id = rej_id
+                        rejection_rationale = rej_rationale
                         payload.update(
+                            approval_status="rejected",
                             decision=decision,
                             reason=reason,
+                            rule_text=text,
+                            rule_source=source,
                             detail=detail,
-                            approval_request_id=hit_id,
+                            rejected_request_id=rej_id,
+                            rejection_rationale=rej_rationale,
                             gate_reason=payload["reason"],
                         )
                     else:
-                        if lookup_status in ("expired", "mismatch") and lookup_detail:
-                            detail = f"{detail} {lookup_detail}".strip()
-                            payload["detail"] = detail
-                        request_id = _open_request(cx, key) or ("tcr_" + secrets.token_hex(6))
-                        payload["request_id"] = request_id
+                        lookup_status, hit_id, lookup_detail = _lookup_approval(cx, key, now)
+                        if rej_status == "mismatch":
+                            # Index disagrees with the audit log: fail closed
+                            # even if an approval also matches.
+                            lookup_status, hit_id, lookup_detail = "mismatch", None, rej_detail
+                        payload["approval_status"] = lookup_status
+                        if lookup_status == "usable" and hit_id is not None:
+                            decision, reason = "allow", APPROVED_BY_HUMAN
+                            consumed_request_id = hit_id
+                            detail = f"A human approved request {hit_id}; this use consumes it."
+                            payload.update(
+                                decision=decision,
+                                reason=reason,
+                                detail=detail,
+                                approval_request_id=hit_id,
+                                gate_reason=payload["reason"],
+                            )
+                        else:
+                            if lookup_status in ("expired", "mismatch") and lookup_detail:
+                                detail = f"{detail} {lookup_detail}".strip()
+                                payload["detail"] = detail
+                            request_id = _open_request(cx, key) or ("tcr_" + secrets.token_hex(6))
+                            payload["request_id"] = request_id
                 event_type = {
                     "allow": EVENT_ALLOWED,
                     "deny": EVENT_DENIED,
@@ -668,6 +818,8 @@ class ToolGate:
             detail=detail,
             audit_id=audit_id,
             request_id=request_id,
+            rejected_request_id=rejected_request_id,
+            rejection_rationale=rejection_rationale,
         )
 
     # -- approvals ----------------------------------------------------------
@@ -703,13 +855,39 @@ class ToolGate:
 
     def approve(self, request_id: str, approver_id: str, rationale: str) -> int:
         """Record a human approval for ``request_id``. Returns the audit row id."""
-        if not approver_id.startswith("human:"):
-            raise ToolGateError("Only a human: actor can approve a tool call.")
+        return self._decide_request(request_id, approver_id, rationale, approve=True)
+
+    def reject(self, request_id: str, actor_id: str, rationale: str) -> int:
+        """Record a human rejection for ``request_id``. Returns the audit row id.
+
+        The rejection is terminal and fingerprint-bound: the request leaves
+        ``pending()``, it can no longer be approved, and an identical retry
+        returns this rejection and its rationale instead of re-pending.
+        """
+        return self._decide_request(request_id, actor_id, rationale, approve=False)
+
+    def _decide_request(
+        self, request_id: str, actor_id: str, rationale: str, *, approve: bool
+    ) -> int:
+        """Approve or reject one pending request; the first decision wins.
+
+        Runs in one ``BEGIN IMMEDIATE`` transaction (``actor_tx``, so a
+        suspended human is refused too) and flips the index row with a
+        conditional ``WHERE status='PENDING'`` update. A racing second
+        decision therefore sees the terminal status and gets a clear
+        already-approved/rejected error; its audit row is never written, so
+        a request has at most one terminal row.
+        """
+        verb = "approve" if approve else "reject"
+        if not actor_id.startswith("human:"):
+            raise ToolGateError(f"Only a human: actor can {verb} a tool call.")
         if not rationale.strip():
-            raise ToolGateError("An approval needs a rationale.")
+            raise ToolGateError(
+                "An approval needs a rationale." if approve else "A rejection needs a rationale."
+            )
         with self._lock:
             cx = self._connect()
-            with actor_tx(cx, approver_id, action="toolgate_approve"):
+            with actor_tx(cx, actor_id, action=f"toolgate_{verb}"):
                 idx_row = cx.execute(
                     "SELECT request_id, approval_key, request_audit_id, requested_by, status "
                     "FROM toolgate_approvals WHERE request_id=?",
@@ -718,7 +896,8 @@ class ToolGate:
                 if idx_row is None:
                     raise ToolGateError(f"No tool-call request {request_id!r}.")
                 if idx_row["status"] != "PENDING":
-                    raise ToolGateError(f"Request {request_id!r} is already approved.")
+                    decided = "rejected" if idx_row["status"] == "REJECTED" else "approved"
+                    raise ToolGateError(f"Request {request_id!r} is already {decided}.")
                 row = cx.execute(
                     "SELECT id, actor_id, event_type, payload_json FROM audit_events WHERE id=?",
                     (idx_row["request_audit_id"],),
@@ -728,31 +907,52 @@ class ToolGate:
                         f"Index row for request {request_id!r} disagrees with audit log."
                     )
                 p = _payload(row)
-                if row["actor_id"] == approver_id:
-                    raise ToolGateError("The actor that requested a call cannot approve it.")
-                _ensure_actor(cx, approver_id)
+                if (
+                    p.get("request_id") != request_id
+                    or p.get("fingerprint") != idx_row["approval_key"]
+                ):
+                    raise ToolGateError(
+                        f"Index row for request {request_id!r} disagrees with audit log."
+                    )
+                if row["actor_id"] == actor_id:
+                    raise ToolGateError(f"The actor that requested a call cannot {verb} it.")
+                _ensure_actor(cx, actor_id)
+                payload: dict[str, Any] = {
+                    "request_id": request_id,
+                    "fingerprint": p["fingerprint"],
+                    "tool_name": p["tool_name"],
+                    "requested_by": row["actor_id"],
+                    "request_audit_id": row["id"],
+                    "rationale": rationale,
+                }
                 expires = gate_now_utc() + APPROVAL_TTL
+                if approve:
+                    payload["expires_at"] = expires.isoformat()
                 audit_id = AuditRepo.write(
                     cx,
                     AuditEvent(
-                        actor_id=approver_id,
-                        event_type=EVENT_APPROVED,
+                        actor_id=actor_id,
+                        event_type=EVENT_APPROVED if approve else EVENT_REJECTED,
                         rationale=rationale,
-                        payload_json={
-                            "request_id": request_id,
-                            "fingerprint": p["fingerprint"],
-                            "tool_name": p["tool_name"],
-                            "requested_by": row["actor_id"],
-                            "request_audit_id": row["id"],
-                            "expires_at": expires.isoformat(),
-                        },
+                        payload_json=payload,
                     ),
                 )
-                cx.execute(
-                    "UPDATE toolgate_approvals SET status='APPROVED', approval_audit_id=?, "
-                    "approved_by=?, expires_at=? WHERE request_id=?",
-                    (audit_id, approver_id, expires.isoformat(), request_id),
-                )
+                if approve:
+                    cur = cx.execute(
+                        "UPDATE toolgate_approvals SET status='APPROVED', approval_audit_id=?, "
+                        "approved_by=?, expires_at=? WHERE request_id=? AND status='PENDING'",
+                        (audit_id, actor_id, expires.isoformat(), request_id),
+                    )
+                else:
+                    cur = cx.execute(
+                        "UPDATE toolgate_approvals SET status='REJECTED', rejection_audit_id=?, "
+                        "rejected_by=? WHERE request_id=? AND status='PENDING'",
+                        (audit_id, actor_id, request_id),
+                    )
+                if cur.rowcount != 1:
+                    # Lost a race the status check could not see; raising
+                    # rolls back the audit row written above.
+                    raise ToolGateError(f"Request {request_id!r} is already decided.")
                 return audit_id
 
 
@@ -826,6 +1026,8 @@ class ToolGateClient:
             detail=raw.get("detail", ""),
             audit_id=raw.get("audit_id"),
             request_id=raw.get("request_id"),
+            rejected_request_id=raw.get("rejected_request_id"),
+            rejection_rationale=raw.get("rejection_rationale"),
         )
 
 
@@ -833,6 +1035,7 @@ __all__ = [
     "APPROVAL_TTL",
     "EVENT_TYPES",
     "ApprovalLookupStatus",
+    "RejectionLookupStatus",
     "ToolCall",
     "ToolDecision",
     "ToolGate",

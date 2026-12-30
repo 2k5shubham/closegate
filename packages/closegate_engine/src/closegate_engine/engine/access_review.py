@@ -71,6 +71,7 @@ class ReviewState(str, Enum):
 #: Capabilities only a ``human:`` actor has, outside the MCP write tools.
 HUMAN_ONLY_PERMISSIONS: tuple[str, ...] = (
     "toolgate_approve",
+    "toolgate_reject",
     "actor_suspend_resume",
     "access_review_attest",
 )
@@ -79,7 +80,7 @@ HUMAN_ONLY_PERMISSIONS: tuple[str, ...] = (
 NON_HUMAN_LIMITS: tuple[str, ...] = (
     "confirm_match and reject_match need a human above materiality, on "
     "always-human accounts, and for strategies that cannot auto-confirm",
-    "cannot approve tool calls, suspend or resume actors, or attest access reviews",
+    "cannot approve or reject tool calls, suspend or resume actors, or attest access reviews",
 )
 
 

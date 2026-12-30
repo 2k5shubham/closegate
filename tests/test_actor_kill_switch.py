@@ -606,6 +606,10 @@ def test_toolgate_denies_a_suspended_agent_and_ignores_its_approvals(settings):
     with pytest.raises(ActorSuspended):
         gate.approve(again.request_id, ALICE.id, "fine")
     assert _refusals(settings)[-1]["payload"]["action"] == "toolgate_approve"
+    with pytest.raises(ActorSuspended):
+        gate.reject(again.request_id, ALICE.id, "no")
+    assert _refusals(settings)[-1]["payload"]["action"] == "toolgate_reject"
+    assert [r["request_id"] for r in gate.pending()] == [again.request_id]
 
 
 # ---------------------------------------------------------------------------

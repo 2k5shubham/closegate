@@ -32,6 +32,7 @@ def apply_schema(cx: sqlite3.Connection) -> None:
     """Apply schema.sql idempotently, then upgrade tables created by older releases."""
     cx.executescript(SCHEMA_FILE.read_text())
     migrate_actor_status(cx)
+    migrate_toolgate_approvals(cx)
     migrate_audit_chain(cx)
 
 
@@ -68,6 +69,87 @@ def migrate_actor_status(cx: sqlite3.Connection) -> None:
                 # Another connection added it between our PRAGMA and ALTER.
                 if "duplicate column" not in str(exc):
                     raise
+
+
+#: Columns of ``toolgate_approvals`` after the rejection state (#93). Keep in
+#: step with schema.sql; :func:`migrate_toolgate_approvals` rebuilds a table
+#: created before ``REJECTED`` existed, because SQLite cannot widen a CHECK.
+_TOOLGATE_APPROVAL_COLUMNS: tuple[str, ...] = (
+    "request_id",
+    "approval_key",
+    "request_audit_id",
+    "approval_audit_id",
+    "requested_by",
+    "approved_by",
+    "expires_at",
+    "consumed_audit_id",
+    "rejection_audit_id",
+    "rejected_by",
+    "status",
+)
+
+
+def migrate_toolgate_approvals(cx: sqlite3.Connection) -> None:
+    """Rebuild a pre-#93 ``toolgate_approvals`` so it can hold ``REJECTED`` rows.
+
+    Idempotent: a table that already has the rejection columns and a CHECK
+    naming ``REJECTED`` is left alone, as is a missing table. The rebuild
+    copies every existing row in one transaction and recreates the indexes
+    that dropping the old table removes.
+    """
+    row = cx.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='toolgate_approvals'"
+    ).fetchone()
+    if row is None:
+        return
+    have = {r[1] for r in cx.execute("PRAGMA table_info(toolgate_approvals)").fetchall()}
+    if {"rejection_audit_id", "rejected_by"} <= have and "'REJECTED'" in (row[0] or ""):
+        return
+    cx.execute("BEGIN IMMEDIATE")
+    try:
+        # Re-check inside the write transaction: another connection may have
+        # rebuilt the table between the check above and BEGIN IMMEDIATE.
+        have = {r[1] for r in cx.execute("PRAGMA table_info(toolgate_approvals)").fetchall()}
+        row = cx.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='toolgate_approvals'"
+        ).fetchone()
+        if {"rejection_audit_id", "rejected_by"} <= have and "'REJECTED'" in (row[0] or ""):
+            cx.execute("COMMIT")
+            return
+        common = [c for c in _TOOLGATE_APPROVAL_COLUMNS if c in have]
+        cols = ", ".join(common)
+        cx.execute(
+            "CREATE TABLE toolgate_approvals_new ("
+            "  request_id TEXT PRIMARY KEY,"
+            "  approval_key TEXT NOT NULL,"
+            "  request_audit_id INTEGER NOT NULL REFERENCES audit_events(id),"
+            "  approval_audit_id INTEGER REFERENCES audit_events(id),"
+            "  requested_by TEXT NOT NULL,"
+            "  approved_by TEXT,"
+            "  expires_at TEXT,"
+            "  consumed_audit_id INTEGER REFERENCES audit_events(id),"
+            "  rejection_audit_id INTEGER REFERENCES audit_events(id),"
+            "  rejected_by TEXT,"
+            "  status TEXT NOT NULL"
+            "    CHECK(status IN ('PENDING', 'APPROVED', 'CONSUMED', 'REJECTED'))"
+            ")"
+        )
+        cx.execute(
+            f"INSERT INTO toolgate_approvals_new({cols}) SELECT {cols} FROM toolgate_approvals"
+        )
+        cx.execute("DROP TABLE toolgate_approvals")
+        cx.execute("ALTER TABLE toolgate_approvals_new RENAME TO toolgate_approvals")
+        cx.execute(
+            "CREATE INDEX IF NOT EXISTS idx_toolgate_approvals_key_status"
+            " ON toolgate_approvals(approval_key, status)"
+        )
+        cx.execute(
+            "CREATE INDEX IF NOT EXISTS idx_toolgate_approvals_status ON toolgate_approvals(status)"
+        )
+        cx.execute("COMMIT")
+    except Exception:
+        cx.execute("ROLLBACK")
+        raise
 
 
 @contextmanager

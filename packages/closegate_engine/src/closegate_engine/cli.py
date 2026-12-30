@@ -1560,6 +1560,35 @@ def toolgate_approve(
     )
 
 
+@toolgate_app.command("reject")
+def toolgate_reject(
+    request_id: str = typer.Argument(..., help="Request id from the gate's answer (tcr_...)."),
+    rationale: str = typer.Option(..., "--rationale", help="Why you reject this call."),
+) -> None:
+    """Reject one held tool call, as the human in CLOSEGATE_ACTOR_ID.
+
+    The rejection is terminal: the request leaves `toolgate pending`, cannot
+    then be approved, and an identical retry returns this rejection and its
+    rationale instead of opening a new request. A changed call asks again.
+    """
+    import os
+
+    from closegate_engine.domain.errors import ActorSuspended
+    from closegate_engine.toolgate import ToolGate, ToolGateError
+
+    rejecter = os.environ.get("CLOSEGATE_ACTOR_ID", "")
+    try:
+        with ToolGate(load_settings()) as gate:
+            audit_id = gate.reject(request_id, rejecter, rationale)
+    except (ToolGateError, ActorSuspended) as exc:
+        console.print(f"[red]✗[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"[green]✓[/green] {request_id} rejected by {rejecter} (audit row {audit_id}); "
+        "an identical retry returns this rejection."
+    )
+
+
 # ---------------------------------------------------------------------------
 # actor: the operator kill switch (#81)
 # ---------------------------------------------------------------------------

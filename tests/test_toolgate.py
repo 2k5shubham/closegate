@@ -512,3 +512,202 @@ def test_backfill_migrates_pre_index_db(settings):
     with ToolGate(settings, load_map(EXAMPLE_MAP)) as g2:
         retry = g2.decide(call)
         assert (retry.decision, retry.reason) == ("allow", "APPROVED_BY_HUMAN")
+
+
+# -- rejection (#93) ------------------------------------------------------------
+
+
+def test_rejection_is_terminal_and_fingerprint_bound(gate, settings):
+    first = gate.decide(_call("journal-large"))
+    assert [r["request_id"] for r in gate.pending()] == [first.request_id]
+
+    with pytest.raises(ToolGateError, match="human"):
+        gate.reject(first.request_id, AGENT, "self-rejection")
+    with pytest.raises(ToolGateError, match="rationale"):
+        gate.reject(first.request_id, "human:alice", " ")
+    audit_id = gate.reject(first.request_id, "human:alice", "Wrong period; do not post")
+    assert gate.pending() == []
+
+    rejected = [r for r in _audit(settings) if r["event_type"] == "TOOL_CALL_REJECTED"]
+    assert len(rejected) == 1
+    assert rejected[0]["id"] == audit_id
+    assert rejected[0]["actor_id"] == "human:alice"
+    assert rejected[0]["payload"]["request_id"] == first.request_id
+    assert rejected[0]["payload"]["rationale"] == "Wrong period; do not post"
+
+    # Terminal: neither approve nor a second reject can decide it again.
+    with pytest.raises(ToolGateError, match="already rejected"):
+        gate.approve(first.request_id, "human:bob", "changed my mind")
+    with pytest.raises(ToolGateError, match="already rejected"):
+        gate.reject(first.request_id, "human:bob", "twice")
+
+    # A byte-identical retry returns the earlier rejection, not a new request.
+    retry = gate.decide(_call("journal-large"))
+    assert (retry.decision, retry.reason) == ("deny", "REJECTED_BY_HUMAN")
+    assert retry.request_id is None
+    assert retry.rejected_request_id == first.request_id
+    assert retry.rejection_rationale == "Wrong period; do not post"
+    assert "Wrong period" in retry.detail
+    assert "approve_command" not in retry.to_payload()
+    assert gate.pending() == []
+    assert _audit(settings)[-1]["payload"]["approval_status"] == "rejected"
+
+    # Any payload change is a genuinely new request.
+    changed = _call("journal-large")
+    changed.tool_input["lines"][0]["debit"] = 26000.0
+    changed.tool_input["lines"][1]["credit"] = 26000.0
+    fresh = gate.decide(changed)
+    assert fresh.decision == "requires_human_approval"
+    assert fresh.request_id != first.request_id
+    assert [r["request_id"] for r in gate.pending()] == [fresh.request_id]
+
+
+def test_reject_after_approve_is_blocked(gate, settings):
+    first = gate.decide(_call("journal-large"))
+    gate.approve(first.request_id, "human:alice", "checked")
+    with pytest.raises(ToolGateError, match="already approved"):
+        gate.reject(first.request_id, "human:bob", "too late")
+    types = [r["event_type"] for r in _audit(settings)]
+    assert types.count("TOOL_CALL_APPROVED") == 1
+    assert "TOOL_CALL_REJECTED" not in types
+
+
+def test_unknown_request_cannot_be_rejected(gate):
+    with pytest.raises(ToolGateError, match="No tool-call request"):
+        gate.reject("tcr_nope", "human:alice", "no")
+
+
+def test_approve_and_reject_race_first_decision_wins(settings):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as gate:
+        rid = gate.decide(_call("journal-large")).request_id
+    gates = [ToolGate(settings, load_map(EXAMPLE_MAP)) for _ in range(2)]
+    barrier = Barrier(2)
+
+    def decide(i: int) -> str:
+        barrier.wait(timeout=10)
+        try:
+            if i == 0:
+                gates[i].approve(rid, "human:alice", "ok")
+            else:
+                gates[i].reject(rid, "human:bob", "no")
+        except ToolGateError as exc:
+            return f"refused: {exc}"
+        return "decided"
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(decide, range(2)))
+    finally:
+        for g in gates:
+            g.close()
+    assert outcomes.count("decided") == 1
+    refused = [o for o in outcomes if o.startswith("refused:")]
+    assert len(refused) == 1
+    assert "already approved" in refused[0] or "already rejected" in refused[0]
+    terminal = [
+        r
+        for r in _audit(settings)
+        if r["event_type"] in ("TOOL_CALL_APPROVED", "TOOL_CALL_REJECTED")
+    ]
+    assert len(terminal) == 1
+
+
+def test_cli_reject(gate, settings, monkeypatch):
+    from closegate_engine.cli import app as cli_app
+    from typer.testing import CliRunner
+
+    rid = gate.decide(_call("journal-large")).request_id
+    monkeypatch.setenv("CLOSEGATE_DB_PATH", str(settings.db_path))
+    monkeypatch.setenv("CLOSEGATE_ACTOR_ID", "human:alice")
+    runner = CliRunner()
+    res = runner.invoke(
+        cli_app, ["toolgate", "reject", rid, "--rationale", "Duplicate of INV-7781"]
+    )
+    assert res.exit_code == 0, res.output
+    assert "rejected by human:alice" in res.output
+    assert gate.pending() == []
+
+    res = runner.invoke(cli_app, ["toolgate", "approve", rid, "--rationale", "undo"])
+    assert res.exit_code == 1
+    assert "already rejected" in res.output
+
+
+def test_rejection_survives_index_backfill(settings):
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as g:
+        rid = g.decide(_call("journal-large")).request_id
+        g.reject(rid, "human:alice", "not this period")
+    cx = dbmod.connect(settings.db_path)
+    try:
+        with dbmod.tx(cx):
+            cx.execute("DELETE FROM toolgate_approvals")
+    finally:
+        cx.close()
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as g2:
+        retry = g2.decide(_call("journal-large"))
+        assert (retry.decision, retry.reason) == ("deny", "REJECTED_BY_HUMAN")
+        assert retry.rejection_rationale == "not this period"
+        assert g2.pending() == []
+
+
+def test_tampered_rejection_index_fails_closed(gate, settings):
+    from closegate_engine.toolgate import approval_key
+
+    first = gate.decide(_call("journal-large"))
+    other = _call("payment-customer-funds")
+    cx = dbmod.connect(settings.db_path)
+    try:
+        with dbmod.tx(cx):
+            cx.execute(
+                "INSERT INTO toolgate_approvals("
+                "request_id, approval_key, request_audit_id, rejection_audit_id, "
+                "requested_by, rejected_by, status"
+                ") VALUES (?, ?, ?, ?, ?, ?, 'REJECTED')",
+                (
+                    "tcr_forged",
+                    approval_key(other),
+                    first.audit_id,
+                    first.audit_id,
+                    AGENT,
+                    "human:mallory",
+                ),
+            )
+    finally:
+        cx.close()
+    res = gate.decide(other)
+    assert res.decision == "requires_human_approval"
+    assert _audit(settings)[-1]["payload"]["approval_status"] == "mismatch"
+
+
+def test_pre_rejection_index_table_is_migrated(settings):
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as g:
+        rid = g.decide(_call("journal-large")).request_id
+    # Downgrade the index to its pre-#93 shape, keeping the pending row.
+    cx = dbmod.connect(settings.db_path)
+    try:
+        with dbmod.tx(cx):
+            cx.execute(
+                "CREATE TABLE toolgate_approvals_old ("
+                " request_id TEXT PRIMARY KEY, approval_key TEXT NOT NULL,"
+                " request_audit_id INTEGER NOT NULL REFERENCES audit_events(id),"
+                " approval_audit_id INTEGER REFERENCES audit_events(id),"
+                " requested_by TEXT NOT NULL, approved_by TEXT, expires_at TEXT,"
+                " consumed_audit_id INTEGER REFERENCES audit_events(id),"
+                " status TEXT NOT NULL CHECK(status IN ('PENDING', 'APPROVED', 'CONSUMED')))"
+            )
+            cx.execute(
+                "INSERT INTO toolgate_approvals_old SELECT request_id, approval_key,"
+                " request_audit_id, approval_audit_id, requested_by, approved_by,"
+                " expires_at, consumed_audit_id, status FROM toolgate_approvals"
+            )
+            cx.execute("DROP TABLE toolgate_approvals")
+            cx.execute("ALTER TABLE toolgate_approvals_old RENAME TO toolgate_approvals")
+    finally:
+        cx.close()
+    with ToolGate(settings, load_map(EXAMPLE_MAP)) as g2:
+        assert [r["request_id"] for r in g2.pending()] == [rid]
+        g2.reject(rid, "human:alice", "migrated table still decides")
+        assert g2.pending() == []
+        assert g2.decide(_call("journal-large")).reason == "REJECTED_BY_HUMAN"

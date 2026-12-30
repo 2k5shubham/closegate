@@ -6,6 +6,17 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Added
 
+- **Tool-call gate rejection** (#93). `closegate-engine toolgate reject tcr_... --rationale "..."`
+  lets a `human:` actor close a held tool call instead of leaving it pending forever. The
+  rejection writes one `TOOL_CALL_REJECTED` audit row with the rationale, is a terminal state
+  distinct from an expired approval, and races atomically with approve: the first decision wins
+  and the second is refused as already decided, so a request never has two terminal rows. It is
+  fingerprint-bound — an identical retry is denied with reason `REJECTED_BY_HUMAN` and returns the
+  earlier rejection and its rationale instead of re-pending, while any payload change opens a new
+  request. The `toolgate_approvals` index gains `REJECTED` rows (existing databases are migrated
+  on open) and rejection hits are verified against the audit log, failing closed on mismatch.
+  See [agent harnesses](documentation/integrations/agent-harnesses.md).
+
 - **Periodic access reviews** (part of #80). `closegate-engine access-review report` lists every
   registered identity with its status, audit-log activity (including never-used ids), effective
   permissions and review state (`current`, `stale`, `revoked`); `--fail-on-stale` exits 2 for a

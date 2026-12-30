@@ -114,6 +114,7 @@ def test_inventory_lists_identities_with_activity_and_permissions(
     assert agent.never_used and agent.event_count == 0
     assert "confirm_match" in agent.effective_permissions
     assert "toolgate_approve" not in agent.effective_permissions
+    assert "toolgate_reject" not in agent.effective_permissions
     assert agent.limits  # the gate's limits on a non-human actor are listed
 
     cx = _cx(seeded_db)
@@ -125,7 +126,9 @@ def test_inventory_lists_identities_with_activity_and_permissions(
     assert inv[AGENT.id].status == ActorStatus.SUSPENDED
     assert inv[AGENT.id].effective_permissions == []
     human = inv[REVIEWER]
-    assert {"toolgate_approve", "access_review_attest"} <= set(human.effective_permissions)
+    assert {"toolgate_approve", "toolgate_reject", "access_review_attest"} <= set(
+        human.effective_permissions
+    )
     assert human.limits == []
 
 

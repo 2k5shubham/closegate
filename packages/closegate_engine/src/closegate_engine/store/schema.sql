@@ -205,8 +205,10 @@ CREATE TABLE IF NOT EXISTS toolgate_approvals (
   approved_by        TEXT,
   expires_at         TEXT,
   consumed_audit_id  INTEGER REFERENCES audit_events(id),
+  rejection_audit_id INTEGER REFERENCES audit_events(id),
+  rejected_by        TEXT,
   status             TEXT NOT NULL
-                     CHECK(status IN ('PENDING', 'APPROVED', 'CONSUMED'))
+                     CHECK(status IN ('PENDING', 'APPROVED', 'CONSUMED', 'REJECTED'))
 );
 CREATE INDEX IF NOT EXISTS idx_toolgate_approvals_key_status
   ON toolgate_approvals(approval_key, status);

@@ -53,7 +53,7 @@ over stdio, MCP over HTTP, the tool-call gate and direct use of the Python API.
 | `flag_exception`, `escalate_match`, `resolve_escalation` | Refused the same way. |
 | The seven `ap_*` tools that write (`ap_ingest_invoice` through `ap_submit_payment_run`) | Refused the same way. |
 | `POST /gate/tool-call` (the coding-agent hook) | Decision `deny` with reason `ACTOR_SUSPENDED`, logged as `TOOL_CALL_DENIED`; a human approval the agent already holds is not used. |
-| `closegate-engine toolgate approve` by a suspended human | Refused. |
+| `closegate-engine toolgate approve` or `toolgate reject` by a suspended human | Refused. |
 | Reads: resources, `query_audit`, `investigate_exception`, `list_pending_escalations` | Still allowed, so the operator and the agent's user can see what happened. |
 
 Suspending `engine:auto-confirm` on its own keeps recon passes running but

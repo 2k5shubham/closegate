@@ -56,7 +56,7 @@ The rules for reviewers:
 |---|---|
 | `status` | `active` or `suspended` (see [Suspending an agent](agent-kill-switch.md)). |
 | `event_count`, `first_seen`, `last_seen`, `never_used` | Activity from the audit log. An identity with no events was registered but never acted. |
-| `effective_permissions` | What the identity can call today: every MCP write tool, plus `toolgate_approve`, `actor_suspend_resume` and `access_review_attest` for humans. Empty while suspended. |
+| `effective_permissions` | What the identity can call today: every MCP write tool, plus `toolgate_approve`, `toolgate_reject`, `actor_suspend_resume` and `access_review_attest` for humans. Empty while suspended. |
 | `limits` | What the gate still requires of a non-human identity on each call, such as a human for confirmations above materiality. |
 | `last_review_at`, `last_reviewed_by`, `last_decision` | The latest attestation, read from the audit log. |
 | `review_due_at`, `review_state` | `current`, `stale` (past due) or `revoked`. |
