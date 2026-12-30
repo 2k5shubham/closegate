@@ -140,6 +140,10 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Fixed
 
+- The agent service opens and closes its MCP connection pool through a FastAPI
+  `lifespan` handler instead of the deprecated `on_event` hooks, and the FSM
+  property tests no longer call Hypothesis `assume()` outside a `@given` test
+  (#10).
 - YAML policy `rule_source` references now use forward slashes on Windows, matching other platforms (#157).
 - **A suspended caller probing MCP write tools is refused and audited** (#83). Write tools
   checked ids, enums and payloads before the kill-switch check, so a suspended agent sending an

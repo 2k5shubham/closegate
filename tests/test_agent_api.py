@@ -31,6 +31,28 @@ def app_client(tmp_path: Path, monkeypatch):
     return TestClient(app)
 
 
+def test_lifespan_opens_and_closes_mcp_pool(tmp_path: Path, monkeypatch):
+    """The lifespan handler inits the MCP pool on startup, closes it on exit."""
+    monkeypatch.chdir(Path(__file__).resolve().parent.parent)
+    settings = AgentSettings(
+        db_path=tmp_path / "agent.db",
+        port=8000,
+        model="claude-opus-4-7",
+        eval_model="claude-sonnet-4-6",
+        engine_mcp_url="http://test/mcp",
+    )
+    init_pool = AsyncMock()
+    close_pool = AsyncMock()
+    with (
+        patch("closegate_agent.main.mcp_client.init_pool", init_pool),
+        patch("closegate_agent.main.mcp_client.close_pool", close_pool),
+    ):
+        with TestClient(create_app(settings)):
+            init_pool.assert_awaited_once_with()
+            close_pool.assert_not_awaited()
+        close_pool.assert_awaited_once_with()
+
+
 def test_healthz(app_client):
     r = app_client.get("/healthz")
     assert r.status_code == 200

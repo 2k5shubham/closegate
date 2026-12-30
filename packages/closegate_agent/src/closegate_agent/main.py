@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -154,13 +156,27 @@ class ApApproveRequest(BaseModel):
 # ---- App factory -------------------------------------------------------------
 
 
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Open the MCP connection pool on startup and close it on shutdown.
+
+    Sessions are lazy-created on first use; closing the pool sends DELETE
+    for every live session before exit.
+    """
+    await mcp_client.init_pool()
+    try:
+        yield
+    finally:
+        await mcp_client.close_pool()
+
+
 def create_app(settings: AgentSettings | None = None) -> FastAPI:
     settings = settings or load_agent_settings()
     engine_settings = load_engine_settings()
     spec = load_matching_spec(engine_settings.matching_spec_path)
     system_prompt = render_system_prompt(spec)
 
-    app = FastAPI(title="closegate-agent", version="0.1.0")
+    app = FastAPI(title="closegate-agent", version="0.1.0", lifespan=_lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -187,16 +203,6 @@ def create_app(settings: AgentSettings | None = None) -> FastAPI:
         agent_db.apply_schema(cx)
     finally:
         cx.close()
-
-    # MCP connection pool lifecycle. Sessions are lazy-created on first use;
-    # we just hook shutdown so DELETE is sent for every session before exit.
-    @app.on_event("startup")
-    async def _startup_pool() -> None:
-        await mcp_client.init_pool()
-
-    @app.on_event("shutdown")
-    async def _shutdown_pool() -> None:
-        await mcp_client.close_pool()
 
     # ---- Sessions ----
 

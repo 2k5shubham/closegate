@@ -35,7 +35,7 @@ from closegate_policy.fsm.match import MATCH_FSM
 from closegate_policy.fsm.period_close import PERIOD_CLOSE_FSM
 from closegate_policy.fsm.workflow_run import WORKFLOW_RUN_FSM
 from closegate_policy.tiers import Tier
-from hypothesis import HealthCheck, assume, given, settings
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 _REAL_FSMS = [
@@ -78,7 +78,8 @@ def small_fsms(draw, *, max_states: int = 6):
     )
 
     non_terminal = [s for s in states_list if s not in terminal]
-    assume(non_terminal)  # we need at least one non-terminal source
+    # Non-empty by construction: n_terminal is at most len(states_list) - 1.
+    assert non_terminal
 
     # Build distinct (from_state, name) tuples to avoid construction-time
     # duplicate-name errors.
@@ -196,7 +197,8 @@ def test_real_fsm_all_states_reachable_from_some_initial(fsm: StateMachine):
         # FSMs with no transitions trivially have no "reachable" expectation.
         return
     initial_candidates = sorted({t.from_state for t in fsm.transitions} - fsm.terminal)
-    assume(initial_candidates)
+    if not initial_candidates:
+        pytest.skip(f"FSM {fsm.name!r} has no non-terminal source states")
     reachable = set()
     for initial in initial_candidates:
         reachable |= reachable_states(fsm, initial=[initial])
