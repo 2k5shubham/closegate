@@ -19,6 +19,7 @@ def test_actor_kind_string_values():
     assert ActorKind.HUMAN.value == "human"
     assert ActorKind.ENGINE.value == "engine"
     assert ActorKind.LLM.value == "llm"
+    assert ActorKind.SERVICE.value == "service"
 
 
 # --- Actor model ------------------------------------------------------------
@@ -37,6 +38,12 @@ def test_actor_is_llm_predicate():
     assert Actor(id="llm:s1", kind=ActorKind.LLM, display_name="LLM s1").is_llm
 
 
+def test_actor_is_service_predicate():
+    actor = Actor(id="service:voicegate-api", kind=ActorKind.SERVICE, display_name="voicegate")
+    assert actor.is_service
+    assert not actor.is_human
+
+
 # --- derive_actor_kind ------------------------------------------------------
 
 
@@ -51,6 +58,7 @@ def test_actor_is_llm_predicate():
         ("engine:v1", ActorKind.ENGINE),
         ("engine:auto-confirm", ActorKind.ENGINE),
         ("engine:sweeper", ActorKind.ENGINE),
+        ("service:voicegate-api", ActorKind.SERVICE),
     ],
 )
 def test_derive_actor_kind_recognised_prefixes(actor_id, expected_kind):

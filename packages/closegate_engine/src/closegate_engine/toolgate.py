@@ -1,12 +1,16 @@
 """The tool-call gate: closegate's policy applied to an agent harness's own tool calls.
 
 closegate gates the tools it implements itself (reconciliation and AP). This
-module is the narrow piece that lets a coding-agent harness (Claude Code, Codex)
-ask the same gate about a call to a tool closegate does *not* implement, such as
-an ERP server's ``post_journal``, *before* the harness runs it. The harness
-side is a PreToolUse hook (``hooks/closegate_gate_hook.py`` in the plugin); it
-sends the proposed call to ``POST /gate/tool-call`` on the engine's HTTP
-transport, which calls :func:`decide` here.
+module is the narrow piece that lets a caller ask the same gate about an
+action closegate does *not* implement, *before* the caller runs it. The
+original caller is a coding-agent harness (Claude Code, Codex) asking about a
+tool on another MCP server, such as an ERP server's ``post_journal``, through
+a PreToolUse hook (``hooks/closegate_gate_hook.py`` in the plugin). A service
+can also ask about its own sensitive actions directly, as itself
+(``service:``) or for the person who requested one (``human:``) — see
+``examples/records-hook/``. Either way the proposed call goes to
+``POST /gate/tool-call`` on the engine's HTTP transport, which calls
+:meth:`ToolGate.decide` here.
 
 What it does, and what it does not:
 
@@ -34,7 +38,11 @@ What it does, and what it does not:
 It is not the policy proxy of issue #37: nothing here forwards calls to an
 upstream server, and the harness hook is a guardrail on the harness, not a
 sandbox around the agent. Actor identity is whatever the caller asserts in
-``X-Actor-Id`` (see #54 and #55); this endpoint only accepts ``llm:`` actors.
+``X-Actor-Id`` (see #54 and #55). This endpoint accepts ``llm:`` agents,
+``service:`` systems asking about their own actions, and ``human:``
+requesters — a held call still needs approval from a *different* human, so
+asking as a human never approves your own call. ``engine:`` actors (closegate
+itself) and unknown prefixes are denied.
 """
 
 from __future__ import annotations
@@ -672,16 +680,18 @@ class ToolGate:
         self.close()
 
     def decide(self, call: ToolCall) -> ToolDecision:
-        if not call.actor_id.startswith("llm:"):
+        if not call.actor_id.startswith(("llm:", "service:", "human:")):
             decision: DecisionKind = "deny"
             reason, text, source = (
                 ACTOR_NOT_ALLOWED,
-                "The tool-call gate only accepts llm: actors.",
+                "The tool-call gate only accepts llm:, service: and human: actors.",
                 "system",
             )
             detail = (
-                f"Actor {call.actor_id!r} is not an llm: actor. Configure the hook with the "
-                "agent's own llm: id; humans decide through `closegate-engine toolgate approve|reject`."
+                f"Actor {call.actor_id!r} may not ask the tool-call gate. Agents ask as "
+                "llm:, services as service:, and people as human:; a held call is then "
+                "decided by a different human through "
+                "`closegate-engine toolgate approve|reject`."
             )
         else:
             decision, reason, text, source, detail = _evaluate(call, self.gate_map, self.policy)

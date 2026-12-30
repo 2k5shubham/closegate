@@ -1,0 +1,10 @@
+{
+  "tool_name": "voicegate.delete_job",
+  "tool_input": {
+    "job_id": "job-demo-001",
+    "reason": "retention period expired"
+  },
+  "session_id": "demo-session",
+  "tool_use_id": "req_delete_job",
+  "harness": "voicegate"
+}

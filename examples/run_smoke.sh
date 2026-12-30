@@ -32,6 +32,7 @@ SMOKES=(
   "harness-hook|bash examples/harness-hook/e2e.sh"
   "event-contract-hook|bash examples/event-contract-hook/e2e.sh"
   "ormai-ledger|bash examples/ormai-ledger/e2e.sh"
+  "records-hook|bash examples/records-hook/e2e.sh"
   "mastra|npm --prefix templates/mastra-recon install --no-audit --no-fund --silent && npm --prefix templates/mastra-recon run --silent smoke"
 )
 

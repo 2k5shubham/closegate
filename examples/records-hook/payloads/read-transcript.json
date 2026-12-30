@@ -1,0 +1,10 @@
+{
+  "tool_name": "voicegate.read_transcript",
+  "tool_input": {
+    "call_id": "call-demo-001",
+    "job_id": "job-demo-001"
+  },
+  "session_id": "demo-session",
+  "tool_use_id": "req_read_transcript",
+  "harness": "voicegate"
+}

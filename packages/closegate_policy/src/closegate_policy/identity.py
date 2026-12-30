@@ -17,6 +17,8 @@ Convention for actor IDs (enforced by :func:`derive_actor_kind`):
 - ``llm:*``    — an LLM session (e.g. ``llm:01HXY...`` where the suffix is the session ULID)
 - ``engine:*`` — a closegate-internal engine actor (e.g. ``engine:v1``,
   ``engine:auto-confirm``, ``engine:sweeper``)
+- ``service:*`` — an external service asking the tool-call gate about its own
+  sensitive actions (e.g. ``service:voicegate-api``); not an MCP actor
 
 Anything else is rejected — closegate wants explicit, prefixed identity.
 """
@@ -29,11 +31,12 @@ from pydantic import BaseModel
 
 
 class ActorKind(str, Enum):
-    """The three actor categories closegate distinguishes."""
+    """The actor categories closegate distinguishes."""
 
     HUMAN = "human"
     ENGINE = "engine"
     LLM = "llm"
+    SERVICE = "service"
 
 
 class Actor(BaseModel):
@@ -61,6 +64,10 @@ class Actor(BaseModel):
     def is_llm(self) -> bool:
         return self.kind == ActorKind.LLM
 
+    @property
+    def is_service(self) -> bool:
+        return self.kind == ActorKind.SERVICE
+
 
 # ---------------------------------------------------------------------------
 # Identity-prefix derivation
@@ -71,6 +78,7 @@ _PREFIX_TO_KIND: dict[str, ActorKind] = {
     "human:": ActorKind.HUMAN,
     "llm:": ActorKind.LLM,
     "engine:": ActorKind.ENGINE,
+    "service:": ActorKind.SERVICE,
 }
 
 
@@ -80,7 +88,7 @@ def derive_actor_kind(actor_id: str) -> ActorKind:
     Raises :class:`ValueError` if the id has no recognised prefix —
     closegate does not allow ambiguous identity. Adopters who need a new
     actor category should add a new prefix here rather than reusing one of
-    the existing three.
+    the existing kinds.
     """
     for prefix, kind in _PREFIX_TO_KIND.items():
         if actor_id.startswith(prefix):

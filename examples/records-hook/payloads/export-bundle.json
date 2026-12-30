@@ -1,0 +1,10 @@
+{
+  "tool_name": "voicegate.export_bundle",
+  "tool_input": {
+    "destination": "demo-export-bucket",
+    "job_id": "job-demo-001"
+  },
+  "session_id": "demo-session",
+  "tool_use_id": "req_export_bundle",
+  "harness": "voicegate"
+}

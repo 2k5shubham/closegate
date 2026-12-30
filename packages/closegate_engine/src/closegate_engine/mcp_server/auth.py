@@ -51,6 +51,7 @@ def derive_actor_kind(actor_id: str) -> ActorKind:
       'human:*'   -> HUMAN
       'llm:*'     -> LLM
       'engine:*'  -> ENGINE
+      'service:*' -> SERVICE (tool-call gate callers; see resolve_actor)
     Anything else is rejected (we want explicit identity).
     """
     if actor_id.startswith("human:"):
@@ -59,7 +60,11 @@ def derive_actor_kind(actor_id: str) -> ActorKind:
         return ActorKind.LLM
     if actor_id.startswith("engine:"):
         return ActorKind.ENGINE
-    raise ValueError(f"Actor id {actor_id!r} has no known kind prefix (human:/llm:/engine:)")
+    if actor_id.startswith("service:"):
+        return ActorKind.SERVICE
+    raise ValueError(
+        f"Actor id {actor_id!r} has no known kind prefix (human:/llm:/engine:/service:)"
+    )
 
 
 def resolve_actor(settings: EngineSettings) -> Actor:
@@ -79,6 +84,16 @@ def resolve_actor(settings: EngineSettings) -> Actor:
             "(HTTP) or CLOSEGATE_ACTOR_ID env var (stdio)."
         )
     kind = derive_actor_kind(actor_id)
+    if kind == ActorKind.SERVICE:
+        # A service: identity exists so a non-agent system can ask the
+        # tool-call gate about its own actions (POST /gate/tool-call). It is
+        # not an MCP actor: letting it resolve here would hand it the MCP
+        # write tools, which it was never granted. Its only surface is
+        # asking the gate for a decision about its own actions.
+        raise ValueError(
+            f"Actor id {actor_id!r} is a service: actor; service actors may only "
+            "call POST /gate/tool-call, not the MCP tools."
+        )
     actor = Actor(id=actor_id, kind=kind, display_name=actor_id)
     # Auto-provision if missing (idempotent). INSERT OR IGNORE, so a known
     # actor's row, including a suspension (#81), is never reset here. A

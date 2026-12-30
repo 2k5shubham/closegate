@@ -130,6 +130,124 @@ def test_denied_and_unmapped_tools(gate, settings):
     assert [r["event_type"] for r in _audit(settings)] == ["TOOL_CALL_DENIED"] * 2
 
 
+RECORDS_MAP = REPO / "examples/records-hook/tool-gate.yaml"
+RECORDS_PAYLOADS = REPO / "examples/records-hook/payloads"
+
+
+def _records_call(name: str, actor: str) -> ToolCall:
+    p = json.loads((RECORDS_PAYLOADS / f"{name}.json").read_text())
+    return ToolCall(
+        tool_name=p["tool_name"],
+        tool_input=p["tool_input"],
+        actor_id=actor,
+        session_id=p.get("session_id"),
+        tool_use_id=p.get("tool_use_id"),
+        harness=p.get("harness"),
+    )
+
+
+def test_records_hook_example_map_loads():
+    gate_map = load_map(RECORDS_MAP)
+    assert gate_map.rule_for("voicegate.read_transcript").effect == "read"
+    for action in ("delete_job", "export_bundle", "release_hold"):
+        rule = gate_map.rule_for(f"voicegate.{action}")
+        assert (rule.effect, rule.require_approval) == ("write", True)
+    assert gate_map.rule_for("voicegate.purge_all").effect == "deny"
+    assert gate_map.rule_for("other.delete_job") is None
+
+
+def test_records_hook_service_and_human_requesters(settings):
+    """#155: a service asks about its own actions; a human asks for a deletion.
+
+    The held deletion still needs a different human to approve it, so asking
+    as a human never approves your own call.
+    """
+    with ToolGate(settings, load_map(RECORDS_MAP)) as gate:
+        read = gate.decide(_records_call("read-transcript", "service:voicegate-api"))
+        assert (read.decision, read.reason) == ("allow", "READ_ONLY_TOOL")
+
+        held = gate.decide(_records_call("delete-job", "human:reviewer-1"))
+        assert (held.decision, held.reason) == (
+            "requires_human_approval",
+            "MAP_REQUIRES_APPROVAL",
+        )
+        assert held.request_id
+
+        export = gate.decide(_records_call("export-bundle", "service:voicegate-api"))
+        assert export.decision == "requires_human_approval"
+
+        unknown = gate.decide(_records_call("unknown-action", "service:voicegate-api"))
+        assert (unknown.decision, unknown.reason) == ("deny", "MAP_DENIES_TOOL")
+
+        with pytest.raises(ToolGateError, match="cannot"):
+            gate.approve(held.request_id, "human:reviewer-1", "my own request")
+        with pytest.raises(ToolGateError, match="human"):
+            gate.approve(held.request_id, "service:voicegate-api", "the service itself")
+        gate.approve(held.request_id, "human:reviewer-2", "Retention expired; hold clear")
+
+        retry = gate.decide(_records_call("delete-job", "human:reviewer-1"))
+        assert (retry.decision, retry.reason) == ("allow", "APPROVED_BY_HUMAN")
+        assert gate.decide(_records_call("delete-job", "human:reviewer-1")).decision == (
+            "requires_human_approval"
+        )
+
+    rows = _audit(settings)
+    assert [r["event_type"] for r in rows] == [
+        "TOOL_CALL_ALLOWED",
+        "TOOL_CALL_APPROVAL_REQUIRED",
+        "TOOL_CALL_APPROVAL_REQUIRED",
+        "TOOL_CALL_DENIED",
+        "TOOL_CALL_APPROVED",
+        "TOOL_CALL_ALLOWED",
+        "TOOL_CALL_APPROVAL_REQUIRED",
+    ]
+    assert all(
+        r["payload"]["harness"] == "voicegate"
+        for r in rows
+        if r["event_type"] != "TOOL_CALL_APPROVED"
+    )
+    assert rows[1]["actor_id"] == "human:reviewer-1"
+    assert rows[4]["actor_id"] == "human:reviewer-2"
+
+
+def test_service_actor_cannot_resolve_as_an_mcp_actor(settings, monkeypatch):
+    from closegate_engine.mcp_server.auth import resolve_actor
+
+    monkeypatch.setenv("CLOSEGATE_ACTOR_ID", "service:voicegate-api")
+    with pytest.raises(ValueError, match="service"):
+        resolve_actor(settings)
+
+
+def test_apply_schema_migrates_actors_to_allow_service_kind(tmp_path):
+    """A pre-#155 actors table (kind CHECK without 'service') is rebuilt."""
+    cx = dbmod.connect(tmp_path / "old.db")
+    try:
+        cx.executescript(
+            """
+            CREATE TABLE actors (
+              id TEXT PRIMARY KEY,
+              kind TEXT NOT NULL CHECK(kind IN ('human','engine','llm')),
+              display_name TEXT NOT NULL,
+              created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            INSERT INTO actors(id, kind, display_name)
+              VALUES ('human:old', 'human', 'Old human');
+            """
+        )
+        dbmod.apply_schema(cx)
+        dbmod.apply_schema(cx)  # idempotent
+        cx.execute(
+            "INSERT INTO actors(id, kind, display_name) VALUES (?, 'service', ?)",
+            ("service:voicegate-api", "voicegate"),
+        )
+        kinds = dict(cx.execute("SELECT id, kind FROM actors").fetchall())
+        assert kinds["human:old"] == "human"  # existing rows survive the rebuild
+        assert kinds["service:voicegate-api"] == "service"
+        assert cx.execute("PRAGMA foreign_key_check").fetchall() == []
+    finally:
+        cx.close()
+
+
 def test_unreadable_amount_is_denied(gate):
     call = ToolCall(
         tool_name="mcp__ledger__post_journal",
@@ -139,10 +257,10 @@ def test_unreadable_amount_is_denied(gate):
     assert gate.decide(call).reason == "AMOUNT_UNREADABLE"
 
 
-def test_only_llm_actors_and_no_map_means_deny(settings):
+def test_engine_and_unknown_actors_and_no_map_means_deny(settings):
     gate = ToolGate(settings, load_map(EXAMPLE_MAP))
-    human = gate.decide(_call("journal-small", actor="human:alice"))
-    assert (human.decision, human.reason) == ("deny", "ACTOR_NOT_ALLOWED")
+    engine = gate.decide(_call("journal-small", actor="engine:v1"))
+    assert (engine.decision, engine.reason) == ("deny", "ACTOR_NOT_ALLOWED")
     odd = gate.decide(_call("journal-small", actor="root"))
     assert odd.decision == "deny"
     assert _audit(settings)[-1]["payload"]["asserted_actor"] == "root"

@@ -6,6 +6,17 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Added
 
+- **Records-management tool-gate example** (`examples/records-hook/`, #155): a non-agent
+  caller — a call-recording service — asks `POST /gate/tool-call` with `harness: "voicegate"`
+  before deleting a job, exporting a bundle or releasing a legal hold. Reads are allowed,
+  the three writes are held for approval, and a `voicegate.*` wildcard denies anything
+  unlisted. To make that caller expressible, the gate now accepts `service:` and `human:`
+  requesters alongside `llm:` agents (a held call still needs a *different* human to
+  approve it, so nobody approves their own request; `engine:` and unknown prefixes are
+  denied), `service:` is a fourth actor kind, and existing databases are migrated on open.
+  A `service:` identity's only surface is the gate: `resolve_actor()` refuses it the MCP
+  tools. Listed in `examples/README.md` and `examples/run_smoke.sh`.
+
 - **Tool-call gate rejection** (#93). `closegate-engine toolgate reject tcr_... --rationale "..."`
   lets a `human:` actor close a held tool call instead of leaving it pending forever. The
   rejection writes one `TOOL_CALL_REJECTED` audit row with the rationale, is a terminal state

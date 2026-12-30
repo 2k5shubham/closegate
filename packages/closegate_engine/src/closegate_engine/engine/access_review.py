@@ -1,7 +1,8 @@
 """Periodic access reviews for agent and human identities (#80).
 
 ``resolve_actor()`` registers any ``human:``, ``llm:`` or ``engine:`` id on
-first use. This module adds the recurring review on top of that:
+first use, and the tool-call gate registers ``service:`` ids the same way.
+This module adds the recurring review on top of that:
 
 * **Inventory.** :func:`inventory` lists every registered identity with its
   status, its activity in ``audit_events`` (event count, first and last seen,
@@ -123,6 +124,13 @@ def effective_permissions(record: ActorRecord) -> tuple[list[str], list[str]]:
     """
     if record.is_suspended:
         return [], ["suspended: reads only until a different human resumes it"]
+    if record.kind == ActorKind.SERVICE:
+        # A service: identity's only surface is asking the tool-call gate
+        # about its own actions; resolve_actor() refuses it the MCP tools.
+        return ["toolgate_decide"], [
+            "cannot call MCP tools, approve or reject tool calls, suspend or "
+            "resume actors, or attest access reviews"
+        ]
     perms = _write_tools()
     if record.kind == ActorKind.HUMAN:
         return perms + list(HUMAN_ONLY_PERMISSIONS), []

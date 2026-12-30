@@ -1,0 +1,9 @@
+{
+  "tool_name": "voicegate.purge_all",
+  "tool_input": {
+    "scope": "all_jobs"
+  },
+  "session_id": "demo-session",
+  "tool_use_id": "req_unknown_action",
+  "harness": "voicegate"
+}

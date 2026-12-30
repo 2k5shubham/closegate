@@ -1556,7 +1556,7 @@ def toolgate_approve(
         raise typer.Exit(code=1) from exc
     console.print(
         f"[green]✓[/green] {request_id} approved by {approver} (audit row {audit_id}); "
-        "the agent can retry the identical call once within 24 hours."
+        "the requester can retry the identical call once within 24 hours."
     )
 
 

@@ -62,6 +62,7 @@ class ActorKind(str, Enum):
     HUMAN = "human"
     ENGINE = "engine"
     LLM = "llm"
+    SERVICE = "service"
 
 
 class Entry(BaseModel):
@@ -96,6 +97,10 @@ class Actor(BaseModel):
     @property
     def is_human(self) -> bool:
         return self.kind == ActorKind.HUMAN
+
+    @property
+    def is_service(self) -> bool:
+        return self.kind == ActorKind.SERVICE
 
 
 class ActorStatus(str, Enum):

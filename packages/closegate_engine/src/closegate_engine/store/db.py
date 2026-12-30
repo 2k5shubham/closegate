@@ -32,6 +32,7 @@ def apply_schema(cx: sqlite3.Connection) -> None:
     """Apply schema.sql idempotently, then upgrade tables created by older releases."""
     cx.executescript(SCHEMA_FILE.read_text())
     migrate_actor_status(cx)
+    migrate_actor_service_kind(cx)
     migrate_toolgate_approvals(cx)
     migrate_audit_chain(cx)
 
@@ -69,6 +70,81 @@ def migrate_actor_status(cx: sqlite3.Connection) -> None:
                 # Another connection added it between our PRAGMA and ALTER.
                 if "duplicate column" not in str(exc):
                     raise
+
+
+#: Columns of ``actors`` after ``service`` actors (#155). Keep in step with
+#: schema.sql; :func:`migrate_actor_service_kind` rebuilds a table whose kind
+#: CHECK predates them, because SQLite cannot widen a CHECK.
+_ACTOR_COLUMNS: tuple[str, ...] = (
+    "id",
+    "kind",
+    "display_name",
+    "created_at",
+    "status",
+    "suspended_by",
+    "suspended_at",
+    "suspension_reason",
+)
+
+
+def migrate_actor_service_kind(cx: sqlite3.Connection) -> None:
+    """Rebuild a pre-#155 ``actors`` table so it can hold ``service`` actors.
+
+    Idempotent: a table whose kind CHECK already names ``service``, and a
+    missing table, are left alone. ``actors`` is referenced by foreign keys
+    from ``matches`` and ``audit_events``, so the rebuild follows SQLite's
+    table-rebuild procedure: foreign keys off (outside the transaction, where
+    the pragma takes effect), copy every row in one transaction, verify with
+    ``foreign_key_check``, then foreign keys back on. Callers must not hold
+    an open transaction; ``apply_schema`` never does.
+    """
+    row = cx.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='actors'"
+    ).fetchone()
+    if row is None or "'service'" in (row[0] or ""):
+        return
+    have = {r[1] for r in cx.execute("PRAGMA table_info(actors)").fetchall()}
+    common = [c for c in _ACTOR_COLUMNS if c in have]
+    cols = ", ".join(common)
+    cx.execute("PRAGMA foreign_keys=OFF")
+    try:
+        cx.execute("BEGIN IMMEDIATE")
+        try:
+            # Re-check inside the write transaction: another connection may
+            # have rebuilt the table between the check above and BEGIN.
+            row = cx.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='actors'"
+            ).fetchone()
+            if row is not None and "'service'" in (row[0] or ""):
+                cx.execute("COMMIT")
+                return
+            cx.execute(
+                "CREATE TABLE actors_new ("
+                "  id TEXT PRIMARY KEY,"
+                "  kind TEXT NOT NULL CHECK(kind IN ('human','engine','llm','service')),"
+                "  display_name TEXT NOT NULL,"
+                "  created_at TEXT NOT NULL DEFAULT (datetime('now')),"
+                "  status TEXT NOT NULL DEFAULT 'active'"
+                "    CHECK(status IN ('active','suspended')),"
+                "  suspended_by TEXT,"
+                "  suspended_at TEXT,"
+                "  suspension_reason TEXT"
+                ")"
+            )
+            cx.execute(f"INSERT INTO actors_new({cols}) SELECT {cols} FROM actors")
+            cx.execute("DROP TABLE actors")
+            cx.execute("ALTER TABLE actors_new RENAME TO actors")
+            violations = cx.execute("PRAGMA foreign_key_check").fetchall()
+            if violations:
+                raise sqlite3.IntegrityError(
+                    f"actors rebuild left {len(violations)} foreign key violation(s)"
+                )
+            cx.execute("COMMIT")
+        except Exception:
+            cx.execute("ROLLBACK")
+            raise
+    finally:
+        cx.execute("PRAGMA foreign_keys=ON")
 
 
 #: Columns of ``toolgate_approvals`` after the rejection state (#93). Keep in

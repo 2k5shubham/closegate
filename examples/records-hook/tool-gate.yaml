@@ -1,0 +1,28 @@
+# Tool-gate map for a call-recording system's records-management actions.
+#
+# The caller here is not an agent harness: voicegate itself asks the gate
+# before it runs a sensitive action, with `harness: "voicegate"` and its own
+# `service:` actor id (or the `human:` id of the person who asked). Keys are
+# fnmatch globs over the action name; the first matching entry wins, and an
+# action that matches none is denied.
+#
+#   effect: read    allow
+#   effect: deny    deny
+#   effect: write   apply the policy; require_approval: true always needs a
+#                   human other than the requester to approve first.
+#
+# Validate with: closegate-engine toolgate check examples/records-hook/tool-gate.yaml
+tools:
+  "voicegate.read_transcript":
+    effect: read
+  "voicegate.delete_job":
+    effect: write
+    require_approval: true
+  "voicegate.export_bundle":
+    effect: write
+    require_approval: true
+  "voicegate.release_hold":
+    effect: write
+    require_approval: true
+  "voicegate.*":
+    effect: deny

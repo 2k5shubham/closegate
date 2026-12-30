@@ -196,9 +196,12 @@ rules.
 #### Limits: be clear about what this is
 
 - **Actor identity is configured, not authenticated.** The hook sends the `actor_id` from the
-  plugin options or `CLOSEGATE_HOOK_ACTOR_ID`; nothing in the tool call can change it, and the
-  gate only accepts `llm:` actors on this route. But the gate trusts whatever `X-Actor-Id` it
-  receives, and `toolgate approve` trusts `CLOSEGATE_ACTOR_ID`. closegate has no per-person
+  plugin options or `CLOSEGATE_HOOK_ACTOR_ID`; nothing in the tool call can change it. The
+  gate accepts `llm:` agents on this route, and also `service:` systems asking about their
+  own actions and `human:` requesters (see
+  [`examples/records-hook/`](https://github.com/esploro-group/closegate/tree/main/examples/records-hook);
+  a held call still needs a different human to approve it). But the gate trusts whatever
+  `X-Actor-Id` it receives, and `toolgate approve` trusts `CLOSEGATE_ACTOR_ID`. closegate has no per-person
   authentication on these paths yet: [#54](https://github.com/esploro-group/closegate/issues/54)
   (actor identity end to end) and [#55](https://github.com/esploro-group/closegate/issues/55)
   (roles and MCP tokens scoped to actor prefixes) track it.
