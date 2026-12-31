@@ -6,6 +6,15 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Added
 
+- **Strands Agents tool-call gate** (`examples/strands-tool-gate/`, #106): `ClosegateToolGate`
+  (`InterventionHandler` subclass) checks `POST /gate/tool-call` with `harness: "strands"`
+  before any matching tool executes, mapping `allow` to `Proceed()`, `deny` to `Deny()`,
+  `requires_human_approval` to `Deny()` by default or `Confirm()` when `wait_for_approval=True`
+  (re-checking the gate on resume), and failing closed with `gate_unreachable` / `gate_http_error`
+  when the gate cannot be reached. Keeps `strands-agents>=1.70.0` as an optional `strands` extra
+  imported lazily, with offline unit tests (`tests/test_strands_tool_gate.py`) and an offline
+  `smoke_test.py` listed in `examples/README.md` and `examples/run_smoke.sh`.
+
 - **Records-management tool-gate example** (`examples/records-hook/`, #155): a non-agent
   caller — a call-recording service — asks `POST /gate/tool-call` with `harness: "voicegate"`
   before deleting a job, exporting a bundle or releasing a legal hold. Reads are allowed,
