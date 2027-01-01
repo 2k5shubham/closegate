@@ -6,6 +6,14 @@ All notable changes to closegate are documented here. The format follows [Keep a
 
 ### Added
 
+- **Cursor `beforeMCPExecution` hook support** (`hooks/closegate_gate_hook.py`, #96):
+  supports Cursor Hooks v1 (Cursor 1.7+) `beforeMCPExecution` payloads alongside `PreToolUse`,
+  parsing Cursor's JSON-string `tool_input`, querying `POST /gate/tool-call` with
+  `harness: "cursor"`, and returning `{"permission": "allow" | "deny", ...}` on stdout while
+  failing closed on malformed payloads, unreachable gates, or unknown decisions. Tested in
+  `tests/test_harness_hook.py` and documented in
+  [agent harnesses](documentation/integrations/agent-harnesses.md#cursor).
+
 - **Tool-call audit redaction** (#175): a tool-gate map rule can set `redact` input paths and a map
   can set `redact_patterns: [email, iban]`, replacing listed or matching values with
   `[redacted:<path or pattern>]` before `tool_input` is written to `audit_events`. Markers carry no

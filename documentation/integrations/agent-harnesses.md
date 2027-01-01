@@ -321,7 +321,29 @@ For using closegate, use the skills above.
 }
 ```
 
-Cursor gets the server's instructions and prompts but not the skills or the hook.
+Cursor gets the server's instructions and prompts, and can gate other MCP servers with a
+`beforeMCPExecution` hook (Cursor Hooks v1, Cursor 1.7+). Add `.cursor/hooks.json` in your
+project (or `~/.cursor/hooks.json` globally) pointing at `hooks/closegate_gate_hook.py` with
+`CLOSEGATE_HOOK_TOOLS` and `CLOSEGATE_HOOK_ACTOR_ID=llm:cursor`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": "CLOSEGATE_HOOK_TOOLS='^mcp__ledger__' CLOSEGATE_HOOK_ACTOR_ID=llm:cursor python3 /path/to/closegate/hooks/closegate_gate_hook.py"
+      }
+    ]
+  }
+}
+```
+
+When `hook_event_name` is `"beforeMCPExecution"`, the hook parses Cursor's JSON-encoded
+`tool_input`, queries `POST /gate/tool-call` with `harness: "cursor"`, and prints
+`{"permission": "allow"}` or `{"permission": "deny", "user_message": ..., "agent_message": ...}`
+to stdout, failing closed (`"deny"`) on malformed payloads, unreachable gates, or unknown
+decisions.
 
 ## Gemini CLI and Antigravity CLI
 
